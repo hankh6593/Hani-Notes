@@ -17,14 +17,14 @@ async function startSync(){
     if(!u)return setSync('out');setSync('tab');
     navigator.locks.request('lich-sync',()=>new Promise(async done=>{ // chỉ một tab đồng bộ
       if(Y.user!==u)return done();Y.release=done;setSync('load');
-      const m=await meta('sync/'+u.uid)||{seen:{},cur:0};if(Y.user!==u)return;if(m.v!==2)m.cur=0;Y.seen=m.seen;Y.cur=m.cur; // v2: bản app cũ đã bỏ qua dự án và sách, nên đọc lại từ đầu một lần
+      const m=await meta('sync/'+u.uid)||{seen:{},cur:0};if(Y.user!==u)return;if(m.v!==3)m.cur=0;Y.seen=m.seen;Y.cur=m.cur; // v3: bản app cũ đã bỏ qua dự án, sách và sổ theo ngày, nên đọc lại từ đầu một lần
       Y.wait.clear();
       Y.stop=FB.listen(u.uid,Math.max(0,m.cur-60000),(l,live)=>{Y.chain=Y.chain.then(()=>receive(u,l,live)).catch(syncFail)},syncFail);
     }));
   });
 }
 function syncFail(e){console.error('sync',e);setSync(e?.code==='permission-denied'?'denied':navigator.onLine&&e?.code!=='unavailable'?'error':'wait');clearTimeout(Y.timer);Y.timer=setTimeout(pushAll,30000)}
-const saveSeen=()=>meta('sync/'+Y.user.uid,{seen:Y.seen,cur:Y.cur,v:2});
+const saveSeen=()=>meta('sync/'+Y.user.uid,{seen:Y.seen,cur:Y.cur,v:3});
 async function receive(u,l,live){
   if(Y.user!==u)return;const got=[];let cur=Y.cur;
   for(const r of l){
@@ -44,6 +44,7 @@ function merge(s,x,r){ // trả true nếu dữ liệu trên máy này thay đ�
   const both=base!==undefined&&l.u!==base&&x.u!==base; // cả hai máy cùng sửa
   if(both){
     if(s==='docs'&&!l.del&&!x.del){const w=l.u>x.u?l:x;w.marks=mergeMarks(l.marks,x.marks);w.words=mergeMarks(l.words,x.words);w.cloud=l.cloud||x.cloud;w.note=w.note||l.note||x.note;w.u=Math.max(l.u,x.u);save(s,w);return true}
+    if(s==='days'&&!l.del&&!x.del){const w=l.u>x.u?l:x,o=w===l?x:l;w.foc=[...new Map([...(o.foc||[]),...(w.foc||[])].map(f=>[f.id,f])).values()].sort((a,b)=>a.s-b.s);if(o.note&&w.note!==o.note&&!(w.note||'').includes(o.note))w.note=[w.note,o.note].filter(Boolean).join('\n');if(o.goals){const g=new Set((w.goals||[]).map(a=>a.t));w.goals=[...(w.goals||[]),...o.goals.filter(a=>!g.has(a.t))]}w.u=Math.max(l.u,x.u);save(s,w);return true}
     if(s==='ink'){const has=new Set(l.s.map(a=>JSON.stringify(a)));l.s=[...l.s,...x.s.filter(a=>!has.has(JSON.stringify(a)))];l.u=Math.max(l.u,x.u);save(s,l);return true}
     if(!l.del!==!x.del){const keep=l.del?x:l;keep.u=Math.max(l.u,x.u);save(s,keep);return true} // sửa thắng xoá
     if(s==='notes'&&!l.del)keepCopy(l.u>x.u?x:l,l.u>x.u?l:x);

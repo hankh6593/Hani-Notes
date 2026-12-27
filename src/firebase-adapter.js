@@ -21,9 +21,9 @@ window.FB={
     if(o&&o.u!==base&&o.by!==x.by&&o.u!==x.u)return false;
     t.set(r,{u:x.u,by:x.by,d:Bytes.fromUint8Array(x.d),s:serverTimestamp()});return true}),
   // Dịch từ bằng Gemini. App Check chỉ khởi động ở lần dịch đầu tiên.
-  async ai(siteKey,prompt){
+  async ai(siteKey,prompt,kind){
     if(!ai){initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:true});ai=getAI(app,{backend:new GoogleAIBackend()})}
-    const str=Schema.string(),responseSchema=Schema.object({properties:{nghia:str,loai:str,phienam:str,dich:str},optionalProperties:['loai','phienam','dich']});let last;
+    const str=Schema.string(),responseSchema=kind==='plan'?Schema.object({properties:{thutu:Schema.array({items:Schema.integer()}),lydo:Schema.array({items:str}),loikhuyen:str},optionalProperties:['lydo','loikhuyen']}):Schema.object({properties:{nghia:str,loai:str,phienam:str,dich:str},optionalProperties:['loai','phienam','dich']});let last;
     for(const model of MODELS)try{return JSON.parse((await getGenerativeModel(ai,{model,generationConfig:{responseMimeType:'application/json',responseSchema}}).generateContent(prompt)).response.text())}
     catch(e){last=e;const s=e?.customErrorData?.status;if(s!==429&&s!==404&&s!==503)break}
     const s=last?.customErrorData?.status;throw Object.assign(Error(last?.message||'ai'),{status:s});

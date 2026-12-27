@@ -2,11 +2,11 @@
 // plan (dự án), bk (cột), ord (thứ tự), pr (1 = đang làm), pri (1 quan trọng, -1 thấp; gấp vẫn là urgent), from (ngày bắt đầu), who, lb:[nhãn], subs:[{t,d}].
 const PL={id:null,view:'board',by:'bk',q:'',open:new Set};
 const COLS=['#86e0c4','#ffb0c8','#c9b8f5','#9fd0ff','#ffd98a','#ffbe9a'],LBS=[['Hồng','#ffc2d4'],['Vàng','#ffe08a'],['Xanh lá','#a8e8c0'],['Xanh dương','#b3d7ff'],['Tím','#d6c8fb'],['Cam','#ffcfa3']];
-const PRI=[['u','Gấp'],['1','Quan trọng'],['0','Thường'],['-1','Thấp']],priOf=t=>t.urgent?'u':String(t.pri||0),setPri=(t,v)=>{t.urgent=v==='u';t.pri=v==='u'?0:+v};
-const prOf=t=>t.done?'2':t.pr?'1':'0',PRN=[['0','Chưa bắt đầu'],['1','Đang làm'],['2','Xong']];
+const PRI=[['u','Cao'],['0','Vừa'],['-1','Thấp']],priOf=t=>high(t)?'u':String(t.pri||0),setPri=(t,v)=>{t.urgent=v==='u';t.pri=v==='u'?0:+v};
+const prOf=t=>t.done?'2':t.pr?'1':'0',PRN=[['0','Cần làm'],['1','Đang làm'],['2','Xong']];
 const setPr=(t,v)=>{if(v==='2'){if(!t.done){t.done=true;t.doneAt=Date.now()}}else{t.done=false;t.doneAt=null;t.pr=+v}};
 const plans=()=>live('plans').sort((a,b)=>a.c-b.c),plan=()=>{const p=D.plans.get(PL.id);return p&&!p.del?p:null};
-const tasksOf=id=>live('tasks').filter(t=>t.plan===id).sort((a,b)=>(a.ord??a.c)-(b.ord??b.c));
+const tasksOf=id=>live('tasks').filter(t=>t.plan===id&&!t.ev).sort((a,b)=>(a.ord??a.c)-(b.ord??b.c));
 const bkOf=(p,t)=>p.bks.some(b=>b.id===t.bk)?t.bk:p.bks[0]?.id;
 const isLateP=t=>!t.done&&t.due&&t.due<today();
 const lbName=(p,i)=>p.lb?.[i]||LBS[i][0];
@@ -19,7 +19,7 @@ function groups(p){
     due:()=>[{k:'late',n:'Trễ hạn',is:t=>isLateP(t)},{k:'d0',n:'Hôm nay',is:t=>t.due===T,set:t=>t.due=T},{k:'d1',n:'Ngày mai',is:t=>t.due===addD(T,1),set:t=>t.due=addD(T,1)},{k:'wk',n:'Trong tuần',is:t=>t.due>addD(T,1)&&t.due<=wk},{k:'far',n:'Sau đó',is:t=>t.due>addD(T,1)&&t.due>wk},{k:'no',n:'Không có hạn',is:t=>!t.due,set:t=>t.due=null},{k:'past',n:'Đã qua, đã xong',is:t=>t.done&&t.due&&t.due<T}],
     lb:()=>[...LBS.map((l,i)=>({k:'l'+i,n:lbName(p,i),is:t=>(t.lb||[]).includes(i),set:t=>t.lb=[...new Set([...(t.lb||[]),i])]})),{k:'l-',n:'Không có nhãn',is:t=>!t.lb?.length,set:t=>t.lb=[]}]}[PL.by]();
 }
-const priTag=t=>t.urgent?'<b class="u">Gấp</b>':t.pri===1?'<b class="hot">Quan trọng</b>':t.pri===-1?'<b>Ưu tiên thấp</b>':'';
+const priTag=t=>high(t)?'<b class="u">Ưu tiên cao</b>':t.pri===-1?'<b>Ưu tiên thấp</b>':'';
 function card(p,t){
   const s=t.subs||[],d=s.filter(x=>x.d).length;
   return `<div class="pc ${t.done?'done':''}" data-id="${esc(t.id)}" tabindex="0" role="button">${t.lb?.length?`<div class="lbs">${t.lb.map(i=>LBS[i]?`<i style="background:${LBS[i][1]}">${esc(lbName(p,i))}</i>`:'').join('')}</div>`:''}<div class="pt">${check(t)}<strong>${esc(t.t)}</strong></div>${s.length&&!t.done?`<div class="subs">${s.filter(x=>!x.d).slice(0,3).map(x=>`<button data-sub="${s.indexOf(x)}"><i></i>${esc(x.t)}</button>`).join('')}</div>`:''}<small>${priTag(t)}${t.pr&&!t.done?'<b class="go">Đang làm</b>':''}${t.due?`<b class="${isLateP(t)?'late':''}">Hạn ${rel(t.due)}</b>`:''}${t.date&&!t.done?`<b>Lịch ${rel(t.date)}</b>`:''}${s.length?`<b>${d}/${s.length} mục</b>`:''}${t.who?`<b class="who">${esc(t.who)}</b>`:''}</small></div>`;
@@ -96,7 +96,7 @@ function planFields(t){
 }
 function fillPlan(bk){const f=$('#tform'),p=D.plans.get(f.plan.value);$('#inplan').hidden=!p;if(!p)return;f.bk.innerHTML=p.bks.map(b=>`<option value="${esc(b.id)}">${esc(b.n)}</option>`).join('');f.bk.value=p.bks.some(b=>b.id===bk)?bk:p.bks[0].id;$('#tlb').innerHTML=LBS.map((l,i)=>`<button type="button" data-lb="${i}" aria-pressed="${f._lb.has(i)}" style="--c:${l[1]}">${esc(lbName(p,i))}</button>`).join('')}
 function drawSubs(){$('#subl').innerHTML=subs.map((s,i)=>`<div><input type="checkbox" data-sd="${i}" ${s.d?'checked':''} aria-label="Xong"><input data-st="${i}" value="${esc(s.t)}" aria-label="Mục ${i+1}"><button type="button" class="ib" data-sx="${i}" aria-label="Bỏ mục này">×</button></div>`).join('')}
-function readPlan(t){const f=$('#tform'),old=t.plan;setPri(t,f.pri.value);const v=$('#newsub').value.trim();if(v)subs.push({t:v,d:false});t.subs=subs.filter(s=>s.t.trim());t.plan=f.plan.value||null;if(t.plan){t.bk=f.bk.value;setPr(t,f.pr.value);t.from=f.from.value||null;t.who=f.who.value.trim();t.lb=[...f._lb].sort();if(old!==t.plan)t.ord=Date.now()}}
+function readPlan(t){const f=$('#tform'),old=t.plan;setPri(t,f.pri.value);const v=$('#newsub').value.trim();if(v)subs.push({t:v,d:false});t.subs=subs.filter(s=>s.t.trim());t.plan=f.plan.value||null;setPr(t,f.pr.value);if(t.plan){t.bk=f.bk.value;t.from=f.from.value||null;t.who=f.who.value.trim();t.lb=[...f._lb].sort();if(old!==t.plan)t.ord=Date.now()}}
 function initPlans(){
   $('#newplan').onclick=$('#newplan2').onclick=newPlan;$('#plist').onclick=e=>{const b=e.target.closest('[data-plan]');if(b){PL.id=b.dataset.plan;PL.q=$('#pq').value='';renderPlans();meta('plan',PL.id)}};$('#pback').onclick=()=>{PL.id=null;renderPlans()};
   $('#pviews').onclick=e=>{const v=e.target.dataset.v;if(v){PL.view=v;$('#pbody').scrollTo(0,0);renderPlans()}};$('#pby').onchange=e=>{PL.by=e.target.value;renderPlans()};$('#pq').oninput=e=>{PL.q=e.target.value;renderPlans()};$('#pmenu').onclick=e=>planMenu(e.currentTarget);
