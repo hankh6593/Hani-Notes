@@ -1,0 +1,157 @@
+const HH=56,$=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const day=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>iso(new Date);
+const addD=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return iso(d)};
+const monday=s=>addD(s,-((day(s).getDay()+6)%7));
+const hm=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+const DOW=['CN','T2','T3','T4','T5','T6','T7'];
+const dm=s=>{const d=day(s);return `${d.getDate()}/${d.getMonth()+1}`};
+const rel=s=>s===today()?'hôm nay':s===addD(today(),1)?'mai':s===addD(today(),-1)?'hôm qua':`${DOW[day(s).getDay()]} ${dm(s)}`;
+const dur=m=>m<60?m+' phút':m%60?`${Math.floor(m/60)}g${pad(m%60)}`:m/60+' giờ';
+const cal={view:innerWidth<760?'day':'week',at:today(),sort:'urgent'};
+let toastT;
+function toast(msg,undo){
+  const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button>Hoàn tác</button>':''}`;t.hidden=false;
+  if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,7000);
+}
+function change(ts,msg,fn){ // sửa nhiều task cùng lúc, có hoàn tác
+  const old=ts.map(t=>structuredClone(t));ts.forEach(t=>{fn(t);save('tasks',t)});renderCal();
+  if(msg)toast(msg,()=>{old.forEach(o=>{o.u=D.tasks.get(o.id)?.u||0;save('tasks',o)});renderCal()});
+}
+function delay(t){
+  const base=t.date||t.due||today(),next=addD(base<today()?today():base,1);
+  change([t],`Đã dời "${t.t}" sang ${rel(next)}`,t=>{if(t.date)t.date=next;else t.due=next;t.delays=(t.delays||0)+1});
+}
+const toggleDone=t=>change([t],t.done?'':`Đã xong "${t.t}"`,t=>{t.done=!t.done;t.doneAt=t.done?Date.now():null});
+const isLate=t=>!t.done&&t.due&&(t.date?t.date>t.due:t.due<today());
+function chips(t){
+  let s='';if(t.urgent)s+='<b class="u">Gấp</b>';if(t.due)s+=`<b class="${isLate(t)?'late':''}">Hạn ${rel(t.due)}</b>`;
+  s+=`<b>${dur(t.est)}</b>`;if(t.delays)s+=`<b>Đã dời ${t.delays} lần</b>`;return s;
+}
+const I={grip:'<svg viewBox="0 0 12 20"><g fill="currentColor"><circle cx="3" cy="4" r="1.6"/><circle cx="9" cy="4" r="1.6"/><circle cx="3" cy="10" r="1.6"/><circle cx="9" cy="10" r="1.6"/><circle cx="3" cy="16" r="1.6"/><circle cx="9" cy="16" r="1.6"/></g></svg>'};
+const check=t=>`<button class="ck ${t.done?'on':''}" data-a="done" aria-label="${t.done?'Bỏ đánh dấu xong':'Đánh dấu xong'}"></button>`;
+const item=t=>`<li class="task ${t.urgent?'urgent':''} ${t.done?'done':''}" data-id="${esc(t.id)}"><span class="grip" title="Kéo vào lịch">${I.grip}</span>${check(t)}<button class="body" data-a="edit"><span>${esc(t.t)}</span><small>${t.date&&!t.done?`<b class="late">Lịch ${rel(t.date)}</b>`:''}${chips(t)}</small></button>${t.done?'':'<button class="next" data-a="delay">Mai</button>'}</li>`;
+function renderTodo(){
+  const ts=live('tasks'),big='9999';
+  const open=ts.filter(t=>!t.done&&!t.date),over=ts.filter(t=>!t.done&&t.date&&t.date<today());
+  const by={urgent:(a,b)=>!!b.urgent-!!a.urgent||(a.due||big).localeCompare(b.due||big)||a.c-b.c,
+    due:(a,b)=>(a.due||big).localeCompare(b.due||big)||!!b.urgent-!!a.urgent||a.c-b.c,est:(a,b)=>a.est-b.est||a.c-b.c}[cal.sort];
+  open.sort(by);over.sort((a,b)=>a.date.localeCompare(b.date));
+  const done=ts.filter(t=>t.done).sort((a,b)=>b.doneAt-a.doneAt);
+  $('#list').innerHTML=(over.length?`<h3>Chưa xong từ hôm trước <button data-a="rollall">Dời hết sang hôm nay</button></h3><ul>${over.map(item).join('')}</ul>`:'')+
+   (open.length?`${over.length?'<h3>Chưa xếp lịch</h3>':''}<ul>${open.map(item).join('')}</ul>`:`<p class="empty">${ts.length?'Không còn việc nào chờ xếp lịch.':'Thêm việc ở ô phía trên, rồi kéo vào lịch để chọn giờ làm.'}</p>`)+
+   (done.length?`<details ${cal.showDone?'open':''}><summary>Đã xong (${done.length})</summary><ul>${done.slice(0,30).map(item).join('')}</ul></details>`:'');
+  const d=$('#list details');if(d)d.ontoggle=()=>cal.showDone=d.open;
+}
+function layout(ts){ // chia cột cho các việc trùng giờ
+  ts.sort((a,b)=>a.start-b.start||b.est-a.est);let group=[],end=-1;const out=[];
+  const close=()=>{const n=Math.max(0,...group.map(g=>g.c+1));group.forEach(g=>g.n=n);group=[]};
+  for(const t of ts){const s=t.start,e=s+Math.max(t.est,25);if(s>=end)close();
+    const used=new Set(group.filter(g=>g.e>s).map(g=>g.c));let c=0;while(used.has(c))c++;const g={t,s,e,c};group.push(g);out.push(g);end=Math.max(end,e)}
+  close();return out;
+}
+const days=()=>cal.view==='day'?[cal.at]:Array.from({length:7},(_,i)=>addD(monday(cal.at),i));
+const cls=t=>`${t.urgent?'urgent':''} ${t.done?'done':''} ${isLate(t)?'islate':''}`;
+const chip=t=>`<div class="chip ${cls(t)}" data-id="${esc(t.id)}" tabindex="0" role="button">${t.start!=null?`<i>${hm(t.start)}</i> `:''}${esc(t.t)}</div>`;
+let lastKey='';
+function renderCal(){
+  renderTodo();const ts=live('tasks').filter(t=>t.date),box=$('#cal');
+  document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cal.view));
+  const at=day(cal.at);
+  if(cal.view==='month'){
+    $('#when').textContent=`Tháng ${at.getMonth()+1}, ${at.getFullYear()}`;
+    const first=monday(iso(new Date(at.getFullYear(),at.getMonth(),1))),last=iso(new Date(at.getFullYear(),at.getMonth()+1,0));
+    let h='<div class="month">'+[1,2,3,4,5,6,0].map(i=>`<b class="mh">${DOW[i]}</b>`).join('');
+    for(let d=first,i=0;d<=last||i%7;d=addD(d,1),i++){
+      const l=ts.filter(t=>t.date===d).sort((a,b)=>(a.start??-1)-(b.start??-1));
+      h+=`<div class="mcell ${d===today()?'today':''} ${day(d).getMonth()!==at.getMonth()?'dim':''}" data-d="${d}"><button data-day="${d}">${day(d).getDate()}</button>${l.slice(0,3).map(chip).join('')}${l.length>3?`<button class="more" data-day="${d}">${l.length-3} việc nữa</button>`:''}</div>`}
+    box.innerHTML=h+'</div>';lastKey='';return;
+  }
+  const ds=days(),old=$('#grid')?.scrollTop,key=cal.view;
+  $('#when').textContent=cal.view==='day'?`${DOW[at.getDay()]}, ${dm(cal.at)}/${at.getFullYear()}`:`${dm(ds[0])} đến ${dm(ds[6])}/${day(ds[6]).getFullYear()}`;
+  const col=`style="grid-template-columns:52px repeat(${ds.length},minmax(0,1fr))"`;
+  box.innerHTML=`<div id="grid"><div class="heads" ${col}><span></span>${ds.map(d=>`<button class="${d===today()?'today':''}" data-day="${d}">${DOW[day(d).getDay()]} <b>${day(d).getDate()}</b></button>`).join('')}
+   <small>Cả ngày</small>${ds.map(d=>`<div class="allday" data-d="${d}">${ts.filter(t=>t.date===d&&t.start==null).map(chip).join('')}</div>`).join('')}</div>
+   <div class="hours" ${col}><div class="gut">${Array.from({length:23},(_,i)=>`<small style="top:${(i+1)*HH}px">${pad(i+1)}:00</small>`).join('')}</div>
+   ${ds.map(d=>`<div class="col ${d===today()?'today':''}" data-d="${d}">${layout(ts.filter(t=>t.date===d&&t.start!=null)).map(g=>`<div class="ev ${cls(g.t)} ${g.t.est<45?'short':''}" tabindex="0" role="button" data-id="${esc(g.t.id)}" style="top:${g.s/60*HH}px;height:${Math.max(g.t.est,25)/60*HH-2}px;left:${g.c/g.n*100}%;width:calc(${100/g.n}% - 3px)">${check(g.t)}<strong>${esc(g.t.t)}</strong><small>${hm(g.s)} đến ${hm(Math.min(1440,g.s+g.t.est))}</small>${g.t.done?'':'<button class="next" data-a="delay" title="Dời sang hôm sau">Mai</button>'}<span class="rs"></span></div>`).join('')}</div>`).join('')}</div></div>`;
+  $('#grid').scrollTop=key===lastKey&&old!=null?old:Math.max(0,(Math.min(new Date().getHours(),15)-1.5))*HH;lastKey=key;nowLine();
+}
+function nowLine(){
+  $('#now')?.remove();const c=document.querySelector('.col.today');if(!c)return;const n=new Date,e=document.createElement('div');e.id='now';e.style.top=(n.getHours()*60+n.getMinutes())/60*HH+'px';c.append(e);
+}
+let shownDay=today();
+setInterval(()=>{if(today()!==shownDay&&!drag){shownDay=today();renderCal()}else nowLine()},60000);
+
+/* Kéo thả bằng pointer events: chạy với chuột, ngón tay và bút */
+let drag=null,swallow=0;
+const snap=m=>Math.round(m/15)*15;
+function dragDown(e){
+  if(e.button)return;const el=e.target.closest('[data-id]');if(!el||e.target.closest('.ck,.next'))return;
+  if(e.pointerType!=='mouse'&&el.classList.contains('task')&&!e.target.closest('.grip'))return;
+  const t=D.tasks.get(el.dataset.id);if(!t||t.done)return;const r=el.getBoundingClientRect();
+  drag={t,el,x:e.clientX,y:e.clientY,id:e.pointerId,mode:e.target.closest('.rs')?'size':'move',off:el.classList.contains('ev')?e.clientY-r.top:12,on:0};
+}
+function dragMove(e){
+  if(!drag||e.pointerId!==drag.id)return;const g=drag;g.cx=e.clientX;g.cy=e.clientY;
+  if(!g.on){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<6)return;g.on=1;document.body.classList.add('dragging');g.el.classList.add('lift');
+    if(g.mode==='move'){g.ghost=document.createElement('div');g.ghost.className='ghost';g.ghost.textContent=g.t.t;document.body.append(g.ghost)}
+    g.tick=setInterval(()=>{const b=$('#grid');if(!b)return;const r=b.getBoundingClientRect();if(g.cx<r.left||g.cx>r.right)return;if(g.cy>r.bottom-40)b.scrollTop+=10;else if(g.cy<r.top+110&&g.cy>r.top+60)b.scrollTop-=10;else return;dragTo()},30)}
+  e.preventDefault();dragTo();
+}
+function dragTo(){
+  const g=drag;
+  if(g.mode==='size'){const c=g.el.parentElement.getBoundingClientRect();g.est=Math.min(1440-g.t.start,Math.max(15,snap((g.cy-c.top)/HH*60)-g.t.start));g.el.style.height=g.est/60*HH-2+'px';g.el.querySelector('small').textContent=`${hm(g.t.start)} đến ${hm(g.t.start+g.est)}`;return}
+  g.ghost.style.transform=`translate(${g.cx+10}px,${g.cy+8}px)`;
+  document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));$('#drop')?.remove();g.to=null;
+  const z=document.elementFromPoint(g.cx,g.cy)?.closest('.heads,.col,.allday,.mcell,#todo');if(!z)return;
+  if(z.id==='todo'){if(g.t.date){z.classList.add('over');g.to={list:1}}return}
+  if(!z.dataset.d)return;
+  if(z.classList.contains('col')){
+    const s=Math.max(0,Math.min(1440-15,snap((g.cy-g.off-z.getBoundingClientRect().top)/HH*60)));g.to={d:z.dataset.d,s};
+    const p=document.createElement('div');p.id='drop';p.textContent=hm(s);p.style.cssText=`top:${s/60*HH}px;height:${Math.max(25,Math.min(g.t.est,1440-s))/60*HH-2}px`;z.append(p);
+  }else{z.classList.add('over');g.to={d:z.dataset.d,s:z.classList.contains('mcell')?g.t.start??null:null}}
+}
+function dragEnd(e,cancel){
+  if(!drag||(e&&e.pointerId!==drag.id))return;const g=drag;drag=null;if(!g.on)return;swallow=Date.now();
+  clearInterval(g.tick);g.ghost?.remove();$('#drop')?.remove();document.body.classList.remove('dragging');
+  if(cancel)return renderCal();
+  if(g.mode==='size'&&g.est)return change([g.t],'',t=>t.est=g.est);
+  if(!g.to)return renderCal();
+  if(g.to.list)return change([g.t],`Đã đưa "${g.t.t}" về danh sách`,t=>{t.date=null;t.start=null});
+  change([g.t],`Đã xếp "${g.t.t}" vào ${rel(g.to.d)}${g.to.s!=null?' lúc '+hm(g.to.s):''}`,t=>{t.date=g.to.d;t.start=g.to.s;if(t.start!=null)t.est=Math.min(t.est,1440-t.start)});
+}
+const newTask=o=>({id:uid(),t:'',note:'',urgent:false,due:null,est:30,date:null,start:null,done:false,doneAt:null,delays:0,src:'me',c:Date.now(),...o});
+let editing=null;
+function editTask(t){
+  editing=t;const f=$('#tform');f.reset();const isNew=!D.tasks.has(t.id);
+  $('#thead').textContent=isNew?'Việc mới':'Sửa việc';f.t.value=t.t;f.note.value=t.note||'';f.urgent.checked=t.urgent;f.due.value=t.due||'';f.est.value=t.est;f.date.value=t.date||'';f.start.value=t.start!=null?hm(t.start):'';
+  $('#tdel').hidden=$('#tdelay').hidden=isNew;$('#tdlg').showModal();if(isNew)f.t.focus();
+}
+function initCal(){
+  const page=$('#calpage');page.addEventListener('pointerdown',dragDown);addEventListener('pointermove',dragMove,{passive:false});
+  addEventListener('pointerup',e=>dragEnd(e));addEventListener('pointercancel',e=>dragEnd(e,1));addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){dragEnd(null,1)}});
+  page.addEventListener('dragstart',e=>e.preventDefault());
+  page.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.ev,.chip'))editTask(D.tasks.get(e.target.dataset.id))});
+  page.addEventListener('click',e=>{
+    if(Date.now()-swallow<60)return;const a=e.target.closest('[data-a]')?.dataset.a,el=e.target.closest('[data-id]'),t=el&&D.tasks.get(el.dataset.id);
+    if(a==='rollall'){const l=live('tasks').filter(t=>!t.done&&t.date&&t.date<today());return change(l,`Đã dời ${l.length} việc sang hôm nay`,t=>{t.date=today();t.delays=(t.delays||0)+1})}
+    if(t){if(a==='done')return toggleDone(t);if(a==='delay')return delay(t);return editTask(t)}
+    const d=e.target.closest('[data-day]')?.dataset.day;if(d){cal.view='day';cal.at=d;return renderCal()}
+    const c=e.target.closest('.col,.allday,.mcell');if(!c)return;
+    editTask(newTask({date:c.dataset.d,start:c.classList.contains('col')?Math.floor((e.clientY-c.getBoundingClientRect().top)/HH*2)*30:null}));
+  });
+  $('#views').onclick=e=>{const v=e.target.dataset.v;if(v){cal.view=v;renderCal()}};
+  const move=n=>{if(cal.view==='month'){const d=day(cal.at);cal.at=iso(new Date(d.getFullYear(),d.getMonth()+n,1))}else cal.at=addD(cal.at,n*(cal.view==='day'?1:7));renderCal()};
+  $('#prev').onclick=()=>move(-1);$('#nextp').onclick=()=>move(1);$('#tod').onclick=()=>{cal.at=today();renderCal()};
+  $('#sort').onchange=e=>{cal.sort=e.target.value;renderTodo()};
+  $('#add').onsubmit=e=>{e.preventDefault();const f=e.target,v=f.t.value.trim();if(!v)return;
+    save('tasks',newTask({t:v,urgent:f.urgent.checked,due:f.due.value||null,est:+f.est.value}));f.t.value='';f.urgent.checked=false;f.due.value='';renderCal();f.t.focus()};
+  $('#tform').onsubmit=e=>{e.preventDefault();const f=e.target,t=editing,v=f.t.value.trim();if(!v)return f.t.focus();
+    const [h,m]=f.start.value.split(':').map(Number),st=f.start.value?h*60+m:null;
+    Object.assign(t,{t:v,note:f.note.value,urgent:f.urgent.checked,due:f.due.value||null,est:Math.max(5,+f.est.value||30),date:f.date.value||(st!=null?today():null),start:st});
+    if(st!=null)t.est=Math.min(t.est,1440-st);save('tasks',t);$('#tdlg').close();renderCal()};
+  $('#tclose').onclick=()=>$('#tdlg').close();
+  $('#tdel').onclick=()=>{$('#tdlg').close();change([editing],`Đã xoá "${editing.t}"`,t=>t.del=1)};
+  $('#tdelay').onclick=()=>{$('#tdlg').close();delay(editing)};
+}

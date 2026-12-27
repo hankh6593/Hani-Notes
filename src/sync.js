@@ -1,0 +1,71 @@
+// Đồng bộ với Firebase. IndexedDB vẫn là bản chính trên từng máy, nên mất mạng vẫn dùng bình thường.
+// seen[key] = u của bản mà máy chủ và máy này cùng có. Khác u hiện tại nghĩa là máy này có sửa đổi chưa gửi.
+const Y={user:null,state:'off',seen:{},me:'',ready:false,busy:false,wait:new Set,stop:null,timer:0,chain:Promise.resolve()};
+const syncOn=!!FIREBASE&&(location.protocol==='https:'||location.hostname==='localhost');
+const zip=async o=>new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+const unzip=async b=>JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+const keyOf=(s,id)=>s+'_'+id;
+const pending=()=>STORES.flatMap(s=>[...D[s].values()].filter(x=>Y.seen[keyOf(s,x.id)]!==x.u).map(x=>[s,x]));
+function setSync(st){Y.state=st;showStatus()}
+const syncText=()=>({off:'',out:'Chưa đăng nhập đồng bộ',load:'Đang đồng bộ…',ok:'Đã đồng bộ',wait:'Đã lưu trên máy, chờ có mạng để đồng bộ',tab:'Đang đồng bộ ở tab khác',denied:'Tài khoản này không có quyền đồng bộ',big:'Có trang quá nhiều nét, chưa đồng bộ được trang đó',error:'Đồng bộ đang lỗi, dữ liệu vẫn lưu trên máy'})[Y.state];
+async function startSync(){
+  if(!syncOn)return;setSync('load');
+  await new Promise((ok,no)=>{const e=document.createElement('script');e.src='firebase.js';e.onload=ok;e.onerror=no;document.head.append(e)});
+  Y.me=await meta('device');if(!Y.me)await meta('device',Y.me=uid());
+  FB.init(FIREBASE);FB.onUser(u=>{
+    Y.stop?.();Y.stop=null;Y.release?.();Y.release=null;Y.user=u;Y.ready=false;$('#suser').textContent=u?`Đang đăng nhập: ${u.email}`:'Đăng nhập cùng một tài khoản Google trên mỗi máy để dữ liệu tự đồng bộ.';$('#sin').hidden=!!u;$('#sout').hidden=!u;
+    if(!u)return setSync('out');setSync('tab');
+    navigator.locks.request('lich-sync',()=>new Promise(async done=>{ // chỉ một tab đồng bộ
+      if(Y.user!==u)return done();Y.release=done;setSync('load');
+      const m=await meta('sync/'+u.uid)||{seen:{},cur:0};if(Y.user!==u)return;Y.seen=m.seen;Y.cur=m.cur;Y.wait.clear();
+      Y.stop=FB.listen(u.uid,Math.max(0,m.cur-60000),(l,live)=>{Y.chain=Y.chain.then(()=>receive(u,l,live)).catch(syncFail)},syncFail);
+    }));
+  });
+}
+function syncFail(e){console.error('sync',e);setSync(e?.code==='permission-denied'?'denied':navigator.onLine&&e?.code!=='unavailable'?'error':'wait');clearTimeout(Y.timer);Y.timer=setTimeout(pushAll,30000)}
+const saveSeen=()=>meta('sync/'+Y.user.uid,{seen:Y.seen,cur:Y.cur});
+async function receive(u,l,live){
+  if(Y.user!==u)return;const got=[];let cur=Y.cur;
+  for(const r of l){
+    cur=Math.max(cur,r.s);const i=r.key.indexOf('_'),s=r.key.slice(0,i),id=r.key.slice(i+1);if(!STORES.includes(s))continue;
+    let x;try{x=await unzip(r.d)}catch{continue}if(x?.id!==id||x.u!==r.u||!OK[s](x))continue;
+    if(Y.user!==u)return;Y.wait.delete(r.key);if(merge(s,x,r))got.push([s,id]);
+  }
+  await flush();if(Y.user!==u)return;if(got.length)onRemote(got);
+  if(!queue.size){Y.cur=cur;await saveSeen()}
+  if(live)Y.ready=true;pushSoon(0);
+}
+function merge(s,x,r){ // trả true nếu dữ liệu trên máy này thay đổi
+  const k=r.key,l=D[s].get(x.id),base=Y.seen[k];Y.seen[k]=x.u;
+  if(!l){save(s,x,true);return true}
+  if(l.u===x.u)return false;
+  if(r.by===Y.me&&l.u>x.u)return false;
+  const both=base!==undefined&&l.u!==base&&x.u!==base; // cả hai máy cùng sửa
+  if(both){
+    if(s==='ink'){const has=new Set(l.s.map(a=>JSON.stringify(a)));l.s=[...l.s,...x.s.filter(a=>!has.has(JSON.stringify(a)))];l.u=Math.max(l.u,x.u);save(s,l);return true}
+    if(!l.del!==!x.del){const keep=l.del?x:l;keep.u=Math.max(l.u,x.u);save(s,keep);return true} // sửa thắng xoá
+    if(s==='notes'&&!l.del)keepCopy(l.u>x.u?x:l,l.u>x.u?l:x);
+  }
+  if(x.u>l.u){save(s,x,true);return true}return both;
+}
+function keepCopy(lose,win){ // giữ lại bản thua nếu có chữ khác, để không mất gì
+  const w=new Map(win.pages.map(p=>[p.id,p.f]));
+  if(lose.pages.every(p=>Object.entries(p.f).every(([k,v])=>!v||w.get(p.id)?.[k]===v)))return;
+  const c=structuredClone(lose);c.id=uid();c.name=plainName(lose)+' (bản trùng)';
+  for(const p of c.pages){const old=p.id;p.id=uid();const ink=D.ink.get(old);if(ink)save('ink',{id:p.id,note:c.id,s:structuredClone(ink.s)})}
+  save('notes',c);toast(`"${plainName(lose)}" được sửa ở cả hai máy. Bản còn lại nằm trong "${c.name}".`);
+}
+function pushSoon(ms=2500){if(Y.ready){clearTimeout(Y.timer);Y.timer=setTimeout(pushAll,ms)}}
+async function pushAll(){
+  if(!Y.ready||Y.busy)return;const u=Y.user;Y.busy=true;let big=false,again=false;
+  try{
+    const todo=pending().filter(([s,x])=>!Y.wait.has(keyOf(s,x.id)));if(todo.length)setSync('load');
+    for(let i=0;i<todo.length;i+=8)await Promise.all(todo.slice(i,i+8).map(async([s,x])=>{
+      const k=keyOf(s,x.id),sent=x.u,base=Y.seen[k],d=await zip(x);if(d.length>1e6){big=true;return}
+      if(Y.user!==u)return;const ok=await FB.push(u.uid,k,{u:sent,by:Y.me,d},base);if(Y.user!==u)return;
+      if(ok){if(!(Y.seen[k]>sent))Y.seen[k]=sent}else if(Y.seen[k]===base)Y.wait.add(k);else again=true;
+    }));
+    if(Y.user!==u)return;await saveSeen();const left=pending().some(([s,x])=>!Y.wait.has(keyOf(s,x.id)));setSync(big?'big':'ok');if((left&&!big)||again)pushSoon();
+  }catch(e){if(Y.user===u)syncFail(e)}finally{Y.busy=false}
+}
+addEventListener('online',()=>pushSoon(500));

@@ -1,0 +1,16 @@
+// node build.mjs <thư mục font của @fontsource/be-vietnam-pro> <node_modules có firebase và esbuild> [thư mục web] [--test]
+// Cấu hình Firebase (không phải bí mật) đọc từ firebase-config.json nếu có.
+import fs from 'node:fs';import path from 'node:path';import {createRequire} from 'node:module';
+const dir=path.dirname(new URL(import.meta.url).pathname),r=f=>fs.readFileSync(path.join(dir,f),'utf8'),fd=process.argv[2];
+const U={vietnamese:'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB',latin:'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215'};
+let css='/* Be Vietnam Pro, SIL Open Font License 1.1 */';
+for(const w of [400,600,700])for(const s in U)css+=`@font-face{font-family:"Be Vietnam Pro";font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(`${fd}/be-vietnam-pro-${s}-${w}-normal.woff2`).toString('base64')}) format("woff2");unicode-range:${U[s]}}`;
+const js=['templates.js','store.js','calendar.js','notes.js','sync.js','main.js'].map(r).join('\n');
+const nm=path.resolve(process.argv[3]),test=process.argv.includes('--test'),web=path.resolve(process.argv[4]&&process.argv[4]!=='--test'?process.argv[4]:path.join(dir,'..'));
+const cf=path.join(dir,'firebase-config.json'),cfg=test?{apiKey:'demo',projectId:'demo-lich',authDomain:'localhost',emulator:true}:fs.existsSync(cf)?JSON.parse(fs.readFileSync(cf,'utf8')):null;
+const page=c=>r('index.html').replace('/*CSS*/',()=>css+r('style.css')).replace('/*JS*/',()=>'"use strict";{\nconst FIREBASE='+JSON.stringify(c).replaceAll('<','\\u003c')+';\n'+js+'\n}');
+
+fs.mkdirSync(web,{recursive:true});fs.writeFileSync(web+'/index.html',page(cfg));
+for(const f of ['manifest.webmanifest','sw.js','icon-192.png','icon-512.png'])fs.copyFileSync(path.join(dir,'web',f),`${web}/${f}`);
+const {build}=createRequire(nm+'/')('esbuild');
+await build({entryPoints:[path.join(dir,'firebase-adapter.js')],bundle:true,minify:true,format:'iife',target:'es2021',outfile:web+'/firebase.js',nodePaths:[nm],define:{TEST:String(test)},legalComments:'none'});
