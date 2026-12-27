@@ -17,13 +17,14 @@ async function startSync(){
     if(!u)return setSync('out');setSync('tab');
     navigator.locks.request('lich-sync',()=>new Promise(async done=>{ // chỉ một tab đồng bộ
       if(Y.user!==u)return done();Y.release=done;setSync('load');
-      const m=await meta('sync/'+u.uid)||{seen:{},cur:0};if(Y.user!==u)return;Y.seen=m.seen;Y.cur=m.cur;Y.wait.clear();
+      const m=await meta('sync/'+u.uid)||{seen:{},cur:0};if(Y.user!==u)return;if(m.v!==2)m.cur=0;Y.seen=m.seen;Y.cur=m.cur; // v2: bản app cũ đã bỏ qua dự án và sách, nên đọc lại từ đầu một lần
+      Y.wait.clear();
       Y.stop=FB.listen(u.uid,Math.max(0,m.cur-60000),(l,live)=>{Y.chain=Y.chain.then(()=>receive(u,l,live)).catch(syncFail)},syncFail);
     }));
   });
 }
 function syncFail(e){console.error('sync',e);setSync(e?.code==='permission-denied'?'denied':navigator.onLine&&e?.code!=='unavailable'?'error':'wait');clearTimeout(Y.timer);Y.timer=setTimeout(pushAll,30000)}
-const saveSeen=()=>meta('sync/'+Y.user.uid,{seen:Y.seen,cur:Y.cur});
+const saveSeen=()=>meta('sync/'+Y.user.uid,{seen:Y.seen,cur:Y.cur,v:2});
 async function receive(u,l,live){
   if(Y.user!==u)return;const got=[];let cur=Y.cur;
   for(const r of l){
