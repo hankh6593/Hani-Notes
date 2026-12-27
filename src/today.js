@@ -28,8 +28,9 @@ function renderDay(){
   if(c<C.we)gap(c,C.we);N();
   $('#dline').innerHTML=secHead('Lịch trình hôm nay','<button class="lk" data-a="urgent">Có việc đột xuất</button>')+all.map(t=>`<p class="alld" data-id="${esc(t.id)}"><button data-a="edit">Cả ngày: ${esc(t.t)}</button></p>`).join('')+`<ol>${o}</ol>`;
   const op=ts.filter(t=>!t.done).sort((a,b)=>score(b)-score(a)),dn=ts.filter(t=>t.done).sort((a,b)=>b.doneAt-a.doneAt);
-  $('#dlist').innerHTML=(old.length?`<h3>Còn từ hôm trước <button class="lk" data-a="rollall">Chuyển về hôm nay</button></h3><ul>${old.map(row).join('')}</ul>`:'')+(op.length?`${old.length?'<h3>Hôm nay</h3>':''}<ul>${op.map(row).join('')}</ul>`:`<p class="empty">${dn.length?'Hôm nay xong hết rồi!':'Chưa có việc nào cho hôm nay. Thêm ở ô phía trên, hoặc bấm Lên kế hoạch để lấy từ danh sách.'}</p>`)+(dn.length?`<details ${cal.showDone2?'open':''}><summary>Đã xong (${dn.length})</summary><ul>${dn.map(row).join('')}</ul></details>`:'');
-  const dt=$('#dlist details');if(dt)dt.ontoggle=()=>cal.showDone2=dt.open;
+  const un=openT().filter(t=>!t.date&&!ts.includes(t)).sort((a,b)=>score(b)-score(a)).slice(0,30);
+  $('#dlist').innerHTML=(old.length?`<h3>Còn từ hôm trước <button class="lk" data-a="rollall">Chuyển về hôm nay</button></h3><ul>${old.map(row).join('')}</ul>`:'')+(op.length?`${old.length?'<h3>Hôm nay</h3>':''}<ul>${op.map(row).join('')}</ul>`:`<p class="empty">${dn.length?'Hôm nay xong hết rồi!':'Chưa có việc nào cho hôm nay. Thêm ở ô phía trên, hoặc bấm Lên kế hoạch để lấy từ danh sách.'}</p>`)+(un.length?`<details class="un" ${cal.showUn?'open':''}><summary>Chưa xếp lịch (${un.length})</summary><ul>${un.map(t=>row(t).replace(stat(t),'<button class="st" data-a="today">Hôm nay</button>')).join('')}</ul></details>`:'')+(dn.length?`<details ${cal.showDone2?'open':''}><summary>Đã xong (${dn.length})</summary><ul>${dn.map(row).join('')}</ul></details>`:'');
+  const dt=$('#dlist details:not(.un)'),du=$('#dlist .un');if(dt)dt.ontoggle=()=>cal.showDone2=dt.open;if(du)du.ontoggle=()=>cal.showUn=du.open;
   $('#dup').innerHTML=secHead('Sắp tới','<button class="lk" data-a="newev">Thêm sự kiện</button>')+(up.length?`<ul class="ups">${up.slice(0,5).map(t=>`<li data-id="${esc(t.id)}"><button data-a="edit"><time>${t.date===T?'Hôm nay':t.date===addD(T,1)?'Mai':rel(t.date)}${t.start!=null?` ${hm(t.start)}`:''}</time><strong>${esc(t.t)}</strong></button></li>`).join('')}</ul>`:'<p class="empty">Không có sự kiện nào trong 7 ngày tới.</p>');
   $('#dtime').innerHTML=secHead('Thời gian',`<div class="seg">${[['d','Hôm nay'],['w','Tuần này']].map(([k,v])=>`<button data-dr="${k}" aria-pressed="${dayR===k}">${v}</button>`).join('')}</div>`)+timeBars(dayR==='d'?[T]:Array.from({length:7},(_,i)=>addD(monday(T),i)))+`<button class="lk" data-a="hours">Ngày của bạn: ${hm(C.ws)} – ${hm(C.we)}</button>`;
   const w=weekStat(monday(T)),wd=d.getDay();
@@ -79,7 +80,7 @@ function goalEvents(el,redraw){
 function star(t){const r=rec(today()),l=[...(r.top||[])].filter(id=>{const x=D.tasks.get(id);return x&&!x.del}),i=l.indexOf(t.id);if(i>=0)l.splice(i,1);else if(l.length>=3)return toast('Đã đủ 3 việc chính. Bỏ bớt một việc rồi chọn thêm nhé.');else l.push(t.id);r.top=l;save('days',r);renderDay()}
 function initDay(){
   const p=$('#daypage');goalEvents(p,renderDay);goalEvents($('#wkdlg'),()=>{drawWeek();renderDay()});
-  $('#dplan').onclick=()=>planDay();$('#dadd').onsubmit=e=>{e.preventDefault();const i=e.target.t,v=i.value.trim();if(!v)return;save('tasks',newTask({t:v,date:today()}));i.value='';refresh();i.focus()};
+  $('#dplan').onclick=()=>planDay();$('#dadd').innerHTML=$('#add').innerHTML.replace(/ id="new?\w*"| id="duet"/g,'');$('#dadd').t.placeholder='Thêm việc cho hôm nay';quickAdd($('#dadd'),today);
   $('#dnote').oninput=e=>{const r=rec(today());r.note=e.target.value;save('days',r)};
   p.addEventListener('click',e=>{
     const q=s=>e.target.closest(s);let b;if(b=q('[data-en]'))return setEn(b.dataset.en);if(b=q('[data-dr]')){dayR=b.dataset.dr;return renderDay()}
@@ -88,7 +89,7 @@ function initDay(){
     if(a==='rollall'){const l=openT().filter(t=>t.date&&t.date<today());return change(l,`Đã dời ${l.length} việc sang hôm nay`,t=>{t.date=today();t.start=null;wasDelayed(t)})}
     if(a==='pin'){const r=rec(today());r.top=topOf().l.map(t=>t.id);save('days',r);return renderDay()}if(a==='late')return askLate(leftovers());if(a==='keep'){const r=rec(today());r.keep=[...(r.keep||[]),...leftovers().map(t=>t.id)];save('days',r);return renderDay()}
     if(a==='urgent')return openUrgent();if(a==='newev')return editTask(newTask({ev:true,date:today(),start:Math.min(1380,up15(nowMin())),est:60}));if(a==='week'){wkAt=monday(today());drawWeek();return $('#wkdlg').showModal()}if(a==='hours'){const f=$('#hform'),c=cfgOf();f.ws.value=hm(c.ws);f.we.value=hm(c.we);f.lu.checked=!!c.lu;return $('#hdlg').showModal()}
-    if(!t)return;if(a==='done')return toggleDone(t);if(a==='star')return star(t);if(a==='focus')return startFocus(t);if(a==='st')return change([t],'',t=>setPr(t,t.done?'0':t.pr?'2':'1'));if(a==='edit')editTask(t);
+    if(!t)return;if(a==='done')return toggleDone(t);if(a==='star')return star(t);if(a==='today')return change([t],`Đã chuyển "${t.t}" vào hôm nay`,t=>{t.date=today();t.start=null});if(a==='focus')return startFocus(t);if(a==='st')return change([t],'',t=>setPr(t,t.done?'0':t.pr?'2':'1'));if(a==='edit')editTask(t);
   });
   $('#wkprev').onclick=()=>{wkAt=addD(wkAt,-7);drawWeek()};$('#wknext').onclick=()=>{wkAt=addD(wkAt,7);drawWeek()};$('#wkx').onclick=()=>$('#wkdlg').close();$('#hx').onclick=()=>$('#hdlg').close();
   $('#hform').onsubmit=e=>{e.preventDefault();const f=e.target,m=v=>{const [h,n]=v.split(':').map(Number);return h*60+n},a=m(f.ws.value||'08:00'),z=m(f.we.value||'22:00');if(z-a<60)return toast('Giờ kết thúc phải sau giờ bắt đầu ít nhất 1 giờ.');const r=rec('cfg');r.cfg={...cfgOf(),ws:a,we:z,lu:f.lu.checked?1:0};save('days',r);$('#hdlg').close();renderDay()};
