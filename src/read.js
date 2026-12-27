@@ -90,7 +90,7 @@ function placeBar(){const b=$('#inkbar');if(split())$('#work').prepend(b);else $
 const setRatio=()=>{const w=$('#row').style;w.setProperty('--pa',RD.ratio+'fr');w.setProperty('--pb',1-RD.ratio+'fr')};
 // Sách bên trái, ghi chú bên phải; chỉ điện thoại cầm dọc mới xếp trên dưới, trừ khi người dùng tự chọn
 const isTall=()=>RD.lay?RD.lay==='tb':innerWidth<600&&innerHeight>innerWidth;
-function layoutSplit(){const w=$('#row'),on=split();w.classList.toggle('split',on);const tall=isTall();w.classList.toggle('tall',on&&tall);{const f=$('#rflip'),l=tall?'Xếp hai bên trái phải':'Xếp trên dưới';f.title=l;f.setAttribute('aria-label',l);f.classList.toggle('tb',tall)}setRatio();$('#src').hidden=$('#bar2').hidden=!on;$('#editor').hidden=!N.note;$('#noneyet').hidden=!!N.note||on;$('#addnote').hidden=!on||!!N.note;placeBar();$('#opensrc').hidden=on||!srcOf(N.note)}
+function layoutSplit(){const w=$('#row'),on=split();w.classList.toggle('split',on);const tall=isTall();w.classList.toggle('tall',on&&tall);{const f=$('#rflip'),l=tall?'Xếp hai bên trái phải':'Xếp trên dưới';f.title=l;f.setAttribute('aria-label',l);f.classList.toggle('stacked',tall)}setRatio();$('#src').hidden=$('#bar2').hidden=!on;$('#editor').hidden=!N.note;$('#noneyet').hidden=!!N.note||on;$('#addnote').hidden=!on||!!N.note;placeBar();$('#opensrc').hidden=on||!srcOf(N.note)}
 const srcOf=n=>n&&live('docs').find(d=>d.note===n.id);
 async function openDoc(id){
   const d=D.docs.get(id);if(!d||d.del)return;closeDoc(true);RD.open=d;RD.mode='read';RD.text=d.view==='text'||d.type==='epub';d.t2=Date.now();save('docs',d);meta('src',id);$('#notepage').classList.add('focus');

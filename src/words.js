@@ -12,14 +12,16 @@ function renderWords(){
   if(e.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA'&&l.some(x=>x.id===document.activeElement.dataset.w)){wordsLate=true;return} // đang gõ nghĩa thì đợi gõ xong
   wordsLate=false;e.hidden=!l.length;const m=l.length?textMap():null;
   paintHl('doc-w',m?l.filter(x=>oneWord(x.w)).map(x=>spot(m,x.w,x.at)).filter(Boolean).map(f=>m.range(...f)).filter(Boolean):[]);if(!l.length){e.textContent='';return}
-  const y=e.scrollTop,ic=(a,i,t)=>`<button class="ib" data-w="${a}" title="${t}" aria-label="${t}">${icn(i)}</button>`;
-  e.innerHTML=`<button id="rwfold" data-w="fold" aria-expanded="${!RD.fold}">Từ đã tra ở trang này <b>${l.length}</b></button>${RD.fold?'':`<ol>${l.map(x=>{const st=LOOK.get(x.id);return `<li data-id="${esc(x.id)}"><div class="rw"><button data-w="go">${esc(x.w)}</button>${x.p||x.k?`<small>${esc([x.p,x.k].filter(Boolean).join(' · '))}</small>`:''}${st==='busy'?'<small role="status">Đang dịch…</small>':`<textarea rows="1" data-w="${esc(x.id)}" placeholder="Gõ nghĩa vào đây" aria-label="Nghĩa của ${esc(x.w.slice(0,60))}">${esc(x.m||'')}</textarea>`}${st&&st!=='busy'?`<div class="rs">${esc(st)}</div>`:''}${x.c?`<div class="rs">${esc(x.c)}</div>`:''}</div><div class="ra">${!x.m&&st!=='busy'&&(canAI()||canLocal())?'<button class="pill" data-w="re">Dịch</button>':''}<button class="pill" data-w="ai" title="Mở Google AI Mode">Hỏi AI</button>${ic('note','note','Chép sang ghi chú')}${ic('del','trash','Bỏ từ này')}</div></li>`}).join('')}</ol>`}`;e.scrollTop=y;
+  // Khung thấp (điện thoại): chỉ hiện từ vừa tra, bấm số từ để xem hết. Mỗi từ một dòng, chạm vào nghĩa mới mở phần sửa và các nút.
+  const y=e.scrollTop,ic=(a,i,t)=>`<button class="ib" data-w="${a}" title="${t}" aria-label="${t}">${icn(i)}</button>`,low=$('#src').clientHeight<560,all=RD.wall??!low,open=l.find(x=>x.id===RD.wopen),show=all?l:[open||l.find(x=>x.id===RD.wnew)||l.at(-1)];
+  e.classList.toggle('low',low);
+  e.innerHTML=`<ol>${show.map(x=>{const st=LOOK.get(x.id),on=x===open,busy=st==='busy',msg=busy?'Đang dịch…':st;return `<li data-id="${esc(x.id)}"${on?' class="on"':''}><div class="rw"><button data-w="go">${esc(x.w)}</button>${on?`${x.p||x.k?`<small>${esc([x.p,x.k].filter(Boolean).join(' · '))}</small>`:''}`:`<button class="wm" data-w="open" aria-expanded="false">${esc(x.m||msg||'Chạm để ghi nghĩa')}</button>`}</div>${on?`<div class="wd"><textarea rows="1" data-w="${esc(x.id)}" placeholder="Gõ nghĩa vào đây" aria-label="Nghĩa của ${esc(x.w.slice(0,60))}">${esc(x.m||'')}</textarea>${msg?`<p role="status">${esc(msg)}</p>`:''}${x.c?`<p>${esc(x.c)}</p>`:''}<div class="ra">${!x.m&&!busy&&(canAI()||canLocal())?'<button class="pill" data-w="re">Dịch</button>':''}<button class="pill" data-w="ai" title="Mở Google AI Mode">Hỏi AI</button>${ic('note','note','Chép sang ghi chú')}${ic('del','trash','Bỏ từ này')}<button class="pill" data-w="open" aria-expanded="true">Thu lại</button></div></div>`:''}</li>`}).join('')}</ol>${l.length>1?`<button id="rwfold" data-w="fold" aria-expanded="${all}" aria-label="${all?'Thu gọn các từ đã tra':`Xem cả ${l.length} từ đã tra ở trang này`}">${l.length} từ</button>`:''}`;e.scrollTop=y;
 }
 function addWord(k){
   const d=RD.open,t=tidy(k.m.t.slice(k.a,k.z)).slice(0,1500);if(!d||!t)return;const [a,z]=sentence(k.m,k.a),s=tidy(k.m.t.slice(a,z));
   let x=pageWords().find(x=>x.w.toLowerCase()===t.toLowerCase()&&(x.s===s||!oneWord(t)));
-  if(!x){x={id:uid(),i:RD.i,w:t,s:oneWord(t)||t.length<s.length?s:'',at:k.a};d.words=[...(d.words||[]),x];saveWord(x);RD.fold=false;translate(x)}
-  renderWords();const li=[...document.querySelectorAll('#rwords li')].find(e=>e.dataset.id===x.id);if(li){li.scrollIntoView({block:'nearest'});li.classList.add('flash')}
+  if(!x){x={id:uid(),i:RD.i,w:t,s:oneWord(t)||t.length<s.length?s:'',at:k.a};d.words=[...(d.words||[]),x];saveWord(x);translate(x)}RD.wnew=x.id;if(RD.wopen!==x.id)RD.wopen=null;
+  renderWords();const li=[...document.querySelectorAll('#rwords li')].find(e=>e.dataset.id===x.id);if(li)li.scrollIntoView({block:'nearest'});
   const sc=$('#rscroll'),r=k.g?.getBoundingClientRect(),q=sc.getBoundingClientRect();if(r&&r.bottom>q.bottom-16)sc.scrollTop+=r.bottom-q.bottom+40; // từ ở sát đáy: kéo lên khỏi bảng từ
 }
 async function translate(x){
@@ -44,8 +46,9 @@ function initWords(){
   e.addEventListener('input',v=>{const x=allWords().find(x=>x.id===v.target.dataset.w);if(x){x.m=v.target.value;saveWord(x)}});
   e.addEventListener('focusout',()=>setTimeout(()=>{if(wordsLate)renderWords()},0));
   e.addEventListener('click',v=>{
-    const b=v.target.closest('button[data-w]');if(!b)return;const a=b.dataset.w;if(a==='fold'){RD.fold=!RD.fold;return renderWords()}
+    const b=v.target.closest('button[data-w]');if(!b)return;const a=b.dataset.w;if(a==='fold'){RD.wall=b.getAttribute('aria-expanded')!=='true';RD.wopen=null;return renderWords()}
     const x=allWords().find(x=>x.id===b.closest('li').dataset.id);if(!x)return;
+    if(a==='open'){RD.wopen=RD.wopen===x.id?null:x.id;RD.wnew=x.id;document.activeElement?.blur?.();return renderWords()}
     if(a==='go'){const m=textMap(),f=m&&spot(m,x.w,x.at),r=f&&m.range(...f);if(!r)return;const s=$('#rscroll'),q=s.getBoundingClientRect(),g=r.getBoundingClientRect();if(g.top<q.top||g.bottom>q.bottom)s.scrollTop+=g.top-q.top-q.height/3;paintHl('doc-s',[r]);setTimeout(()=>{if(!RD.pick)paintHl('doc-s')},1200);return}
     if(a==='re'){translate(x);return renderWords()}if(a==='ai')return askWord(x);
     if(a==='note')return sendQuote(`• ${x.w}${x.k?` (${x.k})`:''}${x.m?': '+x.m:''}`,false,x);
