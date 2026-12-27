@@ -11,22 +11,22 @@ const rel=s=>s===today()?'hôm nay':s===addD(today(),1)?'mai':s===addD(today(),-
 const dur=m=>m<60?m+' phút':m%60?`${Math.floor(m/60)}g${pad(m%60)}`:m/60+' giờ';
 const cal={view:innerWidth<760?'day':'week',at:today(),sort:'urgent'};
 let toastT;
-function toast(msg,undo){
-  const t=$('#toast');t.innerHTML=`${/^Đã xong/.test(msg)?'<svg class="bun glad" aria-hidden="true"><use href="#i-bunny"/></svg>':''}<span>${esc(msg)}</span>${undo?'<button>Hoàn tác</button>':''}`;(document.querySelector('dialog[open]')||document.body).append(t);t.hidden=false;
-  if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,7000);
+function toast(msg,undo,more){
+  const t=$('#toast');t.innerHTML=`${/^Đã xong/.test(msg)?'<svg class="bun glad" aria-hidden="true"><use href="#i-bunny"/></svg>':''}<span>${esc(msg)}</span>${undo?'<button>Hoàn tác</button>':''}${more?`<button>${more[0]}</button>`:''}`;(document.querySelector('dialog[open]')||document.body).append(t);t.hidden=false;
+  if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};if(more)t.querySelector('button:last-child').onclick=()=>{t.hidden=true;more[1]()};clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,7000);
 }
-const refresh=()=>{if(!$('#calpage').hidden)renderCal();renderPlans();renderDay()};
+const refresh=()=>{if(!$('#calpage').hidden)renderCal();renderPlans();renderDay();renderImp()};
 const high=t=>!!t.urgent||t.pri>0;
-function change(ts,msg,fn){ // sửa nhiều task cùng lúc, có hoàn tác
+function change(ts,msg,fn,more){ // sửa nhiều task cùng lúc, có hoàn tác
   const old=ts.map(t=>structuredClone(t));ts.forEach(t=>{fn(t);save('tasks',t)});refresh();
   const e=ts.length===1&&ts[0];if(e&&e.ev&&!e.del&&e.start!=null&&(old[0].start!==e.start||old[0].date!==e.date||old[0].est!==e.est)&&askClash(e))return; // sự kiện vừa đổi giờ: hỏi xếp lại việc bị vướng
-  if(msg)toast(msg,()=>{old.forEach(o=>{o.u=D.tasks.get(o.id)?.u||0;save('tasks',o)});refresh()});
+  if(msg)toast(msg,()=>{old.forEach(o=>{o.u=D.tasks.get(o.id)?.u||0;save('tasks',o)});refresh()},more);
 }
 function delay(t){
   const base=t.date||t.due||today(),next=addD(base<today()?today():base,1);
   change([t],`Đã dời "${t.t}" sang ${rel(next)}`,t=>{if(t.date)t.date=next;else t.due=next;wasDelayed(t)});
 }
-const toggleDone=t=>change([t],t.done?'':`Đã xong "${t.t}"`,t=>{t.done=!t.done;t.doneAt=t.done?Date.now():null});
+const toggleDone=t=>change([t],t.done?'':`Đã xong "${t.t}"`,t=>{t.done=!t.done;t.doneAt=t.done?Date.now():null},!t.done&&impWorthy(t)&&!impOf(t.id)?['Ghi thành tích',()=>impFrom(t)]:null);
 const isLate=t=>!t.done&&!t.ev&&t.due&&(t.date?t.date>t.due:t.due<today());
 function chips(t){
   let s='';s+=planDot(t)+priTag(t);if(t.due)s+=`<b class="${isLate(t)?'late':''}">Hạn ${rel(t.due)}</b>`;
@@ -173,7 +173,7 @@ function initCal(){
     Object.assign(t,{t:v,note:f.note.value,due:f.due.value||null,est:Math.max(5,+f.est.value||30),date:f.date.value||(st!=null?today():null),start:st,area:f.area.value||null,en:f.en.value||null,rem:f.rem.value===''?null:+f.rem.value,tags:[...new Set(f.tags.value.split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean))].slice(0,12)});if(f._ev)t.ev=true;else delete t.ev;
     if(t.ev&&!t.date)t.date=today();if(t.rem!=null&&'Notification' in self&&Notification.permission==='default')Notification.requestPermission().then(p=>{if(p!=='granted')toast('Trình duyệt chưa cho gửi thông báo. App vẫn nhắc ngay trong trang khi đang mở.')}).catch(()=>{});
     if(st!=null)t.est=Math.min(t.est,1440-st);readPlan(t);save('tasks',t);$('#tdlg').close();refresh();if(t.ev&&t.start!=null)askClash(t)};
-  $('#tkind').onclick=e=>{const k=e.target.dataset.k;if(k!=null)kind(k==='1')};$('#tfocus').onclick=()=>{const t=D.tasks.get(editing.id);$('#tdlg').close();if(t)startFocus(t)};
+  $('#tkind').onclick=e=>{const k=e.target.dataset.k;if(k!=null)kind(k==='1')};$('#tfocus').onclick=()=>{const t=D.tasks.get(editing.id);$('#tdlg').close();if(t)startFocus(t)};$('#timp').onclick=()=>{const t=D.tasks.get(editing.id);$('#tdlg').close();if(t)impFrom(t)};
   $('#tclose').onclick=()=>$('#tdlg').close();
   $('#tdel').onclick=()=>{$('#tdlg').close();change([editing],`Đã xoá "${editing.t}"`,t=>t.del=1)};
   $('#tdelay').onclick=()=>{$('#tdlg').close();delay(editing)};
