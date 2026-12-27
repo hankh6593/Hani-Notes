@@ -1,4 +1,4 @@
-/* ---- Từ đã tra: chạm một từ không biết, từ và nghĩa theo câu nằm ở cuối trang sách ----
+/* ---- Từ đã tra: nhấn giữ một từ không biết, từ và nghĩa theo câu nằm ở cuối trang sách ----
    Lưu trong bản ghi của sách: words:[{id,u,i:trang,w:từ hoặc đoạn,s:câu chứa nó,at,m:nghĩa,k:loại từ,p:phiên âm,c:bản dịch cả câu,del}] */
 const LOOK=new Map; // trạng thái đang dịch hoặc báo lỗi của từng từ, không lưu
 const allWords=()=>(RD.open?.words||[]).filter(x=>!x.del),pageWords=()=>allWords().filter(x=>x.i===RD.i);
