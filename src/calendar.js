@@ -12,7 +12,7 @@ const dur=m=>m<60?m+' phút':m%60?`${Math.floor(m/60)}g${pad(m%60)}`:m/60+' gi�
 const cal={view:innerWidth<760?'day':'week',at:today(),sort:'urgent'};
 let toastT;
 function toast(msg,undo){
-  const t=$('#toast');t.innerHTML=`${/^Đã xong/.test(msg)?'<svg class="bun glad" aria-hidden="true"><use href="#i-bunny"/></svg>':''}<span>${esc(msg)}</span>${undo?'<button>Hoàn tác</button>':''}`;t.hidden=false;
+  const t=$('#toast');t.innerHTML=`${/^Đã xong/.test(msg)?'<svg class="bun glad" aria-hidden="true"><use href="#i-bunny"/></svg>':''}<span>${esc(msg)}</span>${undo?'<button>Hoàn tác</button>':''}`;(document.querySelector('dialog[open]')||document.body).append(t);t.hidden=false;
   if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,7000);
 }
 function change(ts,msg,fn){ // sửa nhiều task cùng lúc, có hoàn tác

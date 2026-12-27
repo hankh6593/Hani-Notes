@@ -1,16 +1,16 @@
-function show(p){$('#toast').hidden=true;$('#calpage').hidden=p!=='cal';$('#notepage').hidden=p!=='note';document.body.dataset.page=p;document.querySelectorAll('nav [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));if(p==='cal')renderCal();else{renderSide();renderPage()}meta('tab',p)}
+function show(p){act?.unsel();closePop();$('#toast').hidden=true;$('#calpage').hidden=p!=='cal';$('#notepage').hidden=p!=='note';document.body.dataset.page=p;document.querySelectorAll('nav [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));if(p==='cal')renderCal();else{renderSide();renderPage()}meta('tab',p)}
 let saveState='saved';
 function showStatus(){const e=$('#status'),t=syncText();e.textContent=saveState==='saved'?t||'Đã lưu':{saving:'Đang lưu…',error:'Chưa lưu được!'}[saveState];e.classList.toggle('bad',saveState==='error'||Y.state==='denied');$('#sstate').textContent=t}
 onStatus=s=>{saveState=s;showStatus()};onSaved=()=>pushSoon();
 onRemote=got=>{ // dữ liệu đổi từ tab khác hoặc máy khác
   if(got.some(g=>g[0]==='tasks')&&!drag&&!$('#calpage').hidden)renderCal();
-  const inks=got.filter(g=>g[0]==='ink').map(g=>g[1]);for(const id of inks)N.hist.delete(id); // nét đã đổi nên bỏ lịch sử hoàn tác cũ
+  const inks=got.filter(g=>g[0]==='ink').map(g=>g[1]);for(const id of inks)HIST.delete(id); // nét đã đổi nên bỏ lịch sử hoàn tác cũ
   if(N.note){const cur=pg()?.id,n=D.notes.get(N.note.id);N.note=n&&!n.del?n:null;if(N.note){const i=n.pages.findIndex(p=>p.id===cur);N.page=i>=0?i:Math.min(N.page,n.pages.length-1)}}
   if($('#notepage').hidden)return;if(got.some(g=>g[0]!=='ink'&&g[0]!=='tasks'))renderSide();
   if(!N.note||got.some(g=>g[1]===N.note.id)){
     const a=document.activeElement,k=a?.dataset?.k,at=a?.selectionStart,to=a?.selectionEnd,sc=$('#scroller'),x=sc.scrollLeft,y=sc.scrollTop;renderPage();sc.scrollLeft=x;sc.scrollTop=y;
     if(k){const f=[...$('#fields').children].find(e=>e.dataset.k===k);f?.focus({preventScroll:true});if(at!=null)f?.setSelectionRange?.(at,to)}
-  }else if(inks.includes(pg()?.id)){drawAll();histBtns()}
+  }else if(inks.includes(pg()?.id)){N.board.draw();toolbar()}
 };
 async function backupInfo(){const t=await meta('backup');$('#binfo').textContent=t?`Lần sao lưu gần nhất: ${new Date(t).toLocaleString('vi-VN')}.`:'Bạn chưa sao lưu lần nào.';
   $('#bopen').classList.toggle('need',(live('tasks').length+live('notes').length)>3&&(!t||Date.now()-t>7*864e5))}
@@ -25,7 +25,7 @@ if(location.protocol==='https:'||location.hostname==='localhost'){ // bản web:
   document.querySelectorAll('nav [data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
   $('#bopen').onclick=()=>{backupInfo();$('#bdlg').showModal()};$('#bclose').onclick=()=>$('#bdlg').close();
   $('#bsave').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backupJSON()],{type:'application/json'}));a.download=`lich-ghi-chu-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);await meta('backup',Date.now());backupInfo()};
-  $('#bload').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const r=restoreJSON(await f.text());await flush();if(N.note){N.note=D.notes.get(N.note.id);if(N.note.del)N.note=null;else N.page=Math.min(N.page,N.note.pages.length-1)}N.hist.clear();$('#bdlg').close();show($('#calpage').hidden?'note':'cal');toast(`Đã gộp ${r.n} mục từ file sao lưu${r.bad?`, bỏ qua ${r.bad} mục hỏng`:''}.`)}catch(x){toast('Không đọc được file: '+(x instanceof SyntaxError?'file bị hỏng.':x.message))}};
+  $('#bload').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const r=restoreJSON(await f.text());await flush();if(N.note){N.note=D.notes.get(N.note.id);if(N.note.del)N.note=null;else N.page=Math.min(N.page,N.note.pages.length-1)}HIST.clear();$('#bdlg').close();show($('#calpage').hidden?'note':'cal');toast(`Đã gộp ${r.n} mục từ file sao lưu${r.bad?`, bỏ qua ${r.bad} mục hỏng`:''}.`)}catch(x){toast('Không đọc được file: '+(x instanceof SyntaxError?'file bị hỏng.':x.message))}};
   const theme=t=>{document.documentElement.dataset.th=t;try{localStorage.setItem('mau',t)}catch{}document.querySelectorAll('[data-th]').forEach(b=>b.tagName==='BUTTON'&&b.setAttribute('aria-pressed',b.dataset.th===t));document.querySelector('[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--side').trim()};
   theme(document.documentElement.dataset.th);$('#themes').onclick=e=>{const t=e.target.closest('[data-th]')?.dataset.th;if(t)theme(t)};
   $('#sync').hidden=!syncOn;$('#blocal').hidden=syncOn;$('#sin').onclick=()=>FB.signIn().catch(e=>{console.error(e);if(!/popup-closed|cancelled/.test(e.code))toast(e.code==='auth/popup-blocked'?'Chrome đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.':'Chưa đăng nhập được: '+(e.code||e.message))});$('#sout').onclick=()=>FB.signOut();
