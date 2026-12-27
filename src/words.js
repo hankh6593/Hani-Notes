@@ -1,4 +1,4 @@
-/* ---- Từ đã tra: nhấn giữ một từ không biết, từ và nghĩa theo câu nằm ở cuối trang sách ----
+/* ---- Từ đã tra: nhấn giữ một từ không biết rồi bấm Dịch, từ và nghĩa theo câu nằm ở cuối trang sách ----
    Lưu trong bản ghi của sách: words:[{id,u,i:trang,w:từ hoặc đoạn,s:câu chứa nó,at,m:nghĩa,k:loại từ,p:phiên âm,c:bản dịch cả câu,del}] */
 const LOOK=new Map; // trạng thái đang dịch hoặc báo lỗi của từng từ, không lưu
 const allWords=()=>(RD.open?.words||[]).filter(x=>!x.del),pageWords=()=>allWords().filter(x=>x.i===RD.i);
@@ -20,7 +20,7 @@ function renderWords(){
 function addWord(k){
   const d=RD.open,t=tidy(k.m.t.slice(k.a,k.z)).slice(0,1500);if(!d||!t)return;const [a,z]=sentence(k.m,k.a),s=tidy(k.m.t.slice(a,z));
   let x=pageWords().find(x=>x.w.toLowerCase()===t.toLowerCase()&&(x.s===s||!oneWord(t)));
-  if(!x){x={id:uid(),i:RD.i,w:t,s:oneWord(t)||t.length<s.length?s:'',at:k.a};d.words=[...(d.words||[]),x];saveWord(x);translate(x)}RD.wnew=x.id;if(RD.wopen!==x.id)RD.wopen=null;
+  if(!x){x={id:uid(),i:RD.i,w:t,s:oneWord(t)||t.length<s.length?s:'',at:k.a};d.words=[...(d.words||[]),x];saveWord(x);translate(x)}else if(!x.m&&LOOK.get(x.id)!=='busy')translate(x);RD.wnew=x.id;if(RD.wopen!==x.id)RD.wopen=null;
   renderWords();const li=[...document.querySelectorAll('#rwords li')].find(e=>e.dataset.id===x.id);if(li)li.scrollIntoView({block:'nearest'});
   const sc=$('#rscroll'),r=k.g?.getBoundingClientRect(),q=sc.getBoundingClientRect();if(r&&r.bottom>q.bottom-16)sc.scrollTop+=r.bottom-q.bottom+40; // từ ở sát đáy: kéo lên khỏi bảng từ
 }
@@ -51,7 +51,7 @@ function initWords(){
     if(a==='open'){RD.wopen=RD.wopen===x.id?null:x.id;RD.wnew=x.id;document.activeElement?.blur?.();return renderWords()}
     if(a==='go'){const m=textMap(),f=m&&spot(m,x.w,x.at),r=f&&m.range(...f);if(!r)return;const s=$('#rscroll'),q=s.getBoundingClientRect(),g=r.getBoundingClientRect();if(g.top<q.top||g.bottom>q.bottom)s.scrollTop+=g.top-q.top-q.height/3;paintHl('doc-s',[r]);setTimeout(()=>{if(!RD.pick)paintHl('doc-s')},1200);return}
     if(a==='re'){translate(x);return renderWords()}if(a==='ai')return askWord(x);
-    if(a==='note')return sendQuote(`• ${x.w}${x.k?` (${x.k})`:''}${x.m?': '+x.m:''}`,false,x);
+    if(a==='note')return sendQuote(`• ${x.w}${x.k?` (${x.k})`:''}${x.m?': '+x.m:''}${refOf(1)}`,false,x);
     if(a==='del'){const d=RD.open,flip=v=>{if(v)x.del=1;else delete x.del;x.u=Date.now();save('docs',d);if(RD.open===d)renderWords()};flip(1);toast(`Đã bỏ "${x.w.slice(0,40)}"`,()=>flip(0))}
   });
 }

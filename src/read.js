@@ -86,11 +86,10 @@ function docMenu(at,d){
 }
 /* ---- Chia đôi: nguồn và ghi chú ---- */
 const split=()=>!!RD.open;
-function placeBar(){const b=$('#inkbar');if(split())$('#work').prepend(b);else $('#editor').insertBefore(b,$('#scroller'))}
 const setRatio=()=>{const w=$('#row').style;w.setProperty('--pa',RD.ratio+'fr');w.setProperty('--pb',1-RD.ratio+'fr')};
 // Sách bên trái, ghi chú bên phải; chỉ điện thoại cầm dọc mới xếp trên dưới, trừ khi người dùng tự chọn
 const isTall=()=>RD.lay?RD.lay==='tb':innerWidth<600&&innerHeight>innerWidth;
-function layoutSplit(){const w=$('#row'),on=split();w.classList.toggle('split',on);const tall=isTall();w.classList.toggle('tall',on&&tall);{const f=$('#rflip'),l=tall?'Xếp hai bên trái phải':'Xếp trên dưới';f.title=l;f.setAttribute('aria-label',l);f.classList.toggle('stacked',tall)}setRatio();$('#src').hidden=$('#bar2').hidden=!on;$('#editor').hidden=!N.note;$('#noneyet').hidden=!!N.note||on;$('#addnote').hidden=!on||!!N.note;placeBar();$('#opensrc').hidden=on||!srcOf(N.note)}
+function layoutSplit(){const w=$('#row'),on=split();w.classList.toggle('split',on);const tall=isTall();w.classList.toggle('tall',on&&tall);{const f=$('#rflip'),l=tall?'Xếp hai bên trái phải':'Xếp trên dưới';f.title=l;f.setAttribute('aria-label',l);f.classList.toggle('stacked',tall)}setRatio();$('#src').hidden=$('#bar2').hidden=!on;$('#editor').hidden=!N.note;$('#noneyet').hidden=!!N.note||on;$('#addnote').hidden=!on||!!N.note;$('#opensrc').hidden=on||!srcOf(N.note)}
 const srcOf=n=>n&&(live('docs').find(d=>d.note===n.id)||live('docs').find(d=>d.id===n.src)); // n.src: sách hoặc clip mở cùng lần gần nhất
 async function openDoc(id,choose){
   const d=D.docs.get(id);if(!d||d.del)return;closeDoc(true);RD.open=d;RD.mode='read';RD.text=d.view==='text'||d.type==='epub';d.t2=Date.now();save('docs',d);meta('src',id);$('#notepage').classList.add('focus');
@@ -187,7 +186,7 @@ function drawPick(){const k=RD.pick;k.a=Math.min(k.from[0],k.to[0]);k.z=Math.max
 function markAt(m,a,z){return marks().filter(x=>x.i===RD.i&&x.c!=null).find(x=>{const g=spot(m,x.q,x.at);return g&&g[0]<z&&g[1]>a})}
 function pickBar(handles){
   const k=RD.pick;if(!k?.g)return;const s=$('#rscroll'),q=s.getBoundingClientRect(),r=[...k.g.getClientRects()].filter(b=>b.width>0);if(!r.length)return;const old=k.mark=markAt(k.m,k.a,k.z),b=$('#rbar');
-  b.innerHTML=`<span class="dots">${HLC.map((c,i)=>`<button data-r="hl" data-v="${i}" style="--c:${c}" title="Tô sáng" aria-label="Tô sáng màu ${i+1}" aria-pressed="${old?.c===i}"></button>`).join('')}</span>${old?'<button class="pill" data-r="send">Vào ghi chú</button><button class="pill bad" data-r="unhl">Bỏ tô</button>':''}${pageWords().some(x=>x.w===pickText().slice(0,1500))?'':'<button class="pill" data-r="ai">Dịch</button>'}<button class="pill" data-r="copy">Chép</button>`;
+  b.innerHTML=`<span class="dots">${HLC.map((c,i)=>`<button data-r="hl" data-v="${i}" style="--c:${c}" title="Tô sáng" aria-label="Tô sáng màu ${i+1}" aria-pressed="${old?.c===i}"></button>`).join('')}</span>${old?'<button class="pill" data-r="send">Vào ghi chú</button><button class="pill bad" data-r="unhl">Bỏ tô</button>':''}<button class="pill" data-r="ai">Dịch</button><button class="pill" data-r="copy">Chép</button>`;
   b.hidden=false;RD.barAt=s.scrollTop;const top=r[0].top-q.top,bot=r[r.length-1].bottom-q.top,box=$('#src').getBoundingClientRect(),y=top>b.offsetHeight+16?top-b.offsetHeight-12:Math.min(q.height-b.offsetHeight-8,bot+(handles?34:12));b.style.top=q.top-box.top+Math.max(6,y)+'px';b.style.left=Math.max(6,Math.min(box.width-b.offsetWidth-6,r[0].left-box.left+(r[0].width-b.offsetWidth)/2))+'px';
   document.querySelectorAll('.rh').forEach(x=>x.remove());if(handles)[[r[0].left,r[0].bottom],[r[r.length-1].right,r[r.length-1].bottom]].forEach(([x,y],i)=>{const h=document.createElement('div');h.className='rh';h.dataset.end=i;h.style.left=x-q.left+s.scrollLeft-22+'px';h.style.top=y-q.top+s.scrollTop-6+'px';s.append(h)});
 }
@@ -197,8 +196,8 @@ function barAct(b){
   if(a==='hl'){const c=+b.dataset.v,now=Date.now();RD.hl=c;saveRD();if(k.mark){k.mark.c=c;k.mark.u=now;saveMarks()}else{RD.open.marks=[...(RD.open.marks||[]),{id:uid(),u:now,q:t,i:RD.i,at:k.a,c}];saveMarks();sendQuote(t)}getSelection().removeAllRanges();return clearPick()}
   if(a==='send'){sendQuote(t);getSelection().removeAllRanges();return clearPick()}
   if(a==='unhl'){const m=k.mark;m.del=1;m.u=Date.now();saveMarks();clearPick();return toast('Đã bỏ tô. Phần đã chép sang ghi chú vẫn còn.',()=>{delete m.del;m.u=Date.now();saveMarks()})}
-  if(a==='copy'){navigator.clipboard.writeText(t).then(()=>toast('Đã chép.'),()=>toast('Trình duyệt không cho chép.'));return clearPick()}
-  if(a==='ai'){addWord(k);getSelection().removeAllRanges();return clearPick()}
+  if(a==='copy'){navigator.clipboard.writeText(t+(RD.open.type==='clip'?'':'\n'+refOf(1).trim())).then(()=>toast('Đã chép.'),()=>toast('Trình duyệt không cho chép.'));return clearPick()}
+  if(a==='ai'){addWord(k);return pickBar(!!document.querySelector('.rh'))} // giữ nguyên thanh để tô tiếp được
 }
 // Nút đánh dấu: đang chọn chữ thì tô và chép đoạn đó, không thì đánh dấu trang và chép tên trang sang ghi chú
 function markPage(){
@@ -207,7 +206,7 @@ function markPage(){
   const m=pageMark();if(m){m.del=1;m.u=Date.now()}else d.marks=[...(d.marks||[]),{id:uid(),u:Date.now(),i:RD.i}];saveMarks();
   if(m)return toast('Đã bỏ đánh dấu. Dòng trong ghi chú vẫn còn.');
   const h=tidy((textMap()?.t.split('\n').find(x=>/\p{L}{2}/u.test(x))||'').slice(0,300)),c=RD.toc.find(x=>x.ch===RD.i-1)?.t||(h.length>90?h.slice(0,90).replace(/\s+\S*$/,'')+'…':h);
-  sendQuote(`• Đánh dấu ${RD.ep?'phần':'trang'} ${RD.i}${c?': '+c:''}`,false);
+  sendQuote(`• Đánh dấu ${RD.ep?'phần':'trang'} ${RD.i}${c?': '+c:''}${refOf()}`,false);
 }
 const askAI=p=>window.open('https://www.google.com/search?udm=50&hl=vi&q='+encodeURIComponent(p),'hani-dich'); // Chế độ AI của Google Tìm kiếm, dùng lại một thẻ
 /* ---- Đưa đoạn trích sang ghi chú, nối ngay dưới dòng vừa ghi ---- */
@@ -228,17 +227,18 @@ function intoTable(q,x){
   const row=l.filter(f=>f.r===r),f=q.split(' ').length<=4?row.find(f=>f.w>90)||row[0]:row.reduce((a,b)=>b.w>a.w+1?b:a),e=elOf(f.k);e.value=q;e.dispatchEvent(new Event('input',{bubbles:true}));const set=(c,v)=>{const y=c&&c!==f&&v&&elOf(c.k);if(y&&!y.value){y.value=v;y.dispatchEvent(new Event('input',{bubbles:true}))}};if(x){set(row.at(-1),x.m);if(row.length>2)set(row[1],x.k)}const n=row[row.indexOf(f)+1];if(n&&!COARSE)elOf(n.k)?.focus({preventScroll:true});return true;
 }
 function intoBlank(q){const B=N.board,l=B.list(),y=l.length?bounds(l)[3]+14:60;if(y>B.h-120)return false;const s={k:'t',t:q,c:T.textC,z:22,w:0,p:[60,r1(y),0,0,0,0]},e=objEl(s,B);e.style.maxWidth=B.w-120+'px';curView().page.append(e);s.p[3]=60+e.offsetWidth;s.p[4]=r1(y+e.offsetHeight);e.remove();B.commit([s],[]);B.draw();return true}
-// Tên sách: điền vào ô TITLE còn trống; mẫu không có ô đó hoặc bạn đã đặt tiêu đề khác thì thêm một dòng "Sách: …" trước đoạn trích đầu tiên
+// Tên sách: điền vào ô TITLE còn trống, và có trong từng dòng chép sang (refOf). Clip thì thêm một dòng "Clip: …" trước dòng đầu tiên
 function nameBook(only){
   const d=RD.open,n=N.note;if(!d||!n||d.auto)return;let ch=false;
   for(const p of n.pages)if(!p.f.title&&template(p.tpl).fields.some(f=>f.k==='title')){p.f.title=d.t;ch=true}
   if(ch){save('notes',n);N.views.forEach(v=>fillView(v));sideSoon()}
-  if(!only&&areas().length&&!n.pages.some(p=>Object.values(p.f).some(v=>typeof v==='string'&&v.includes(d.t))))intoArea(`${d.type==='clip'?'Clip':'Sách'}: ${d.t}`,true);
+  if(!only&&d.type==='clip'&&areas().length&&!n.pages.some(p=>Object.values(p.f).some(v=>typeof v==='string'&&v.includes(d.t))))intoArea(`Clip: ${d.t}`,true);
 }
+const refOf=page=>{const d=RD.open,t=d.t.length>60?d.t.slice(0,60).replace(/\s+\S*$/,'')+'…':d.t;return ` (${t}${page?`, ${RD.ep?'phần':'tr.'} ${RD.i}`:''})`};
 function sendQuote(t,ref=true,x){
   const d=RD.open;if(!d)return;if(!N.note){RD.wait=()=>sendQuote(t,ref,x);return noteFor(d)}
   {const i=N.views.findIndex(v=>v.id===RD.last?.page);if(i>=0&&i!==N.page&&shareOf(N.views[i])>80)setPage(i)} // dòng vừa ghi còn trên màn hình thì chép tiếp ở đó
-  N.board.unsel();nearViews();nameBook();const tb=!areas().length&&template(pg().tpl).fields.some(f=>f.t!=null),q=ref&&d.type!=='clip'&&!tb?`• ${t} (${RD.ep?'phần':'tr.'} ${RD.i})`:t,put=f=>areas().length?intoArea(q,f):tb?intoTable(x?x.w:t,x):intoBlank(q);
+  N.board.unsel();nearViews();nameBook();const tb=!areas().length&&template(pg().tpl).fields.some(f=>f.t!=null),q=ref&&d.type!=='clip'&&!tb?`• ${t}${refOf(1)}`:t,put=f=>areas().length?intoArea(q,f):tb?intoTable(x?x.w:t,x):intoBlank(q);
   if(!put()){const n=N.note,i=n.pages.findIndex((p,k)=>k>N.page&&p.tpl===pg().tpl&&!Object.keys(p.f).some(k=>k!=='title'&&k!=='date')&&!D.ink.get(p.id)?.s.length); // sang trang sau
     if(i>0){N.page=i;renderPage()}else addPage();put(true)}
 }
@@ -265,13 +265,13 @@ function initPicking(){
     p.pen=pen;hold=setTimeout(()=>{hold=0;if(begin(p.x,p.y))try{navigator.vibrate?.(12)}catch{}},380)},{passive:false});
   s.addEventListener('touchmove',e=>{if(!on())return;if(pinch&&e.touches.length===2){e.preventDefault();const k=dist(e.touches)/pinch.d;if(RD.text)textSize(pinch.s*k,pinch.f);else{const z=Math.max(1,Math.min(4,pinch.z*k));if(Math.abs(z-RD.board.zoom)>.03){const [a,b]=e.touches;RD.board.zoomTo(z,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)}}return}
     const t=e.touches[0];if(p?.pen&&!mode){e.preventDefault();if(Math.hypot(t.clientX-p.x,t.clientY-p.y)>8){stop();if(!begin(p.x,p.y))p.pen=false}}if(mode&&RD.pick){e.preventDefault();extend(t.clientX,mode==='handle'?t.clientY-24:t.clientY)}else if(hold&&Math.hypot(t.clientX-p.x,t.clientY-p.y)>10)stop()},{passive:false});
-  s.addEventListener('touchend',e=>{stop();if(pinch){if(!e.touches.length){pinch=null;saveRD()}return}if(mode){e.preventDefault();const h=mode==='hold';mode='';if(h)addWord(RD.pick);pickBar(true);return}if(p&&on()&&!p.wide&&!p.pen){const t=e.changedTouches[0],dx=t.clientX-p.x,dy=t.clientY-p.y;if(Math.abs(dx)>70&&Math.abs(dx)>2.5*Math.abs(dy)&&Date.now()-p.t<600)goTo(RD.i+(dx<0?1:-1))}p=null},{passive:false});
+  s.addEventListener('touchend',e=>{stop();if(pinch){if(!e.touches.length){pinch=null;saveRD()}return}if(mode){e.preventDefault();mode='';pickBar(true);return}if(p&&on()&&!p.wide&&!p.pen){const t=e.changedTouches[0],dx=t.clientX-p.x,dy=t.clientY-p.y;if(Math.abs(dx)>70&&Math.abs(dx)>2.5*Math.abs(dy)&&Date.now()-p.t<600)goTo(RD.i+(dx<0?1:-1))}p=null},{passive:false});
   s.addEventListener('touchcancel',()=>{stop();if(mode){mode='';pickBar(true)}pinch=p=null});
-  let press=null;s.addEventListener('mousedown',e=>press={t:Date.now(),x:e.clientX,y:e.clientY});
-  s.addEventListener('mouseup',e=>{if(COARSE&&pen||!on())return;const q=press;press=null;setTimeout(()=>{const g=getSelection();if(g.isCollapsed){if(q&&Date.now()-q.t>380&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<6&&begin(q.x,q.y)){mode='';addWord(RD.pick);pickBar(false)}return}if(!s.contains(g.anchorNode))return;const r=g.getRangeAt(0),m=textMap();if(!m)return;let a=m.off(r.startContainer,r.startOffset),z=m.off(r.endContainer,r.endOffset);
-    if(a<0)a=m.at.find(x=>r.comparePoint(x.n,0)>=0)?.a??-1;if(z<0){const x=m.at.findLast(x=>r.comparePoint(x.n,0)===0);z=x?x.a+x.n.length:-1}if(a<0||z<=a)return;while(a<z&&/\s/.test(m.t[a]))a++;while(z>a&&/\s/.test(m.t[z-1]))z--;if(z<=a)return;if(z-a>4000)z=a+4000;clearPick();RD.pick={m,from:[a,a],to:[z,z]};drawPick();addWord(RD.pick);pickBar(false)},0)});
-  s.addEventListener('click',e=>{ // chạm nhẹ: chỉ mở lại đoạn đã tô hoặc từ đã tra. Muốn tra từ mới thì nhấn giữ
-    if(e.target.closest('[data-next]'))return goTo(RD.i+1);const l=e.target.closest('[data-ch]');if(l)return goTo(+l.dataset.ch+1,{frag:l.dataset.frag});if(!on()||e.target.closest('.rh,.ob'))return;if(RD.pick){clearPick();return}if(!getSelection().isCollapsed)return;
+  let press=null,held=false;s.addEventListener('mousedown',e=>{held=false;press={t:Date.now(),x:e.clientX,y:e.clientY}});
+  s.addEventListener('mouseup',e=>{if(COARSE&&pen||!on())return;const q=press;press=null;const h=held=!!q&&Date.now()-q.t>380&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<6;setTimeout(()=>{const g=getSelection();if(g.isCollapsed){if(h&&begin(q.x,q.y)){mode='';pickBar(false)}return}if(!s.contains(g.anchorNode))return;const r=g.getRangeAt(0),m=textMap();if(!m)return;let a=m.off(r.startContainer,r.startOffset),z=m.off(r.endContainer,r.endOffset);
+    if(a<0)a=m.at.find(x=>r.comparePoint(x.n,0)>=0)?.a??-1;if(z<0){const x=m.at.findLast(x=>r.comparePoint(x.n,0)===0);z=x?x.a+x.n.length:-1}if(a<0||z<=a)return;while(a<z&&/\s/.test(m.t[a]))a++;while(z>a&&/\s/.test(m.t[z-1]))z--;if(z<=a)return;if(z-a>4000)z=a+4000;clearPick();RD.pick={m,from:[a,a],to:[z,z]};drawPick();pickBar(false)},0)});
+  s.addEventListener('click',e=>{ // chạm nhẹ: chỉ mở lại đoạn đã tô hoặc từ đã tra. Nhấn giữ để hiện các nút, bấm Dịch mới tra
+    if(e.target.closest('[data-next]'))return goTo(RD.i+1);const l=e.target.closest('[data-ch]');if(l)return goTo(+l.dataset.ch+1,{frag:l.dataset.frag});if(!on()||e.target.closest('.rh,.ob'))return;if(held){held=false;return}if(RD.pick){clearPick();return}if(!getSelection().isCollapsed)return;
     const m=textMap(),f=m?offAt(m,e.clientX,e.clientY):-1,w=f<0?null:wordAt(m,f);if(!w)return;const g=m.range(...w);if(![...g.getClientRects()].some(b=>e.clientX>=b.left-4&&e.clientX<=b.right+4&&e.clientY>=b.top-4&&e.clientY<=b.bottom+4))return;
     const known=pageWords().find(x=>oneWord(x.w)&&spot(m,x.w,x.at)?.[0]===w[0]);if(known){RD.wnew=known.id;RD.wopen=null;renderWords();document.querySelector(`#rwords li[data-id="${known.id}"]`)?.scrollIntoView({block:'nearest'})}
     const o=markAt(m,...w),x=o&&spot(m,o.q,o.at);if(!x)return;RD.pick={m,from:[x[0],x[0]],to:[x[1],x[1]]};drawPick();pickBar(COARSE)});

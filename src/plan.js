@@ -79,7 +79,7 @@ function pdEnd(e,cancel){
 }
 function newPlan(){ask('Dự án mới','',n=>{const p={id:uid(),n,c:Date.now(),col:plans().length%COLS.length,bks:['Cần làm','Đang làm','Chờ phản hồi'].map(n=>({id:uid(),n})),lb:{}};save('plans',p);PL.id=p.id;PL.view='board';PL.by='bk';renderPlans()})}
 function menu(at,items){ // bảng chọn nhỏ dưới nút
-  const e=$('#pop'),r=at.getBoundingClientRect();e.innerHTML=`<div class="menu">${items.map((x,i)=>`<button data-m="${i}" class="${x[2]||''}">${esc(x[0])}</button>`).join('')}</div>`;e.hidden=false;e.style.left=Math.max(8,Math.min(innerWidth-e.offsetWidth-8,r.right-e.offsetWidth))+'px';e.style.top=Math.min(innerHeight-e.offsetHeight-8,r.bottom+6)+'px';
+  const e=$('#pop'),r=at.getBoundingClientRect();e.innerHTML=`<div class="menu">${items.map((x,i)=>`<button data-m="${i}" class="${x[2]||''}">${esc(x[0])}</button>`).join('')}</div>`;e.hidden=false;e.style.left=Math.max(8,Math.min(innerWidth-e.offsetWidth-8,r.right-e.offsetWidth))+'px';popY(e,r);
   e.onclick=x=>{const b=x.target.closest('[data-m]');if(b){closePop();items[+b.dataset.m][1]()}};
 }
 function planMenu(at){const p=plan();menu(at,[['Đổi tên',()=>ask('Tên dự án',p.n,n=>{p.n=n;save('plans',p);renderPlans()})],['Đổi màu',()=>{p.col=((p.col||0)+1)%COLS.length;save('plans',p);renderPlans()}],['Đặt tên nhãn',()=>labelDlg(p)],['Xoá dự án',()=>{
