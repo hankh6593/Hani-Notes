@@ -22,9 +22,9 @@ function renderImp(){
   const by={};for(const r of l){const g=Math.ceil(+r.imp.date.slice(5,7)/3);(by[g]||=[]).push(r)}
   $('#implist').innerHTML=l.length?Object.keys(by).sort((a,b)=>b-a).map(g=>`<h2>Quý ${g}</h2><ul>${by[g].map(r=>{const m=r.imp;return `<li><button data-ie="${esc(r.id)}"><span class="ilv l${esc(m.lv)}">Tác động ${ilName(m.lv).toLowerCase()}</span><b>${esc(m.t)}</b>${m.num?`<strong>${esc(m.num)}</strong>`:''}${m.res?`<span>${esc(m.res)}</span>`:''}<small>${dm(m.date)} · ${ikName(m.k)}${m.plan?` · ${esc(m.plan)}`:''}${m.res||m.num?'':' · <i>chưa ghi kết quả</i>'}</small></button></li>`}).join('')}</ul>`).join(''):`<p class="empty">${all.length?'Không có thành tích nào khớp.':`Chưa có thành tích nào trong năm ${y}. Bấm Thêm thành tích, hoặc bấm hình chiếc cúp cạnh một việc đã xong ở trang Hôm nay.`}</p>`;
 }
-function editImp(r,t){ // r: thành tích đã có; t: việc làm nguồn
-  const f=$('#iform'),m=r?.imp||{t:t?.t||'',date:t?.doneAt?iso(new Date(t.doneAt)):today(),k:'',lv:t&&high(t)?3:2,act:t?[t.note,...(t.subs||[]).filter(s=>s.d).map(s=>'- '+s.t)].filter(Boolean).join('\n'):'',plan:t?.plan&&D.plans.get(t.plan)?.n||'',task:t?.id};
-  f.reset();IM.ed={r,task:m.task};for(const k of ['t','date','k','lv',...IFS.map(x=>x[0])])f[k].value=m[k]??'';if(!f.k.value)f.k.value='r';
+function editImp(r,t,q){ // r: thành tích đã có; t: việc làm nguồn; q: mục ghi nhanh
+  const f=$('#iform'),m=r?.imp||{t:t?.t||(q?capLine(q.cap):''),date:t?.doneAt?iso(new Date(t.doneAt)):today(),k:'',lv:t&&high(t)?3:2,act:t?[t.note,...(t.subs||[]).filter(s=>s.d).map(s=>'- '+s.t)].filter(Boolean).join('\n'):q&&q.cap.x.trim()!==capLine(q.cap)?q.cap.x.trim():'',plan:t?.plan&&D.plans.get(t.plan)?.n||'',task:t?.id};
+  f.reset();IM.ed={r,task:m.task,q};for(const k of ['t','date','k','lv',...IFS.map(x=>x[0])])f[k].value=m[k]??'';if(!f.k.value)f.k.value='r';
   $('#ih').textContent=r?'Sửa thành tích':'Ghi thành tích';$('#idel').hidden=!r;$('#idlg').showModal();(r?f.res:m.t?f.sit:f.t).focus();
 }
 const impFrom=t=>editImp(impOf(t.id),t);
@@ -46,7 +46,7 @@ function initImp(){
     if(b=q('[data-i]')){const t=D.tasks.get(q('[data-id]').dataset.id);if(b.dataset.i==='take')return impFrom(t);const put=k=>{const r=rec('impbo');r.keep=k(r.keep||[]);save('days',r);renderImp()};put(l=>[...l,t.id]);toast(`Đã bỏ qua "${t.t}"`,()=>put(l=>l.filter(i=>i!==t.id)))}
   });
   f.onsubmit=e=>{e.preventDefault();const t=f.t.value.trim();if(!t)return f.t.focus();const {r,task}=IM.ed,imp={...r?.imp,t,date:f.date.value||today(),k:f.k.value,lv:+f.lv.value};if(task)imp.task=task;for(const [k] of IFS)imp[k]=f[k].value.trim();
-    save('days',{...(r||{id:'i'+uid(),c:Date.now()}),imp});$('#idlg').close();renderImp();renderDay();toast(r?'Đã lưu thành tích.':imp.res||imp.num?'Đã ghi vào Thành tích.':'Đã ghi. Khi có kết quả hoặc số liệu, bạn mở lại để bổ sung nhé.')};
+    save('days',{...(r||{id:'i'+uid(),c:Date.now()}),imp});$('#idlg').close();if(IM.ed.q)capDel(IM.ed.q,1);renderImp();renderDay();toast(r?'Đã lưu thành tích.':imp.res||imp.num?'Đã ghi vào Thành tích.':'Đã ghi. Khi có kết quả hoặc số liệu, bạn mở lại để bổ sung nhé.')};
   $('#ix').onclick=()=>$('#idlg').close();
   $('#idel').onclick=()=>{const r=IM.ed.r,put=d=>{const n={...(D.days.get(r.id)||r)};if(d)n.del=1;else delete n.del;save('days',n);renderImp();renderDay()};$('#idlg').close();put(1);toast(`Đã xoá "${r.imp.t}"`,()=>put(0))};
   const cnt=()=>{const n=impRange().length;$('#xn').textContent=n?`${n} thành tích trong khoảng này.`:'Không có thành tích nào trong khoảng này.';document.querySelectorAll('#xdlg [data-x]').forEach(b=>b.disabled=!n);$('#xt').hidden=true};
