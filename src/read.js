@@ -94,7 +94,7 @@ function layoutSplit(){const w=$('#row'),on=split();w.classList.toggle('split',o
 const srcOf=n=>n&&live('docs').find(d=>d.note===n.id);
 async function openDoc(id){
   const d=D.docs.get(id);if(!d||d.del)return;closeDoc(true);RD.open=d;RD.mode='read';RD.text=d.view==='text'||d.type==='epub';d.t2=Date.now();save('docs',d);meta('src',id);$('#notepage').classList.add('focus');
-  $('#rname').textContent=d.t;$('#rscroll').innerHTML='<p class="rmsg">Đang mở…</p>';for(const e of ['rmode','rtext','rtoc','rmark','raa','rfoot'])$('#'+e).hidden=d.type==='clip'||(d.type==='epub'&&(e==='rmode'||e==='rtext'));$('#rtime').hidden=$('#rwin').hidden=d.type!=='clip';
+  $('#rribbon').hidden=true;$('#rname').textContent=d.t;$('#rscroll').innerHTML='<p class="rmsg">Đang mở…</p>';for(const e of ['rmode','rtext','rtoc','rmark','raa','rfoot'])$('#'+e).hidden=d.type==='clip'||(d.type==='epub'&&(e==='rmode'||e==='rtext'));$('#rtime').hidden=$('#rwin').hidden=d.type!=='clip';
   const n=d.note&&D.notes.get(d.note);if(n&&!n.del){if(N.note!==n){N.note=n;N.page=Math.max(0,n.pages.length-1)}}else N.note=null;renderSide();renderPage();layoutSplit();setSrcBtns();
   if(!N.note)noteFor(d);
   if(d.type==='clip')return showClip(d);
@@ -168,7 +168,7 @@ function sentence(m,at){const t=m.t,ends=/\n|[.!?…]["”’')\]]*\s+(?=["“�
 function spot(m,q,near){const ix=[];let a='';for(let i=0;i<m.t.length;i++)if(!/[\s-]/.test(m.t[i])){a+=m.t[i];ix.push(i)}let b=q.replace(/[\s-]+/g,'');if(!b)return null;if(b.length>60&&!a.includes(b))b=b.slice(0,50);let best=-1;for(let k=a.indexOf(b);k>=0;k=a.indexOf(b,k+1)){if(best<0||near!==undefined&&Math.abs(ix[k]-near)<Math.abs(ix[best]-near))best=k;if(near===undefined)break}return best<0?null:[ix[best],ix[best+b.length-1]+1]}
 const paintHl=(n,g)=>{if(!window.Highlight)return;if(g?.length)CSS.highlights.set(n,new Highlight(...g));else CSS.highlights.delete(n)};
 const marks=()=>(RD.open?.marks||[]).filter(m=>!m.del),pageMark=()=>marks().find(m=>m.c==null&&m.i===RD.i);
-function paintMarks(){const l=marks().filter(m=>m.i===RD.i&&m.q),m=l.length?textMap():null;HLC.forEach((c,k)=>paintHl('doc-h'+k,m?l.filter(x=>x.c===k).map(x=>spot(m,x.q,x.at)).filter(Boolean).map(f=>m.range(...f)).filter(Boolean):[]))}
+function paintMarks(){const on=!!pageMark();$('#rribbon').hidden=!on;$('#rmark').classList.toggle('on',on);const l=marks().filter(m=>m.i===RD.i&&m.q),m=l.length?textMap():null;HLC.forEach((c,k)=>paintHl('doc-h'+k,m?l.filter(x=>x.c===k).map(x=>spot(m,x.q,x.at)).filter(Boolean).map(f=>m.range(...f)).filter(Boolean):[]))}
 const saveMarks=()=>{save('docs',RD.open);paintMarks();if(!$('#rpanel').hidden)panel()};
 function clearPick(){RD.pick=null;$('#rbar').hidden=true;paintHl('doc-s');document.querySelectorAll('.rh').forEach(x=>x.remove())}
 const offAt=(m,x,y)=>{const c=caretAt(x,y);return c?.n?.nodeType===3?m.off(c.n,c.o):-1};
@@ -176,7 +176,7 @@ function drawPick(){const k=RD.pick;k.a=Math.min(k.from[0],k.to[0]);k.z=Math.max
 function markAt(m,a,z){return marks().filter(x=>x.i===RD.i&&x.c!=null).find(x=>{const g=spot(m,x.q,x.at);return g&&g[0]<z&&g[1]>a})}
 function pickBar(handles){
   const k=RD.pick;if(!k?.g)return;const s=$('#rscroll'),q=s.getBoundingClientRect(),r=[...k.g.getClientRects()].filter(b=>b.width>0);if(!r.length)return;const old=k.mark=markAt(k.m,k.a,k.z),b=$('#rbar');
-  b.innerHTML=`<span class="dots">${HLC.map((c,i)=>`<button data-r="hl" data-v="${i}" style="--c:${c}" title="Tô sáng" aria-label="Tô sáng màu ${i+1}" aria-pressed="${old?.c===i}"></button>`).join('')}</span>${old?'<button class="pill bad" data-r="unhl">Bỏ tô</button>':''}<button class="pill" data-r="ai">Dịch</button><button class="pill" data-r="copy">Chép</button>`;
+  b.innerHTML=`<span class="dots">${HLC.map((c,i)=>`<button data-r="hl" data-v="${i}" style="--c:${c}" title="Tô sáng" aria-label="Tô sáng màu ${i+1}" aria-pressed="${old?.c===i}"></button>`).join('')}</span>${old?'<button class="pill" data-r="send">Vào ghi chú</button><button class="pill bad" data-r="unhl">Bỏ tô</button>':''}<button class="pill" data-r="ai">Dịch</button><button class="pill" data-r="copy">Chép</button>`;
   b.hidden=false;RD.barAt=s.scrollTop;const top=r[0].top-q.top,bot=r[r.length-1].bottom-q.top,box=$('#src').getBoundingClientRect(),y=top>b.offsetHeight+16?top-b.offsetHeight-12:Math.min(q.height-b.offsetHeight-8,bot+(handles?34:12));b.style.top=q.top-box.top+Math.max(6,y)+'px';b.style.left=Math.max(6,Math.min(box.width-b.offsetWidth-6,r[0].left-box.left+(r[0].width-b.offsetWidth)/2))+'px';
   document.querySelectorAll('.rh').forEach(x=>x.remove());if(handles)[[r[0].left,r[0].bottom],[r[r.length-1].right,r[r.length-1].bottom]].forEach(([x,y],i)=>{const h=document.createElement('div');h.className='rh';h.dataset.end=i;h.style.left=x-q.left+s.scrollLeft-22+'px';h.style.top=y-q.top+s.scrollTop-6+'px';s.append(h)});
 }
@@ -184,10 +184,20 @@ const pickText=()=>tidy(RD.pick.m.t.slice(RD.pick.a,RD.pick.z));
 function barAct(b){
   const k=RD.pick;if(!k)return;const t=pickText(),a=b.dataset.r;
   if(a==='hl'){const c=+b.dataset.v,now=Date.now();RD.hl=c;saveRD();if(k.mark){k.mark.c=c;k.mark.u=now;saveMarks()}else{RD.open.marks=[...(RD.open.marks||[]),{id:uid(),u:now,q:t,i:RD.i,at:k.a,c}];saveMarks();sendQuote(t)}getSelection().removeAllRanges();return clearPick()}
+  if(a==='send'){sendQuote(t);getSelection().removeAllRanges();return clearPick()}
   if(a==='unhl'){const m=k.mark;m.del=1;m.u=Date.now();saveMarks();clearPick();return toast('Đã bỏ tô. Phần đã chép sang ghi chú vẫn còn.',()=>{delete m.del;m.u=Date.now();saveMarks()})}
   if(a==='copy'){navigator.clipboard.writeText(t).then(()=>toast('Đã chép.'),()=>toast('Trình duyệt không cho chép.'));return clearPick()}
   if(a==='ai'){const [x,y]=sentence(k.m,k.a),s=tidy(k.m.t.slice(x,y)),d=RD.open,src=d.t?` (trích từ "${d.t.slice(0,90)}")`:'',word=t.split(' ').length<=6&&t.length<s.length;
     const p=word?`Dịch sang tiếng Việt theo đúng ngữ cảnh: "${t}" trong câu "${s}"${src}. Cho mình: nghĩa của "${t}" trong câu này, loại từ, phiên âm, rồi dịch cả câu.`:`Dịch đoạn này sang tiếng Việt tự nhiên, đúng ngữ cảnh${src}: "${t.slice(0,1500)}"`;askAI(p);clearPick()}
+}
+// Nút đánh dấu: đang chọn chữ thì tô và chép đoạn đó, không thì đánh dấu trang và chép tên trang sang ghi chú
+function markPage(){
+  const d=RD.open,k=RD.pick;if(!d)return;
+  if(k?.g){k.mark=markAt(k.m,k.a,k.z);return barAct({dataset:k.mark?{r:'send'}:{r:'hl',v:RD.hl}})}
+  const m=pageMark();if(m){m.del=1;m.u=Date.now()}else d.marks=[...(d.marks||[]),{id:uid(),u:Date.now(),i:RD.i}];saveMarks();
+  if(m)return toast('Đã bỏ đánh dấu. Dòng trong ghi chú vẫn còn.');
+  const h=tidy((textMap()?.t.split('\n').find(x=>/\p{L}{2}/u.test(x))||'').slice(0,300)),c=RD.toc.find(x=>x.ch===RD.i-1)?.t||(h.length>90?h.slice(0,90).replace(/\s+\S*$/,'')+'…':h);
+  sendQuote(`• Đánh dấu ${RD.ep?'phần':'trang'} ${RD.i}${c?': '+c:''}`,false);
 }
 const askAI=p=>window.open('https://www.google.com/search?udm=50&hl=vi&q='+encodeURIComponent(p),'hani-dich'); // Chế độ AI của Google Tìm kiếm, dùng lại một thẻ
 /* ---- Đưa đoạn trích sang ghi chú, nối ngay dưới dòng vừa ghi ---- */
@@ -223,7 +233,7 @@ function wordsUnder(s){
     for(const m of it.str.matchAll(/\S+/g)){const L=it.str.length,x0=x+w*m.index/L,x1=x+w*(m.index+m[0].length)/L;let k=0;for(const t of [.2,.5,.8])if(hit(x0+(x1-x0)*t))k++;if(k>=2)out.push({n,o:m.index,t:m[0]})}});
   return out;
 }
-function drew(s){if(!s.hl)return;const w=wordsUnder(s);if(!w.length)return;hlBuf.push(...w);clearTimeout(hlT);hlT=setTimeout(flushHl,1300)}
+function drew(s){if(!s.hl)return;const w=wordsUnder(s);if(!w.length){if(RD.tc&&!RD.tc.items.some(i=>i.str?.trim()))toast('Trang này là ảnh chụp, không có chữ để chép sang ghi chú.');return}hlBuf.push(...w);clearTimeout(hlT);hlT=setTimeout(flushHl,1300)}
 function flushHl(){clearTimeout(hlT);if(!hlBuf.length)return;const l=[...new Map(hlBuf.map(w=>[w.n+'.'+w.o,w])).values()].sort((a,b)=>a.n-b.n||a.o-b.o);hlBuf=[];const t=tidy(l.map((w,i)=>w.t+(l[i+1]&&l[i+1].n!==w.n&&/-$/.test(w.t)?'\n':'')).join(' '));if(t&&RD.open)sendQuote(t)}
 /* Chọn chữ bằng ngón tay và bút: Android luôn che bằng thanh riêng của nó, nên app tự chọn. Giữ một từ rồi kéo; bút thì kéo luôn */
 function initPicking(){
@@ -289,7 +299,7 @@ function initRead(){
   $('#rclose').onclick=()=>closeDoc();$('#rmode').onclick=e=>{const m=e.target.dataset.rm;if(!m)return;if(m==='read')RD.board.unsel();RD.mode=m;clearPick();act=m==='draw'?RD.board:null;setSrcBtns();toolbar()};
   $('#rtext').onclick=()=>{RD.text=!RD.text;RD.mode='read';RD.open.view=RD.text?'text':'page';save('docs',RD.open);goTo(RD.i)};$('#rtoc').onclick=()=>$('#rpanel').hidden?panel():$('#rpanel').hidden=true;$('#raa').onclick=e=>look(e.currentTarget);$('#rtime').onclick=stamp;$('#rflip').onclick=()=>{RD.lay=isTall()?'lr':'tb';saveRD();layoutSplit()};
   $('#rwin').onclick=()=>window.open(RD.open.url,'hani-clip',`popup,left=0,top=0,width=${Math.round(screen.availWidth/2)},height=${screen.availHeight}`);
-  $('#rmark').onclick=()=>{const m=pageMark(),d=RD.open;if(m){m.del=1;m.u=Date.now()}else d.marks=[...(d.marks||[]),{id:uid(),u:Date.now(),i:RD.i}];saveMarks();$('#rmark').classList.toggle('on',!m)};
+  $('#rmark').onclick=markPage;
   $('#rpanel').onclick=e=>{const q=s=>e.target.closest(s);let b;if(q('[data-px]'))return $('#rpanel').hidden=true;if(b=q('[data-pt]')){RD.ptab=b.dataset.pt;return panel()}if(b=q('[data-to]')){const x=RD.toc[+b.dataset.to];$('#rpanel').hidden=true;return goTo(x.ch+1,{frag:x.frag,find:x.t})}if(b=q('[data-mk]')){const m=marks().find(m=>m.id===b.dataset.mk);$('#rpanel').hidden=true;goTo(m.i,{q:m.q,at:m.at})}};
   $('#rbar').addEventListener('pointerdown',e=>e.preventDefault());$('#rbar').onclick=e=>{const b=e.target.closest('[data-r]');if(b)barAct(b)};
   $('#rprev').onclick=()=>goTo(RD.i-1);$('#rnext').onclick=()=>goTo(RD.i+1);$('#rrange').oninput=e=>$('#rnum').value=e.target.value;$('#rrange').onchange=e=>goTo(+e.target.value);$('#rnum').onchange=e=>{goTo(parseInt(e.target.value)||RD.i);e.target.blur()};
