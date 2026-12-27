@@ -78,7 +78,7 @@ dialog{border:0;border-radius:14px;padding:20px;width:min(480px,calc(100vw - 24p
 <dialog id="bdlg" aria-labelledby="btitle"><h2 id="btitle">Đồng bộ và sao lưu</h2><div class="g"><div class="g" id="sync" hidden><div id="suser"></div><div id="sstate"></div><button class="btn pri" id="sin">Đăng nhập Google</button><button class="btn" id="sout" hidden>Đăng xuất</button></div><div id="blocal">Dữ liệu chỉ nằm trong trình duyệt của máy này. Hãy tải file sao lưu mỗi tuần và cất vào Drive hoặc ổ cứng.</div><div id="binfo"></div><button class="btn pri" id="bsave">Tải file sao lưu</button><label>Mở file sao lưu<input type="file" id="bload" accept=".json,application/json"></label><div>Mở file sẽ gộp vào dữ liệu đang có. Nếu một mục có ở cả hai nơi, app giữ bản sửa sau cùng.</div><div class="acts"><button class="btn" id="bclose">Đóng</button></div></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>"use strict";{
-const FIREBASE=null;
+const FIREBASE={"apiKey":"AIzaSyD9WaUte_Muc00QWAX6ctcXpv2u4kB0SiA","authDomain":"hani-8b933.firebaseapp.com","projectId":"hani-8b933","storageBucket":"hani-8b933.firebasestorage.app","messagingSenderId":"257051121447","appId":"1:257051121447:web:b6c125f0eb4cabcee87b02"};
 // Template trang giấy, vẽ lại theo các file PDF. Toạ độ: ngang 1600x1000, dọc 1000x1600.
 const C={ink:'#1b2140',head:'#4d6785',mute:'#7d8aa3',line:'#aebfd6',soft:'#d3dce9',dark:'#8098b8',blue:'#3a4bd0',tint:'#eef0ff'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
