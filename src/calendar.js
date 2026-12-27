@@ -12,7 +12,7 @@ const dur=m=>m<60?m+' phút':m%60?`${Math.floor(m/60)}g${pad(m%60)}`:m/60+' gi�
 const cal={view:innerWidth<760?'day':'week',at:today(),sort:'urgent'};
 let toastT;
 function toast(msg,undo){
-  const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button>Hoàn tác</button>':''}`;t.hidden=false;
+  const t=$('#toast');t.innerHTML=`${/^Đã xong/.test(msg)?'<svg class="bun glad" aria-hidden="true"><use href="#i-bunny"/></svg>':''}<span>${esc(msg)}</span>${undo?'<button>Hoàn tác</button>':''}`;t.hidden=false;
   if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,7000);
 }
 function change(ts,msg,fn){ // sửa nhiều task cùng lúc, có hoàn tác
@@ -31,15 +31,21 @@ function chips(t){
 }
 const I={grip:'<svg viewBox="0 0 12 20"><g fill="currentColor"><circle cx="3" cy="4" r="1.6"/><circle cx="9" cy="4" r="1.6"/><circle cx="3" cy="10" r="1.6"/><circle cx="9" cy="10" r="1.6"/><circle cx="3" cy="16" r="1.6"/><circle cx="9" cy="16" r="1.6"/></g></svg>'};
 const check=t=>`<button class="ck ${t.done?'on':''}" data-a="done" aria-label="${t.done?'Bỏ đánh dấu xong':'Đánh dấu xong'}"></button>`;
-const item=t=>`<li class="task ${t.urgent?'urgent':''} ${t.done?'done':''}" data-id="${esc(t.id)}"><span class="grip" title="Kéo vào lịch">${I.grip}</span>${check(t)}<button class="body" data-a="edit"><span>${esc(t.t)}</span><small>${t.date&&!t.done?`<b class="late">Lịch ${rel(t.date)}</b>`:''}${chips(t)}</small></button>${t.done?'':'<button class="next" data-a="delay">Mai</button>'}</li>`;
+const item=t=>`<li class="task ${hue(t)} ${t.urgent?'urgent':''} ${t.done?'done':''}" data-id="${esc(t.id)}"><span class="grip" title="Kéo vào lịch">${I.grip}</span>${check(t)}<button class="body" data-a="edit"><span>${esc(t.t)}</span><small>${t.date&&!t.done?`<b class="late">Lịch ${rel(t.date)}</b>`:''}${chips(t)}</small></button>${t.done?'':'<button class="next" data-a="delay">Mai</button>'}</li>`;
+function greet(){
+  const l=live('tasks').filter(t=>t.date===today()),n=l.filter(t=>!t.done).length,d=new Date;
+  $('#hiday').textContent=`${['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][d.getDay()]}, ${d.getDate()} tháng ${d.getMonth()+1}`;
+  $('#hitext').textContent=n?`Hôm nay còn ${n} việc`:l.length?'Hôm nay xong hết rồi!':'Hôm nay chưa có việc';$('.hi').classList.toggle('glad',!n&&l.length>0);
+}
 function renderTodo(){
+  greet();
   const ts=live('tasks'),big='9999';
   const open=ts.filter(t=>!t.done&&!t.date),over=ts.filter(t=>!t.done&&t.date&&t.date<today());
   const by={urgent:(a,b)=>!!b.urgent-!!a.urgent||(a.due||big).localeCompare(b.due||big)||a.c-b.c,
     due:(a,b)=>(a.due||big).localeCompare(b.due||big)||!!b.urgent-!!a.urgent||a.c-b.c,est:(a,b)=>a.est-b.est||a.c-b.c}[cal.sort];
   open.sort(by);over.sort((a,b)=>a.date.localeCompare(b.date));
   const done=ts.filter(t=>t.done).sort((a,b)=>b.doneAt-a.doneAt);
-  $('#list').innerHTML=(over.length?`<h3>Chưa xong từ hôm trước <button data-a="rollall">Dời hết sang hôm nay</button></h3><ul>${over.map(item).join('')}</ul>`:'')+
+  $('#list').innerHTML=(over.length?`<h3>Còn từ hôm trước <button data-a="rollall">Chuyển về hôm nay</button></h3><ul>${over.map(item).join('')}</ul>`:'')+
    (open.length?`${over.length?'<h3>Chưa xếp lịch</h3>':''}<ul>${open.map(item).join('')}</ul>`:`<p class="empty">${ts.length?'Không còn việc nào chờ xếp lịch.':'Thêm việc ở ô phía trên, rồi kéo vào lịch để chọn giờ làm.'}</p>`)+
    (done.length?`<details ${cal.showDone?'open':''}><summary>Đã xong (${done.length})</summary><ul>${done.slice(0,30).map(item).join('')}</ul></details>`:'');
   const d=$('#list details');if(d)d.ontoggle=()=>cal.showDone=d.open;
@@ -52,7 +58,9 @@ function layout(ts){ // chia cột cho các việc trùng giờ
   close();return out;
 }
 const days=()=>cal.view==='day'?[cal.at]:Array.from({length:7},(_,i)=>addD(monday(cal.at),i));
-const cls=t=>`${t.urgent?'urgent':''} ${t.done?'done':''} ${isLate(t)?'islate':''}`;
+const hue=t=>{let h=0;for(const c of t.id)h=(h*31+c.charCodeAt(0))%997;return 'h'+h%4}; // màu cố định theo từng việc
+const span=(a,b)=>`${hm(a)}<span> – ${hm(Math.min(1440,b))}</span>`;
+const cls=t=>`${hue(t)} ${t.urgent?'urgent':''} ${t.done?'done':''} ${isLate(t)?'islate':''}`;
 const chip=t=>`<div class="chip ${cls(t)}" data-id="${esc(t.id)}" tabindex="0" role="button">${t.start!=null?`<i>${hm(t.start)}</i> `:''}${esc(t.t)}</div>`;
 let lastKey='';
 function renderCal(){
@@ -69,12 +77,12 @@ function renderCal(){
     box.innerHTML=h+'</div>';lastKey='';return;
   }
   const ds=days(),old=$('#grid')?.scrollTop,key=cal.view;
-  $('#when').textContent=cal.view==='day'?`${DOW[at.getDay()]}, ${dm(cal.at)}/${at.getFullYear()}`:`${dm(ds[0])} đến ${dm(ds[6])}/${day(ds[6]).getFullYear()}`;
+  $('#when').textContent=cal.view==='day'?`${DOW[at.getDay()]}, ${dm(cal.at)}/${at.getFullYear()}`:day(ds[0]).getMonth()===day(ds[6]).getMonth()?`${day(ds[0]).getDate()} – ${day(ds[6]).getDate()} tháng ${day(ds[6]).getMonth()+1}`:`${dm(ds[0])} – ${dm(ds[6])}`;
   const col=`style="grid-template-columns:52px repeat(${ds.length},minmax(0,1fr))"`;
-  box.innerHTML=`<div id="grid"><div class="heads" ${col}><span></span>${ds.map(d=>`<button class="${d===today()?'today':''}" data-day="${d}">${DOW[day(d).getDay()]} <b>${day(d).getDate()}</b></button>`).join('')}
+  box.innerHTML=`<div id="grid"><div class="heads" ${col}><span></span>${ds.map(d=>`<button class="${d===today()?'today':''}" data-day="${d}"><span>${DOW[day(d).getDay()]}</span><b>${day(d).getDate()}</b></button>`).join('')}
    <small>Cả ngày</small>${ds.map(d=>`<div class="allday" data-d="${d}">${ts.filter(t=>t.date===d&&t.start==null).map(chip).join('')}</div>`).join('')}</div>
    <div class="hours" ${col}><div class="gut">${Array.from({length:23},(_,i)=>`<small style="top:${(i+1)*HH}px">${pad(i+1)}:00</small>`).join('')}</div>
-   ${ds.map(d=>`<div class="col ${d===today()?'today':''}" data-d="${d}">${layout(ts.filter(t=>t.date===d&&t.start!=null)).map(g=>`<div class="ev ${cls(g.t)} ${g.t.est<45?'short':''}" tabindex="0" role="button" data-id="${esc(g.t.id)}" style="top:${g.s/60*HH}px;height:${Math.max(g.t.est,25)/60*HH-2}px;left:${g.c/g.n*100}%;width:calc(${100/g.n}% - 3px)">${check(g.t)}<strong>${esc(g.t.t)}</strong><small>${hm(g.s)} đến ${hm(Math.min(1440,g.s+g.t.est))}</small>${g.t.done?'':'<button class="next" data-a="delay" title="Dời sang hôm sau">Mai</button>'}<span class="rs"></span></div>`).join('')}</div>`).join('')}</div></div>`;
+   ${ds.map(d=>`<div class="col ${d===today()?'today':''}" data-d="${d}">${layout(ts.filter(t=>t.date===d&&t.start!=null)).map(g=>`<div class="ev ${cls(g.t)} ${g.t.est<45?'short':''}" tabindex="0" role="button" data-id="${esc(g.t.id)}" style="top:${g.s/60*HH}px;height:${Math.max(g.t.est,25)/60*HH-2}px;left:${g.c/g.n*100}%;width:calc(${100/g.n}% - 3px)">${check(g.t)}<strong style="-webkit-line-clamp:${Math.max(1,Math.floor((Math.max(g.t.est,25)/60*HH-20)/17))}">${esc(g.t.t)}</strong><small>${span(g.s,g.s+g.t.est)}</small>${g.t.done?'':'<button class="next" data-a="delay" title="Dời sang hôm sau">Mai</button>'}<span class="rs"></span></div>`).join('')}</div>`).join('')}</div></div>`;
   $('#grid').scrollTop=key===lastKey&&old!=null?old:Math.max(0,(Math.min(new Date().getHours(),15)-1.5))*HH;lastKey=key;nowLine();
 }
 function nowLine(){
@@ -101,7 +109,7 @@ function dragMove(e){
 }
 function dragTo(){
   const g=drag;
-  if(g.mode==='size'){const c=g.el.parentElement.getBoundingClientRect();g.est=Math.min(1440-g.t.start,Math.max(15,snap((g.cy-c.top)/HH*60)-g.t.start));g.el.style.height=g.est/60*HH-2+'px';g.el.querySelector('small').textContent=`${hm(g.t.start)} đến ${hm(g.t.start+g.est)}`;return}
+  if(g.mode==='size'){const c=g.el.parentElement.getBoundingClientRect();g.est=Math.min(1440-g.t.start,Math.max(15,snap((g.cy-c.top)/HH*60)-g.t.start));g.el.style.height=g.est/60*HH-2+'px';g.el.querySelector('small').innerHTML=span(g.t.start,g.t.start+g.est);return}
   g.ghost.style.transform=`translate(${g.cx+10}px,${g.cy+8}px)`;
   document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));$('#drop')?.remove();g.to=null;
   const z=document.elementFromPoint(g.cx,g.cy)?.closest('.heads,.col,.allday,.mcell,#todo');if(!z)return;
@@ -128,7 +136,9 @@ function editTask(t){
   $('#thead').textContent=isNew?'Việc mới':'Sửa việc';f.t.value=t.t;f.note.value=t.note||'';f.urgent.checked=t.urgent;f.due.value=t.due||'';f.est.value=t.est;f.date.value=t.date||'';f.start.value=t.start!=null?hm(t.start):'';
   $('#tdel').hidden=$('#tdelay').hidden=isNew;$('#tdlg').showModal();if(isNew)f.t.focus();
 }
+const dueText=()=>{const v=$('#newd').value;$('#duet').textContent=v?'Hạn '+rel(v):'Hạn';$('.due').classList.toggle('on',!!v)};
 function initCal(){
+  $('#newd').oninput=dueText;$('#newd').onclick=e=>{try{e.target.showPicker()}catch{}};
   const page=$('#calpage');page.addEventListener('pointerdown',dragDown);addEventListener('pointermove',dragMove,{passive:false});
   addEventListener('pointerup',e=>dragEnd(e));addEventListener('pointercancel',e=>dragEnd(e,1));addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){dragEnd(null,1)}});
   page.addEventListener('dragstart',e=>e.preventDefault());
@@ -146,7 +156,7 @@ function initCal(){
   $('#prev').onclick=()=>move(-1);$('#nextp').onclick=()=>move(1);$('#tod').onclick=()=>{cal.at=today();renderCal()};
   $('#sort').onchange=e=>{cal.sort=e.target.value;renderTodo()};
   $('#add').onsubmit=e=>{e.preventDefault();const f=e.target,v=f.t.value.trim();if(!v)return;
-    save('tasks',newTask({t:v,urgent:f.urgent.checked,due:f.due.value||null,est:+f.est.value}));f.t.value='';f.urgent.checked=false;f.due.value='';renderCal();f.t.focus()};
+    save('tasks',newTask({t:v,urgent:f.urgent.checked,due:f.due.value||null,est:+f.est.value}));f.t.value='';f.urgent.checked=false;f.due.value='';dueText();renderCal();f.t.focus()};
   $('#tform').onsubmit=e=>{e.preventDefault();const f=e.target,t=editing,v=f.t.value.trim();if(!v)return f.t.focus();
     const [h,m]=f.start.value.split(':').map(Number),st=f.start.value?h*60+m:null;
     Object.assign(t,{t:v,note:f.note.value,urgent:f.urgent.checked,due:f.due.value||null,est:Math.max(5,+f.est.value||30),date:f.date.value||(st!=null?today():null),start:st});

@@ -7,7 +7,7 @@ const unzip=async b=>JSON.parse(await new Response(new Blob([b]).stream().pipeTh
 const keyOf=(s,id)=>s+'_'+id;
 const pending=()=>STORES.flatMap(s=>[...D[s].values()].filter(x=>Y.seen[keyOf(s,x.id)]!==x.u).map(x=>[s,x]));
 function setSync(st){Y.state=st;showStatus()}
-const syncText=()=>({off:'',out:'Chưa đăng nhập đồng bộ',load:'Đang đồng bộ…',ok:'Đã đồng bộ',wait:'Đã lưu trên máy, chờ có mạng để đồng bộ',tab:'Đang đồng bộ ở tab khác',denied:'Tài khoản này không có quyền đồng bộ',big:'Có trang quá nhiều nét, chưa đồng bộ được trang đó',error:'Đồng bộ đang lỗi, dữ liệu vẫn lưu trên máy'})[Y.state];
+const syncText=()=>({off:'',out:'Chưa đồng bộ',load:'Đang đồng bộ…',ok:'Đã đồng bộ',wait:'Chờ có mạng',tab:'Đồng bộ ở tab khác',denied:'Không có quyền đồng bộ',big:'Có trang quá nặng, chưa đồng bộ được',error:'Lỗi đồng bộ, vẫn lưu trên máy'})[Y.state];
 async function startSync(){
   if(!syncOn)return;setSync('load');
   await new Promise((ok,no)=>{const e=document.createElement('script');e.src='firebase.js';e.onload=ok;e.onerror=no;document.head.append(e)});
