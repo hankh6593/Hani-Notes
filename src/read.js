@@ -196,7 +196,7 @@ function barAct(b){
   if(a==='hl'){const c=+b.dataset.v,now=Date.now();RD.hl=c;saveRD();if(k.mark){k.mark.c=c;k.mark.u=now;saveMarks()}else{RD.open.marks=[...(RD.open.marks||[]),{id:uid(),u:now,q:t,i:RD.i,at:k.a,c}];saveMarks();sendQuote(t)}getSelection().removeAllRanges();return clearPick()}
   if(a==='send'){sendQuote(t);getSelection().removeAllRanges();return clearPick()}
   if(a==='unhl'){const m=k.mark;m.del=1;m.u=Date.now();saveMarks();clearPick();return toast('Đã bỏ tô. Phần đã chép sang ghi chú vẫn còn.',()=>{delete m.del;m.u=Date.now();saveMarks()})}
-  if(a==='copy'){navigator.clipboard.writeText(t+(RD.open.type==='clip'?'':'\n'+refOf(1).trim())).then(()=>toast('Đã chép.'),()=>toast('Trình duyệt không cho chép.'));return clearPick()}
+  if(a==='copy'){navigator.clipboard.writeText(t.trim()+(RD.open.type==='clip'?'':' '+refOf(1).trim())).then(()=>toast('Đã chép.'),()=>toast('Trình duyệt không cho chép.'));getSelection().removeAllRanges();return clearPick()}
   if(a==='ai'){addWord(k);return pickBar(!!document.querySelector('.rh'))} // giữ nguyên thanh để tô tiếp được
 }
 // Nút đánh dấu: đang chọn chữ thì tô và chép đoạn đó, không thì đánh dấu trang và chép tên trang sang ghi chú
