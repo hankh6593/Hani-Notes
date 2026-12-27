@@ -79,10 +79,11 @@ const inside=(x,y,p)=>{let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)
 const map=(s,k,ox,oy,dx,dy)=>{const q={...s,p:s.p.map((v,i)=>i%3===0?r1(ox+(v-ox)*k+dx):i%3===1?r1(oy+(v-oy)*k+dy):v),w:s.w?r1(s.w*k):s.w};if(s.z)q.z=r1(s.z*k);return q};
 
 // o: {sc: khung cuộn, sheet, page, dims(): {w,h,max?}, id(): id trang, owner(): id ghi chú hoặc sách, on(): đang ở chế độ viết}
+// Trang ghi chú xếp thành cột nên có thêm: note, vis() (trang có gần màn hình không, xa thì bỏ canvas cho nhẹ), zoom(z,x,y) (phóng cả cột)
 function Board(o){
   const {sc,page}=o,mk=(t,c)=>{const e=document.createElement(t);e.className=c;page.append(e);return e};
   const under=mk('div','obs under'),base=mk('canvas','ink'),liveC=mk('canvas','live'),over=mk('div','obs over'),box=mk('div','selbox');box.hidden=true;box.innerHTML='<i></i>';
-  let S=1,R=1,st=null,raf=0,pinch=null,ed=null;const touches=new Map;
+  let S=1,R=1,st=null,raf=0,pinch=null,ed=null,glide=0,v=null;const touches=new Map,seen=()=>!o.vis||o.vis();
   const B={zoom:1,sel:null,w:0,h:0,base,o,
     list:()=>D.ink.get(o.id())?.s||[],
     put(s){const id=o.id(),r=D.ink.get(id)||{id,note:o.owner()};delete r.del;r.s=s;save('ink',r)},
@@ -92,12 +93,13 @@ function Board(o){
     fit(){
       const t=o.dims();if(!t||!sc.clientWidth)return;B.w=t.w;B.h=t.h;
       S=Math.max(.15,Math.min((sc.clientWidth-24)/t.w,t.max||9))*B.zoom;page.style.width=t.w+'px';page.style.height=t.h+'px';page.style.transform=`scale(${S})`;page.style.setProperty('--s',S);o.sheet.style.width=t.w*S+'px';o.sheet.style.height=t.h*S+'px';
+      if(!seen()){B.S=S;for(const c of [base,liveC])c.width=c.height=0;under.textContent=over.textContent='';return}
       R=Math.min(S*(devicePixelRatio||1),Math.sqrt(9e6/(t.w*t.h)));B.S=S;
       for(const c of [base,liveC]){c.width=Math.round(t.w*R);c.height=Math.round(t.h*R);c.style.width=t.w+'px';c.style.height=t.h+'px'}
       o.fitted?.(S,R);B.draw();
     },
     draw(){
-      if(!B.w)return;const l=B.list(),skip=new Set(B.sel?.old||[]);if(B.sel&&!B.sel.old.every(s=>l.includes(s))){B.sel=null;skip.clear();queueMicrotask(toolbar)}
+      if(!B.w||!seen())return;const l=B.list(),skip=new Set(B.sel?.old||[]);if(B.sel&&!B.sel.old.every(s=>l.includes(s))){B.sel=null;skip.clear();queueMicrotask(toolbar)}
       paint(wipe(base),l.filter(s=>!skip.has(s)),R);under.textContent=over.textContent='';
       for(const s of [...l.filter(s=>!skip.has(s)&&s!==ed?.s),...(B.sel?.now||[])])if(isObj(s))(s.k==='i'?under:over).append(objEl(s,B));
       if(ed)over.append(ed.el);B.drawSel();
@@ -112,7 +114,7 @@ function Board(o){
     erase(){const l=B.sel?.now===B.sel?.old?B.sel.old:(B.settle(),B.sel.old);B.sel=null;B.commit([],l);B.draw();toolbar()},
     recolor(c){const x=B.sel;x.now=x.now.map(s=>s.k==='i'?s:{...s,c});B.settle();B.draw();toolbar()},
     center(){const r=sc.getBoundingClientRect(),q=page.getBoundingClientRect();return [Math.max(40,Math.min(B.w-40,(r.left+r.width/2-q.left)/S)),Math.max(40,Math.min(B.h-40,(r.top+r.height/2-q.top)/S))]},
-    zoomTo(z,cx,cy){const r=sc.getBoundingClientRect(),x=(cx??r.left+r.width/2)-r.left,y=(cy??r.top+r.height/2)-r.top,k=z/B.zoom,l=sc.scrollLeft,t=sc.scrollTop;B.zoom=z;B.fit();sc.scrollLeft=(l+x)*k-x;sc.scrollTop=(t+y)*k-y},
+    zoomTo(z,cx,cy){if(o.zoom)return o.zoom(z,cx,cy);const r=sc.getBoundingClientRect(),x=(cx??r.left+r.width/2)-r.left,y=(cy??r.top+r.height/2)-r.top,k=z/B.zoom,l=sc.scrollLeft,t=sc.scrollTop;B.zoom=z;B.fit();sc.scrollLeft=(l+x)*k-x;sc.scrollTop=(t+y)*k-y},
     busy:()=>!!(st||ed),
   };
   const pt=e=>{const r=page.getBoundingClientRect();return [(e.clientX-r.left)/S,(e.clientY-r.top)/S]};
@@ -132,7 +134,7 @@ function Board(o){
     if(ch){B.put(keep);B.draw()}
   }
   function down(e){
-    if(!o.on())return;e.preventDefault();const editing=!!ed;if(ed)ed.done();document.activeElement?.blur?.();if(act!==B){act?.unsel?.();act=B;toolbar()}closePop();
+    if(!o.on())return;e.preventDefault();cancelAnimationFrame(glide);v=null;const editing=!!ed;if(ed)ed.done();document.activeElement?.blur?.();if(act!==B){act?.unsel?.();act=B;toolbar()}closePop();
     if(e.pointerType==='pen'&&!T.penOnly&&!T.penAsked){T.penOnly=T.penAsked=true;saveT();toolbar()}
     if(e.pointerType==='touch'){
       touches.set(e.pointerId,[e.clientX,e.clientY]);
@@ -153,7 +155,7 @@ function Board(o){
   function move(e){
     if(touches.has(e.pointerId)&&(T.penOnly||touches.size>1)){
       const q=touches.get(e.pointerId);touches.set(e.pointerId,[e.clientX,e.clientY]);if(st)return;
-      const n=touches.size;sc.scrollLeft-=(e.clientX-q[0])/n;sc.scrollTop-=(e.clientY-q[1])/n;
+      const n=touches.size;if(n===1){const t=e.timeStamp,d=Math.max(1,t-(v?.t||t-16)),k=v?.6:0;v={t,x:(v?.x||0)*k+(1-k)*(e.clientX-q[0])/d,y:(v?.y||0)*k+(1-k)*(e.clientY-q[1])/d}}else v=null;sc.scrollLeft-=(e.clientX-q[0])/n;sc.scrollTop-=(e.clientY-q[1])/n;
       if(n===2&&pinch){const [a,b]=[...touches.values()],z=Math.max(.5,Math.min(4,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));if(Math.abs(z-B.zoom)>.03)B.zoomTo(z,(a[0]+b[0])/2,(a[1]+b[1])/2)}return}
     if(!st||e.pointerId!==st.id)return;e.preventDefault();st.far=Math.max(st.far||0,Math.hypot(e.clientX-st.cx,e.clientY-st.cy));
     if(st.t==='move'){const [x,y]=pt(e),k=st.size?Math.max(.15,Math.min(8,Math.hypot(Math.max(1,x-st.o[0]),Math.max(1,y-st.o[1]))/st.d0)):1;if(!st.on&&Math.hypot(e.clientX-st.cx,e.clientY-st.cy)<4)return;st.on=true;
@@ -166,7 +168,7 @@ function Board(o){
   function redrawRest(){const n=B.sel.now;B.sel.now=[];B.draw();B.sel.now=n}
   function finishEr(){const h=B.hist();h.u.push({a:[...st.add],d:st.gone});h.r=[]}
   function up(e){
-    touches.delete(e.pointerId);if(touches.size<2)pinch=null;if(!st||e.pointerId!==st.id)return;const s=st;st=null;clearTimeout(s.hold);s.el?.remove();const cancel=e.type==='pointercancel',far=s.far||0,tap=far<6;
+    touches.delete(e.pointerId);if(touches.size<2)pinch=null;if(v&&!st&&!touches.size&&e.timeStamp-v.t<60)coast();v=null;if(!st||e.pointerId!==st.id)return;const s=st;st=null;clearTimeout(s.hold);s.el?.remove();const cancel=e.type==='pointercancel',far=s.far||0,tap=far<6;
     if(s.t==='er'){st=s;if(s.gone.length||s.add.size)finishEr();st=null;toolbar();return}
     if(s.t==='move'){if(cancel)B.sel.now=s.from;else if(s.on)B.settle();B.draw();toolbar();return}
     if(cancel&&s.t!=='pen'){B.draw();return}
@@ -180,6 +182,7 @@ function Board(o){
       const k={c:s.c,w:s.w,p};if(s.hl)k.hl=1;else if(s.ln)k.ln=1;else if(s.k)k.k=s.k;if(s.t!=='fig'||!tap){B.commit([k],[]);o.drew?.(k)}}
     B.draw();toolbar();
   }
+  function coast(){let {x,y}=v,t=performance.now();const step=n=>{const d=Math.min(40,n-t);t=n;sc.scrollLeft-=x*d;sc.scrollTop-=y*d;const k=Math.exp(-d/320);x*=k;y*=k;if(Math.hypot(x,y)>.03)glide=requestAnimationFrame(step)};glide=requestAnimationFrame(step)} // nhấc tay thì trang trôi thêm một chút
   function edit(s,x,y){
     const el=objEl(s||{k:'t',t:'',c:T.textC,z:T.textZ,p:[r1(x),r1(Math.max(0,y-T.textZ*.7)),0,0,0,0]},B);el.classList.add('edit');el.contentEditable='plaintext-only';if(el.contentEditable!=='plaintext-only')el.contentEditable='true';el.spellcheck=false;
     let fin=false;const done=()=>{if(fin)return;fin=true;const t=el.innerText.replace(/\n$/,''),w=el.offsetWidth,h=el.offsetHeight;ed=null;el.remove();
@@ -190,7 +193,7 @@ function Board(o){
   }
   B.style=(c,z)=>{if(ed){if(c){ed.el.style.color=c;ed.el._c=c}if(z)ed.el.style.fontSize=z+'px';ed.el.focus();return true}return false};
   base.addEventListener('pointerdown',down);base.addEventListener('pointermove',move);base.addEventListener('pointerup',up);base.addEventListener('pointercancel',up);base.addEventListener('contextmenu',e=>e.preventDefault());
-  new ResizeObserver(()=>{if(!st&&!ed)B.fit()}).observe(sc);
+  if(!o.note)new ResizeObserver(()=>{if(!st&&!ed)B.fit()}).observe(sc);
   return B;
 }
 
@@ -218,7 +221,7 @@ let barKey='';
 function toolbar(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===N.mode));
   const nd=N.mode==='draw'&&!!N.note&&!!$('#editor').offsetParent,bd=typeof RD!=='undefined'&&RD.mode==='draw'&&RD.open?.type==='pdf'&&document.body.dataset.page==='note'&&!RD.text;
-  $('#inkbar').hidden=!(nd||bd);if(!nd&&act===N.board)act=bd?RD.board:null;if(!bd&&typeof RD!=='undefined'&&act===RD.board)act=nd?N.board:null;if(!act)act=nd?N.board:bd?RD.board:null;
+  $('#inkbar').hidden=!(nd||bd);if(!nd&&act?.o.note)act=bd?RD.board:null;if(!bd&&typeof RD!=='undefined'&&act===RD.board)act=nd?N.board:null;if(!act)act=nd?N.board:bd?RD.board:null;
   document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===T.tool));$('#penonly').checked=T.penOnly;
   const h=act?.o.id()?act.hist():{u:[],r:[]};$('#undo').disabled=!h.u.length;$('#redo').disabled=!h.r.length;
   const t=T.tool,sel=act?.sel;let x='';

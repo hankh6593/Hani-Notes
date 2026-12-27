@@ -9,3 +9,4 @@ Dữ liệu nằm trong trình duyệt trên máy người dùng, không nằm t
 - Đồng bộ Firebase bật khi có `src/firebase-config.json`. Luật bảo mật mẫu ở `firestore.rules.mau`.
 - Thư viện dùng để đọc sách (pdf.js, JSZip, DOMPurify) được đóng gói vào `lib/`, giấy phép ở `lib/LICENSES.txt`.
 - Sách người dùng thêm vào chỉ nằm trên máy và trong Firebase của họ. Đừng tải sách lên đây.
+- Dịch từ bằng Gemini (Firebase AI Logic) bật khi `src/firebase-config.json` có thêm `recaptcha`: khoá trang web của reCAPTCHA Enterprise. Khoá này công khai được. Chưa có khoá thì app dùng phần dịch sẵn có của Chrome nếu máy hỗ trợ.

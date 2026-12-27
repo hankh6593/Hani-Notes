@@ -10,9 +10,9 @@ onRemote=got=>{ // dữ liệu đổi từ tab khác hoặc máy khác
   if(inks.includes(RD.board?.o.id()))RD.board.draw();
   if($('#notepage').hidden)return;if(got.some(g=>g[0]!=='ink'&&g[0]!=='tasks'))renderSide();
   if(!N.note||got.some(g=>g[1]===N.note.id)){
-    const a=document.activeElement,k=a?.dataset?.k,at=a?.selectionStart,to=a?.selectionEnd,sc=$('#scroller'),x=sc.scrollLeft,y=sc.scrollTop;renderPage();sc.scrollLeft=x;sc.scrollTop=y;
-    if(k){const f=[...$('#fields').children].find(e=>e.dataset.k===k);f?.focus({preventScroll:true});if(at!=null)f?.setSelectionRange?.(at,to)}
-  }else if(inks.includes(pg()?.id)){N.board.draw();toolbar()}
+    renderPage(); // giữ nguyên chỗ cuộn và ô đang gõ
+    for(const v of N.views)if(inks.includes(v.id))v.board.draw();
+  }else{const l=N.views.filter(v=>inks.includes(v.id));l.forEach(v=>v.board.draw());if(l.length)toolbar()}
 };
 async function backupInfo(){const t=await meta('backup');$('#binfo').textContent=t?`Lần sao lưu gần nhất: ${new Date(t).toLocaleString('vi-VN')}.`:'Bạn chưa sao lưu lần nào.';
   $('#bopen').classList.toggle('need',(live('tasks').length+live('notes').length)>3&&(!t||Date.now()-t>7*864e5))}

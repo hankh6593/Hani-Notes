@@ -2,10 +2,14 @@
 import {initializeApp} from 'firebase/app';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithCredential,signOut,onAuthStateChanged,connectAuthEmulator} from 'firebase/auth';
 import {getFirestore,connectFirestoreEmulator,collection,doc,query,where,orderBy,onSnapshot,runTransaction,serverTimestamp,Timestamp,Bytes,setDoc,getDoc,deleteDoc} from 'firebase/firestore';
-let auth,db;
+import {getAI,getGenerativeModel,GoogleAIBackend,Schema} from 'firebase/ai';
+import {initializeAppCheck,ReCaptchaEnterpriseProvider} from 'firebase/app-check';
+let auth,db,app,ai;
+// Các mẫu Gemini có mức miễn phí, xếp theo thứ tự dùng. Mẫu trước hết lượt hoặc đã ngừng thì thử mẫu sau.
+const MODELS=['gemini-3.5-flash-lite','gemini-helium','gemini-4-hydrogen'];
 const items=uid=>collection(db,'users',uid,'items');
 window.FB={
-  init(cfg){const app=initializeApp(cfg);auth=getAuth(app);db=getFirestore(app);if(cfg.emulator){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectFirestoreEmulator(db,'127.0.0.1',8080)}},
+  init(cfg){app=initializeApp(cfg);auth=getAuth(app);db=getFirestore(app);if(cfg.emulator){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectFirestoreEmulator(db,'127.0.0.1',8080)}},
   onUser:cb=>onAuthStateChanged(auth,u=>cb(u&&{uid:u.uid,email:u.email})),
   signIn:()=>signInWithPopup(auth,new GoogleAuthProvider()),
   signOut:()=>signOut(auth),
@@ -16,6 +20,14 @@ window.FB={
   push:(uid,key,x,base)=>runTransaction(db,async t=>{const r=doc(items(uid),key),o=(await t.get(r)).data();
     if(o&&o.u!==base&&o.by!==x.by&&o.u!==x.u)return false;
     t.set(r,{u:x.u,by:x.by,d:Bytes.fromUint8Array(x.d),s:serverTimestamp()});return true}),
+  // Dịch từ bằng Gemini. App Check chỉ khởi động ở lần dịch đầu tiên.
+  async ai(siteKey,prompt){
+    if(!ai){initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:true});ai=getAI(app,{backend:new GoogleAIBackend()})}
+    const str=Schema.string(),responseSchema=Schema.object({properties:{nghia:str,loai:str,phienam:str,dich:str},optionalProperties:['loai','phienam','dich']});let last;
+    for(const model of MODELS)try{return JSON.parse((await getGenerativeModel(ai,{model,generationConfig:{responseMimeType:'application/json',responseSchema}}).generateContent(prompt)).response.text())}
+    catch(e){last=e;const s=e?.customErrorData?.status;if(s!==429&&s!==404&&s!==503)break}
+    const s=last?.customErrorData?.status;throw Object.assign(Error(last?.message||'ai'),{status:s});
+  },
   // Mảnh file sách: cùng chỗ với các mục khác nên dùng chung luật bảo mật, không có trường s nên listen() không tải về
   putPart:(uid,key,b)=>setDoc(doc(items(uid),key),{d:Bytes.fromUint8Array(b)}),
   getPart:async(uid,key)=>(await getDoc(doc(items(uid),key))).data()?.d.toUint8Array(),

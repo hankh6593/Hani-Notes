@@ -43,7 +43,7 @@ function merge(s,x,r){ // trả true nếu dữ liệu trên máy này thay đ�
   if(r.by===Y.me&&l.u>x.u)return false;
   const both=base!==undefined&&l.u!==base&&x.u!==base; // cả hai máy cùng sửa
   if(both){
-    if(s==='docs'&&!l.del&&!x.del){const w=l.u>x.u?l:x;w.marks=mergeMarks(l.marks,x.marks);w.cloud=l.cloud||x.cloud;w.note=w.note||l.note||x.note;w.u=Math.max(l.u,x.u);save(s,w);return true}
+    if(s==='docs'&&!l.del&&!x.del){const w=l.u>x.u?l:x;w.marks=mergeMarks(l.marks,x.marks);w.words=mergeMarks(l.words,x.words);w.cloud=l.cloud||x.cloud;w.note=w.note||l.note||x.note;w.u=Math.max(l.u,x.u);save(s,w);return true}
     if(s==='ink'){const has=new Set(l.s.map(a=>JSON.stringify(a)));l.s=[...l.s,...x.s.filter(a=>!has.has(JSON.stringify(a)))];l.u=Math.max(l.u,x.u);save(s,l);return true}
     if(!l.del!==!x.del){const keep=l.del?x:l;keep.u=Math.max(l.u,x.u);save(s,keep);return true} // sửa thắng xoá
     if(s==='notes'&&!l.del)keepCopy(l.u>x.u?x:l,l.u>x.u?l:x);

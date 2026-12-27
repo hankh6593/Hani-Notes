@@ -6,9 +6,9 @@ const U={vietnamese:'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1
 let css='/* Be Vietnam Pro, SIL Open Font License 1.1 */';
 for(const s in U)css+=`@font-face{font-family:Nunito;font-weight:200 1000;src:url(data:font/woff2;base64,${fs.readFileSync(`${fd}/../../../@fontsource-variable/nunito/files/nunito-${s}-wght-normal.woff2`).toString('base64')}) format("woff2");unicode-range:${U[s]}}`;
 for(const w of [400,600,700])for(const s in U)css+=`@font-face{font-family:"Be Vietnam Pro";font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(`${fd}/be-vietnam-pro-${s}-${w}-normal.woff2`).toString('base64')}) format("woff2");unicode-range:${U[s]}}`;
-const js=['templates.js','store.js','calendar.js','ink.js','notes.js','plan.js','pdftext.js','read.js','sync.js','main.js'].map(r).join('\n');
+const js=['templates.js','store.js','calendar.js','ink.js','notes.js','plan.js','pdftext.js','read.js','words.js','sync.js','main.js'].map(r).join('\n');
 const nm=path.resolve(process.argv[3]),test=process.argv.includes('--test'),web=path.resolve(process.argv[4]&&process.argv[4]!=='--test'?process.argv[4]:path.join(dir,'..'));
-const cf=path.join(dir,'firebase-config.json'),cfg=test?{apiKey:'demo',projectId:'demo-lich',authDomain:'localhost',emulator:true}:fs.existsSync(cf)?JSON.parse(fs.readFileSync(cf,'utf8')):null;
+const cf=path.join(dir,'firebase-config.json'),cfg=test?{apiKey:'demo',projectId:'demo-lich',authDomain:'localhost',appId:'1:1:web:1',recaptcha:'thu',emulator:true}:fs.existsSync(cf)?JSON.parse(fs.readFileSync(cf,'utf8')):null;
 const page=c=>r('index.html').replace('/*CSS*/',()=>css+r('style.css')).replace('/*JS*/',()=>'"use strict";{\nconst FIREBASE='+JSON.stringify(c).replaceAll('<','\\u003c')+';\n'+js+'\n}');
 
 fs.mkdirSync(web,{recursive:true});fs.writeFileSync(web+'/index.html',page(cfg));
