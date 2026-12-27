@@ -177,7 +177,7 @@ function Board(o){
       B.select(B.list().filter(q=>{if(q.k==='t'||q.k==='i'){return inside((q.p[0]+q.p[3])/2,(q.p[1]+q.p[4])/2,poly)}let n=0,m=0;for(let i=0;i<q.p.length;i+=3){m++;if(inside(q.p[i],q.p[i+1],poly))n++}return n>=m*.5}));return}
     if(s.t==='tape'){if(tap){const h=B.list().findLast(q=>q.k==='m'&&hits(q,s.x,s.y,0));if(h)flip(h)}else if(s.p.length>3)B.commit([{k:'m',id:uid(),c:s.c,w:s.w,p:s.p}],[]);B.draw();toolbar();return}
     if(s.p.length){let p=s.p;if(!s.snap&&s.t==='pen'&&!(s.hl&&T.straight)&&s.end&&!tap)p.push(r1(s.end[0]),r1(s.end[1]),p[p.length-1]);if(s.auto&&!s.snap){const q=toShape(p);if(q){p=q;s.ln=1}}
-      const k={c:s.c,w:s.w,p};if(s.hl)k.hl=1;else if(s.ln)k.ln=1;else if(s.k)k.k=s.k;if(s.t!=='fig'||!tap)B.commit([k],[])}
+      const k={c:s.c,w:s.w,p};if(s.hl)k.hl=1;else if(s.ln)k.ln=1;else if(s.k)k.k=s.k;if(s.t!=='fig'||!tap){B.commit([k],[]);o.drew?.(k)}}
     B.draw();toolbar();
   }
   function edit(s,x,y){
@@ -217,7 +217,7 @@ const btn=(t,a,c='')=>`<button class="pill ${c}" data-o="${a}">${t}</button>`;
 let barKey='';
 function toolbar(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===N.mode));
-  const nd=N.mode==='draw'&&!!N.note&&!!$('#editor').offsetParent,bd=typeof RD!=='undefined'&&RD.mode==='draw'&&RD.open?.type==='pdf'&&document.body.dataset.page==='book'&&!RD.text;
+  const nd=N.mode==='draw'&&!!N.note&&!!$('#editor').offsetParent,bd=typeof RD!=='undefined'&&RD.mode==='draw'&&RD.open?.type==='pdf'&&document.body.dataset.page==='note'&&!RD.text;
   $('#inkbar').hidden=!(nd||bd);if(!nd&&act===N.board)act=bd?RD.board:null;if(!bd&&typeof RD!=='undefined'&&act===RD.board)act=nd?N.board:null;if(!act)act=nd?N.board:bd?RD.board:null;
   document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===T.tool));$('#penonly').checked=T.penOnly;
   const h=act?.o.id()?act.hist():{u:[],r:[]};$('#undo').disabled=!h.u.length;$('#redo').disabled=!h.r.length;

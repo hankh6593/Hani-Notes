@@ -107,7 +107,15 @@ function vGrammar(b,x,y,w,ht){
     b.fld(`g.${i}.${l.toLowerCase()}`,cx+96,cy,cw-96,rh,{kind:'cell'});if(j<3)b.hl(cx,cy+rh,cw,j?'#d5d9e8':C.ink,j?1.5:2);
   }));
 }
+// Bản dọc: vừa nửa màn hình khi mở cạnh sách hoặc clip
+function headP(b){b.t(20,18,'TITLE',13);b.t(742,18,'DATE',13);b.fld('title',20,30,700,42,{kind:'cell',big:1});b.fld('date',742,30,238,42,{kind:'cell'});b.hl(20,72,700);b.hl(742,72,238);b.hl(20,86,960,C.dark,2)}
+function colsP(b,m){const rh=43,n=34;headP(b);for(let i=1;i<=n;i++)b.hl(20,86+i*rh,960);if(m){b.vl(m,86,n*rh,C.dark,2);b.area('left',20,86,m-26,n,rh);b.area('right',m+8,86,972-m,n,rh)}else b.area('right',20,86,960,n,rh)}
+function tableP(b,cols){headP(b);let x=20;for(const c of cols){b.t(x+7,92,c[3],14,700,C.head);x+=c[1]*960}b.hl(20,116,960,C.dark,2);b.table('t',20,116,960,cols,33,44,{up:30})}
 const TPL={
+ linev:{n:'Dòng kẻ (dọc)',w:1000,h:1600,b:b=>colsP(b)},
+ notev:{n:'Ghi chú 2 cột (dọc)',w:1000,h:1600,b:b=>colsP(b,300)},
+ vocabv:{n:'Từ vựng (dọc)',w:1000,h:1600,b:b=>tableP(b,[['w',.4,0,'WORD'],['p',.16,0,'LOẠI TỪ'],['m',.44,0,'NGHĨA']])},
+ grammarv:{n:'Ngữ pháp (dọc)',w:1000,h:1600,b:b=>tableP(b,[['g',.5,0,'GRAMMAR / SENTENCE'],['m',.5,0,'NGHĨA']])},
  note:{n:'Ghi chú 2 cột (dòng nét đứt)',w:1600,h:1000,b:b=>noteCols(b,1)},
  plain:{n:'Ghi chú 2 cột (dòng trơn)',w:1600,h:1000,b:b=>noteCols(b)},
  vocab:{n:'Từ vựng (bảng)',w:1600,h:1000,b:b=>wordTable(b,[['w',.334,0,'WORD'],['p',.166,0,'LOẠI TỪ'],['m',.5,0,'NGHĨA']])},
@@ -178,7 +186,7 @@ const TPL={
  blank:{n:'Trang trắng',w:1600,h:1000,b(b){b.area('text',24,20,1552,24,40)}},
 };
 const REQ=['rq1','rf1','rq2','rf2','rq3','rf3','rq4','rf4'];
-const PICK=['note','plain','vocab','grammar','word','wordp','req','blank']; // req = bộ 8 trang
+const PICK=['linev','notev','vocabv','grammarv','note','plain','vocab','grammar','word','wordp','req','blank']; // req = bộ 8 trang
 const tplCache={};
 function template(id){
   if(!Object.hasOwn(TPL,id))id='blank';

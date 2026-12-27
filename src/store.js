@@ -20,10 +20,10 @@ async function openStore(){
 }
 function save(s,x,keepTime){
   if(!keepTime)x.u=Math.max(Date.now(),(x.u||0)+1);
-  D[s].set(x.id,x);queue.set(s+'/'+x.id,[s,x]);onStatus('saving');clearTimeout(flushT);flushT=setTimeout(flush,350);
+  D[s].set(x.id,x);queue.set(s+'/'+x.id,[s,x]);onStatus('saving');flushT||=setTimeout(flush,250); // không dời hẹn giờ, để đang gõ liên tục vẫn được lưu đều
 }
 async function flush(){
-  clearTimeout(flushT);if(!queue.size)return;
+  clearTimeout(flushT);flushT=0;if(!queue.size)return;
   const q=[...queue.values()];queue=new Map;
   try{
     if(!db)throw Error('no db');
