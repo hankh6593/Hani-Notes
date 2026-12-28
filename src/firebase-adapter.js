@@ -8,6 +8,7 @@ let auth,db,app,ai;
 // Các mẫu Gemini có mức miễn phí, xếp theo thứ tự dùng. Mẫu trước hết lượt hoặc đã ngừng thì thử mẫu sau.
 const MODELS=['gemini-3.5-flash-lite','gemini-helium','gemini-4-hydrogen'];
 const items=uid=>collection(db,'users',uid,'items');
+const startAI=siteKey=>{if(!ai){initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:true});ai=getAI(app,{backend:new GoogleAIBackend()})}};
 window.FB={
   init(cfg){app=initializeApp(cfg);auth=getAuth(app);db=getFirestore(app);if(cfg.emulator){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectFirestoreEmulator(db,'127.0.0.1',8080)}},
   onUser:cb=>onAuthStateChanged(auth,u=>cb(u&&{uid:u.uid,email:u.email})),
@@ -22,11 +23,18 @@ window.FB={
     t.set(r,{u:x.u,by:x.by,d:Bytes.fromUint8Array(x.d),s:serverTimestamp()});return true}),
   // Dịch từ bằng Gemini. App Check chỉ khởi động ở lần dịch đầu tiên.
   async ai(siteKey,prompt,kind){
-    if(!ai){initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:true});ai=getAI(app,{backend:new GoogleAIBackend()})}
-    const str=Schema.string(),responseSchema=kind==='plan'?Schema.object({properties:{thutu:Schema.array({items:Schema.integer()}),lydo:Schema.array({items:str}),loikhuyen:str},optionalProperties:['lydo','loikhuyen']}):Schema.object({properties:{nghia:str,loai:str,phienam:str,dich:str},optionalProperties:['loai','phienam','dich']});let last;
+    startAI(siteKey);
+    const str=Schema.string(),responseSchema=kind==='plan'?Schema.object({properties:{thutu:Schema.array({items:Schema.integer()}),lydo:Schema.array({items:str}),loikhuyen:str},optionalProperties:['lydo','loikhuyen']}):kind==='meet'?Schema.object({properties:{tieude:str,tomtat:str,quyetdinh:Schema.array({items:str}),viec:Schema.array({items:Schema.object({properties:{ten:str,nguoi:str,phut:Schema.integer(),han:str},optionalProperties:['nguoi','phut','han']})})},optionalProperties:['tieude','quyetdinh','viec']}):Schema.object({properties:{nghia:str,loai:str,phienam:str,dich:str},optionalProperties:['loai','phienam','dich']});let last;
     for(const model of MODELS)try{return JSON.parse((await getGenerativeModel(ai,{model,generationConfig:{responseMimeType:'application/json',responseSchema}}).generateContent(prompt)).response.text())}
     catch(e){last=e;const s=e?.customErrorData?.status;if(s!==429&&s!==404&&s!==503)break}
     const s=last?.customErrorData?.status;throw Object.assign(Error(last?.message||'ai'),{status:s});
+  },
+  // Chép lời một đoạn ghi âm (base64). Mẫu trước hết lượt thì thử mẫu sau
+  async hear(siteKey,data,mimeType,prompt){
+    startAI(siteKey);let last;
+    for(const model of MODELS)try{return (await getGenerativeModel(ai,{model}).generateContent([{inlineData:{data,mimeType}},prompt])).response.text()}
+    catch(e){last=e;const s=e?.customErrorData?.status;if(s!==429&&s!==404&&s!==503)break}
+    throw Object.assign(Error(last?.message||'ai'),{status:last?.customErrorData?.status});
   },
   // Mảnh file sách: cùng chỗ với các mục khác nên dùng chung luật bảo mật, không có trường s nên listen() không tải về
   putPart:(uid,key,b)=>setDoc(doc(items(uid),key),{d:Bytes.fromUint8Array(b)}),
