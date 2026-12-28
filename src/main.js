@@ -1,4 +1,4 @@
-function show(p){act?.unsel();closePop();$('#toast').hidden=true;$('#calpage').hidden=p!=='cal';$('#notepage').hidden=p!=='note';$('#planpage').hidden=p!=='plan';$('#daypage').hidden=p!=='day';$('#imppage').hidden=p!=='imp';$('#linkpage').hidden=p!=='link';$('#meetpage').hidden=p!=='meet';document.body.dataset.page=p;document.querySelectorAll('nav [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));if(p==='day')renderDay();else if(p==='imp')renderImp();else if(p==='link')renderLinks();else if(p==='meet')renderMeet();else if(p==='cal')renderCal();else if(p==='plan')renderPlans();else{renderSide();renderPage()}meta('tab',p)}
+function show(p){act?.unsel();closePop();$('#toast').hidden=true;$('#calpage').hidden=p!=='cal';$('#notepage').hidden=p!=='note';$('#planpage').hidden=p!=='plan';$('#daypage').hidden=p!=='day';$('#imppage').hidden=p!=='imp';$('#linkpage').hidden=p!=='link';$('#meetpage').hidden=p!=='meet';$('#vocpage').hidden=p!=='voc';document.body.dataset.page=p;document.querySelectorAll('nav [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));if(p==='day')renderDay();else if(p==='imp')renderImp();else if(p==='link')renderLinks();else if(p==='meet')renderMeet();else if(p==='voc')renderVoc();else if(p==='cal')renderCal();else if(p==='plan')renderPlans();else{renderSide();renderPage()}meta('tab',p)}
 // Lưu một file về máy. Trong artifact, trang phải nhờ Claude lưu giúp; trả về false nếu người dùng không lưu
 async function saveFile(name,data,type){
   if(ART){const d=await CL.saver;if(!d){toast('Ở đây không tải file được. Bạn mở trang này bằng trình duyệt trên máy tính nhé.');return false}
@@ -9,12 +9,12 @@ let saveState='saved';
 function showStatus(){const e=$('#status'),t=syncText();e.textContent=saveState==='saved'?t||'Đã lưu':{saving:'Đang lưu…',error:'Chưa lưu được!'}[saveState];e.classList.toggle('bad',saveState==='error'||Y.state==='denied');$('#sstate').textContent=t}
 onStatus=s=>{saveState=s;showStatus()};onSaved=()=>pushSoon();
 onRemote=got=>{ // dữ liệu đổi từ tab khác hoặc máy khác
-  if(got.some(g=>['tasks','plans','days'].includes(g[0]))){renderDay();renderImp();capChanged();drawMeet();if(Y.ready&&got.some(g=>D[g[0]].get(g[1])?.rp))rpSoon()}
+  if(got.some(g=>['tasks','plans','days'].includes(g[0]))){renderDay();renderImp();capChanged();drawMeet();vocChanged();if(Y.ready&&got.some(g=>D[g[0]].get(g[1])?.rp))rpSoon()}
   if(got.some(g=>['days','docs','notes','tasks'].includes(g[0])))renderLinks();
   if(got.some(g=>g[0]==='tasks'||g[0]==='plans')){if(!drag&&!$('#calpage').hidden)renderCal();if(!pd)renderPlans()}
   const inks=got.filter(g=>g[0]==='ink').map(g=>g[1]);for(const id of inks)HIST.delete(id); // nét đã đổi nên bỏ lịch sử hoàn tác cũ
   if(N.note){const cur=pg()?.id,n=D.notes.get(N.note.id);N.note=n&&!n.del?n:null;if(N.note){const i=n.pages.findIndex(p=>p.id===cur);N.page=i>=0?i:Math.min(N.page,n.pages.length-1)}}
-  if(RD.open&&got.some(g=>g[1]===RD.open.id)){const d=D.docs.get(RD.open.id);if(!d||d.del)closeDoc();else{RD.open=d;paintMarks()}}
+  if(RD.open&&got.some(g=>g[1]===RD.open.id)){const d=D.docs.get(RD.open.id);if(!d||d.del)closeDoc();else{RD.open=d;if(d.toc)RD.toc=d.toc;paintMarks();if(!$('#rpanel').hidden)panel()}}
   if(inks.includes(RD.board?.o.id()))RD.board.draw();
   if($('#notepage').hidden)return;if(got.some(g=>g[0]!=='ink'&&g[0]!=='tasks'))renderSide();
   if(!N.note||got.some(g=>g[1]===N.note.id)){
@@ -31,7 +31,7 @@ if(!ART&&(location.protocol==='https:'||location.hostname==='localhost')){ // b�
   try{await openStore()}catch(e){console.error(e);onStatus('error');$('#nostore').hidden=false}
   await Promise.all([400,600,700].map(w=>document.fonts.load(w+' 16px "Be Vietnam Pro"','Aạ'))).catch(()=>{});
   if((db||ART)&&!D.books.size)['Ghi chú chung','Từ vựng','Ngữ pháp','Requirement'].forEach((n,i)=>save('books',{id:'book'+i,n,c:i+1,u:0},true)); // id cố định để hai máy không tạo sổ trùng
-  initCal();initNotes();initPlans();initRead();initPlanner();initDay();initImp();initLinks();initMeet();initRepeat();initSay();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});if(last&&D.notes.get(last)&&!D.notes.get(last).del)N.note=D.notes.get(last);
+  initCal();initNotes();initPlans();initRead();initShort();initPlanner();initDay();initImp();initLinks();initMeet();initRepeat();initSay();initVoc();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});if(last&&D.notes.get(last)&&!D.notes.get(last).del)N.note=D.notes.get(last);
   document.querySelectorAll('nav [data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
   $('#bopen').onclick=()=>{backupInfo();$('#bdlg').showModal()};$('#bclose').onclick=()=>$('#bdlg').close();
   $('#bsave').onclick=async()=>{if(!await saveFile(`lich-ghi-chu-${today()}.json`,backupJSON(),'application/json'))return;await meta('backup',Date.now());backupInfo()};
@@ -39,7 +39,7 @@ if(!ART&&(location.protocol==='https:'||location.hostname==='localhost')){ // b�
   const theme=t=>{document.documentElement.dataset.th=t;try{localStorage.setItem('mau',t)}catch{}document.querySelectorAll('[data-th]').forEach(b=>b.tagName==='BUTTON'&&b.setAttribute('aria-pressed',b.dataset.th===t));document.querySelector('[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--side').trim()};
   theme(document.documentElement.dataset.th);$('#themes').onclick=e=>{const t=e.target.closest('[data-th]')?.dataset.th;if(t)theme(t)};
   $('#sync').hidden=!syncOn;$('#blocal').hidden=syncOn&&!ART;$('#sin').onclick=()=>FB.signIn().catch(e=>{console.error(e);if(!/popup-closed|cancelled/.test(e.code))toast(e.code==='auth/popup-blocked'?'Chrome đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.':'Chưa đăng nhập được: '+(e.code||e.message))});$('#sout').onclick=()=>FB.signOut();
-  if(db)onStatus('saved');backupInfo();{const t=await meta('tab').catch(()=>{}),last=await meta('opened').catch(()=>{}),T=today();meta('opened',T);show(last===T&&['note','plan','cal','imp','link','meet'].includes(t)?t:'day');remind(); /* lần mở đầu tiên trong ngày thì vào trang Hôm nay */const s=await meta('src').catch(()=>{});if(document.body.dataset.page==='note'&&s&&D.docs.get(s)&&!D.docs.get(s).del)openDoc(s)}
+  if(db)onStatus('saved');backupInfo();{const t=await meta('tab').catch(()=>{}),last=await meta('opened').catch(()=>{}),T=today();meta('opened',T);show(last===T&&['note','plan','cal','imp','link','meet','voc'].includes(t)?t:'day');remind(); /* lần mở đầu tiên trong ngày thì vào trang Hôm nay */const s=await meta('src').catch(()=>{});if(document.body.dataset.page==='note'&&s&&D.docs.get(s)&&!D.docs.get(s).del)openDoc(s)}
   shared?.();
   if(db||ART)startSync().catch(syncFail);
 })();

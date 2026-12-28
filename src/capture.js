@@ -72,7 +72,7 @@ function capIntoNote(r,n){
 }
 const capOpen=(id,p)=>{$('#qdlg').close();show('note');openNote(id,p)};
 function capNote(r){ // chọn ghi chú có sẵn hoặc tạo mới
-  const g=$('#ndlg'),q=$('#nfind'),l=live('notes').sort((a,b)=>b.u-a.u),go=(n,fresh)=>{const back=capIntoNote(r,n);toast(`Đã đưa vào "${plainName(n)}"`,()=>{back();if(fresh){n.del=1;save('notes',n);renderSide();if(N.note===n){N.note=null;if(!$('#notepage').hidden)renderPage()}}},['Mở',()=>capOpen(n.id,n.pages.length-1)])};
+  $('#nplain').hidden=true;$('#nnew').textContent='Tạo ghi chú mới';const g=$('#ndlg'),q=$('#nfind'),l=live('notes').sort((a,b)=>b.u-a.u),go=(n,fresh)=>{const back=capIntoNote(r,n);toast(`Đã đưa vào "${plainName(n)}"`,()=>{back();if(fresh){n.del=1;save('notes',n);renderSide();if(N.note===n){N.note=null;if(!$('#notepage').hidden)renderPage()}}},['Mở',()=>capOpen(n.id,n.pages.length-1)])};
   const draw=()=>{const t=foldS(q.value).trim();$('#nlist').innerHTML=l.filter(n=>!t||foldS(plainName(n)+' '+(D.books.get(n.book)?.n||'')).includes(t)).slice(0,80).map(n=>`<button data-n="${esc(n.id)}"><span><b>${esc(plainName(n))}</b><small>${esc(D.books.get(n.book)?.n||'')} · ${n.pages.length} trang</small></span></button>`).join('')||`<p class="empty">${l.length?'Không tìm thấy ghi chú nào.':'Chưa có ghi chú nào.'}</p>`};
   $('#ntitle').textContent='Đưa vào ghi chú nào?';q.value='';q.hidden=l.length<8;q.oninput=draw;draw();g.onclose=null;
   $('#nlist').onclick=e=>{const id=e.target.closest('[data-n]')?.dataset.n;if(id){g.close();go(D.notes.get(id))}};
