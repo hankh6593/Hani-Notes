@@ -1,4 +1,4 @@
-// node build.mjs <thư mục font của @fontsource/be-vietnam-pro> <node_modules có firebase và esbuild> [thư mục web] [--test]
+// node build.mjs <thư mục font của @fontsource/be-vietnam-pro> <node_modules có firebase và esbuild> [thư mục web] [--test | --artifact]
 // Cấu hình Firebase (không phải bí mật) đọc từ firebase-config.json nếu có.
 import fs from 'node:fs';import path from 'node:path';import {createRequire} from 'node:module';
 const dir=path.dirname(new URL(import.meta.url).pathname),r=f=>fs.readFileSync(path.join(dir,f),'utf8'),fd=process.argv[2];
@@ -6,17 +6,20 @@ const U={vietnamese:'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1
 let css='/* Be Vietnam Pro, SIL Open Font License 1.1 */';
 for(const s in U)css+=`@font-face{font-family:Nunito;font-weight:200 1000;src:url(data:font/woff2;base64,${fs.readFileSync(`${fd}/../../../@fontsource-variable/nunito/files/nunito-${s}-wght-normal.woff2`).toString('base64')}) format("woff2");unicode-range:${U[s]}}`;
 for(const w of [400,600,700])for(const s in U)css+=`@font-face{font-family:"Be Vietnam Pro";font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(`${fd}/be-vietnam-pro-${s}-${w}-normal.woff2`).toString('base64')}) format("woff2");unicode-range:${U[s]}}`;
-const js=['templates.js','store.js','calendar.js','ink.js','notes.js','plan.js','planner.js','focus.js','today.js','impact.js','capture.js','links.js','pdftext.js','read.js','words.js','sync.js','main.js'].map(r).join('\n');
-const nm=path.resolve(process.argv[3]),test=process.argv.includes('--test'),web=path.resolve(process.argv[4]&&process.argv[4]!=='--test'?process.argv[4]:path.join(dir,'..'));
-const cf=path.join(dir,'firebase-config.json'),cfg=test?{apiKey:'demo',projectId:'demo-lich',authDomain:'localhost',appId:'1:1:web:1',recaptcha:'thu',emulator:true}:fs.existsSync(cf)?JSON.parse(fs.readFileSync(cf,'utf8')):null;
-const page=c=>r('index.html').replace('/*CSS*/',()=>css+r('style.css')).replace('/*JS*/',()=>'"use strict";{\nconst FIREBASE='+JSON.stringify(c).replaceAll('<','\\u003c')+';\n'+js+'\n}');
+const art=process.argv.includes('--artifact'); // bản artifact của Claude: cùng mã nguồn, thay Firebase bằng kho và Claude của artifact
+const js=['templates.js','store.js','calendar.js','ink.js','notes.js','plan.js','planner.js','focus.js','today.js','impact.js','capture.js','links.js','pdftext.js','read.js','words.js',...(art?['claude-adapter.js','claude.js']:[]),'sync.js','main.js'].map(r).join('\n');
+const nm=path.resolve(process.argv[3]),test=process.argv.includes('--test'),web=path.resolve(process.argv[4]&&!process.argv[4].startsWith('--')?process.argv[4]:path.join(dir,'..'));
+const cf=path.join(dir,'firebase-config.json'),cfg=art?null:test?{apiKey:'demo',projectId:'demo-lich',authDomain:'localhost',appId:'1:1:web:1',recaptcha:'thu',emulator:true}:fs.existsSync(cf)?JSON.parse(fs.readFileSync(cf,'utf8')):null;
+const neon=art?JSON.parse(process.env.NEON||'{}'):null; // {project,database}: không để trong repo
+const page=c=>r('index.html').replace('/*CSS*/',()=>css+r('style.css')).replace('/*JS*/',()=>'"use strict";{\nconst ART='+art+(art?',NEON='+JSON.stringify(neon):'')+',FIREBASE='+JSON.stringify(c).replaceAll('<','\\u003c')+';\n'+js+'\n}');
 
-fs.mkdirSync(web,{recursive:true});fs.writeFileSync(web+'/index.html',page(cfg));
-for(const f of ['manifest.webmanifest','sw.js','icon-192.png','icon-512.png'])fs.copyFileSync(path.join(dir,'web',f),`${web}/${f}`);
+const META='<meta name="claude:search" content="Ứng dụng lịch, việc cần làm và ghi chú bằng tiếng Việt, màu xanh mint. Có trang Hôm nay, lịch kéo thả, bảng dự án, sổ ghi chú gõ và viết tay, đọc PDF và EPUB, thành tích, link và ghi nhanh. Claude trong trang giúp xếp lịch, dịch từ, tóm tắt ghi chú. Productivity planner, calendar, to-do, notebook.">';
+fs.mkdirSync(web+'/lib',{recursive:true});fs.writeFileSync(web+'/index.html',art?page(cfg).replace('</title>','</title>'+META):page(cfg));
+if(!art)for(const f of ['manifest.webmanifest','sw.js','icon-192.png','icon-512.png'])fs.copyFileSync(path.join(dir,'web',f),`${web}/${f}`);
 const {build}=createRequire(nm+'/')('esbuild');
-await build({entryPoints:[path.join(dir,'firebase-adapter.js')],bundle:true,minify:true,format:'iife',target:'es2021',outfile:web+'/firebase.js',nodePaths:[nm],define:{TEST:String(test)},legalComments:'none'});
+if(!art)await build({entryPoints:[path.join(dir,'firebase-adapter.js')],bundle:true,minify:true,format:'iife',target:'es2021',outfile:web+'/firebase.js',nodePaths:[nm],define:{TEST:String(test)},legalComments:'none'});
 
 await build({entryPoints:[path.join(dir,'epub-lib.js')],bundle:true,minify:true,format:'iife',target:'es2021',outfile:web+'/lib/epub.js',nodePaths:[nm],legalComments:'none'});
-const pj=nm+'/pdfjs-dist';for(const f of ['pdf.min.mjs','pdf.worker.min.mjs'])fs.copyFileSync(`${pj}/legacy/build/${f}`,`${web}/lib/${f}`);
-for(const d of ['cmaps','standard_fonts','wasm'])fs.cpSync(`${pj}/${d}`,`${web}/lib/${d}`,{recursive:true});
+const pj=nm+'/pdfjs-dist';for(const f of ['pdf.min.mjs','pdf.worker.min.mjs'])fs.copyFileSync(`${pj}/legacy/build/${f}`,`${web}/lib/${art?f.replace('.mjs','.js'):f}`);
+for(const d of [...(art?[]:['cmaps']),'standard_fonts','wasm'])fs.cpSync(`${pj}/${d}`,`${web}/lib/${d}`,{recursive:true});
 fs.writeFileSync(web+'/lib/LICENSES.txt','PDF.js (Mozilla): Apache License 2.0, https://github.com/mozilla/pdf.js\nJSZip: MIT, https://stuk.github.io/jszip/\nDOMPurify: Apache License 2.0 hoặc MPL 2.0, https://github.com/cure53/DOMPurify\n');

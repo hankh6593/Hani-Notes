@@ -162,3 +162,13 @@ body[data-page=note]:has(#inkbar:not([hidden])) #toast{top:max(12px,env(safe-are
 #lfound details{background:var(--field);border-radius:22px;padding:2px 18px;margin-top:14px}#lfound details[open]{padding-bottom:14px}#lfound summary{min-height:46px;display:flex;align-items:center;font-weight:800;cursor:pointer}#lfound li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}#lfound li>div{flex:1 1 220px;min-width:0}#lfound b,#lfound small{display:block;overflow-wrap:anywhere}#lfound .btn:not(.pri){background:var(--card)}
 @media(max-width:760px){#linkwrap{padding:14px 14px 90px}#linkwrap h1{font-size:24px}#lform{grid-template-columns:minmax(0,1fr) auto}#lform input{grid-column:1/-1}#lform select{max-width:none}}
 @media(max-width:760px){#lfound li>div{flex-basis:100%}#lfound li .btn{flex:1}#lfound summary{padding:10px 0}}
+
+/* Claude trong trang (bản artifact) */
+#cldlg{width:min(640px,calc(100vw - 24px))}
+#clout{white-space:pre-wrap;overflow-wrap:anywhere;max-height:52vh;overflow:auto;line-height:1.6}
+#clout:empty,#clacts[hidden],#clform[hidden]{display:none}
+#clacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#clform{display:flex;gap:8px;margin-top:12px}#clform input{flex:1;min-width:0}
+#plancl:not([hidden]){display:grid;gap:8px;margin:12px 0}
+.cltodo{list-style:none;margin:0;padding:0;white-space:normal}.cltodo label{display:flex;gap:10px;align-items:flex-start;padding:8px 0}.cltodo span{display:grid}
+#cldlg .acts{margin-top:12px}#iclmsg{margin:0}

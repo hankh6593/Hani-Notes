@@ -8,9 +8,9 @@ const docs=t=>live('docs').filter(d=>t==='clip'?d.type==='clip':d.type!=='clip')
 const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<1e7?1:0).replace('.',',')+' MB';
 const icn=i=>`<svg class="ic" aria-hidden="true"><use href="#i-${i}"/></svg>`;
 const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(Error('net'))};document.head.append(s)});
-async function pdfLib(){if(!pdfjsLib){const u=new URL('lib/',location.href).href;let m;try{m=await import(u+'pdf.min.mjs')}catch{throw Error('net')}m.GlobalWorkerOptions.workerSrc=u+'pdf.worker.min.mjs';pdfjsLib=m}return pdfjsLib}
+async function pdfLib(){if(!pdfjsLib){const u=new URL('lib/',document.baseURI).href,x=ART?'.js':'.mjs';let m;try{m=await import(u+'pdf.min'+x)}catch{throw Error('net')}m.GlobalWorkerOptions.workerSrc=u+'pdf.worker.min'+x;pdfjsLib=m}return pdfjsLib}
 async function openPdf(file){
-  const L=await pdfLib(),u=new URL('lib/',location.href).href,T=new L.PDFDataRangeTransport(file.size,null);let task;
+  const L=await pdfLib(),u=new URL('lib/',document.baseURI).href,T=new L.PDFDataRangeTransport(file.size,null);let task;
   T.requestDataRange=(a,z)=>{file.slice(a,z).arrayBuffer().then(b=>T.onDataRange(a,new Uint8Array(b))).catch(e=>{console.error('pdf',e);task?.destroy()})}; // đọc từng phần, sách nặng không đầy bộ nhớ
   task=L.getDocument({range:T,length:file.size,disableAutoFetch:true,disableStream:true,rangeChunkSize:262144,cMapUrl:u+'cmaps/',cMapPacked:true,standardFontDataUrl:u+'standard_fonts/',wasmUrl:u+'wasm/',isEvalSupported:false});
   return new Promise((ok,no)=>{task.onPassword=()=>{task.destroy();no(Error('password'))};task.promise.then(ok,no)});
@@ -208,7 +208,7 @@ function markPage(){
   const h=tidy((textMap()?.t.split('\n').find(x=>/\p{L}{2}/u.test(x))||'').slice(0,300)),c=RD.toc.find(x=>x.ch===RD.i-1)?.t||(h.length>90?h.slice(0,90).replace(/\s+\S*$/,'')+'…':h);
   sendQuote(`• Đánh dấu ${RD.ep?'phần':'trang'} ${RD.i}${c?': '+c:''}${refOf()}`,false);
 }
-const askAI=p=>window.open('https://www.google.com/search?udm=50&hl=vi&q='+encodeURIComponent(p),'hani-dich'); // Chế độ AI của Google Tìm kiếm, dùng lại một thẻ
+const askAI=p=>ART?askInPage(p):window.open('https://www.google.com/search?udm=50&hl=vi&q='+encodeURIComponent(p),'hani-dich'); // Chế độ AI của Google Tìm kiếm, dùng lại một thẻ
 /* ---- Đưa đoạn trích sang ghi chú, nối ngay dưới dòng vừa ghi ---- */
 function inkBottom(f){let y=0;for(const s of D.ink.get(pg()?.id)?.s||[]){if(s.hl)continue;const [a,,c,d]=bounds([s]),x=(a+c)/2;if(x>f.x&&x<f.x+f.w&&d>f.y&&d<=f.y+f.h+40)y=Math.max(y,d)}return y}
 const areas=()=>template(pg().tpl).fields.filter(f=>f.kind==='area').sort((a,b)=>b.w*b.h-a.w*a.h);
@@ -287,6 +287,8 @@ function look(at){const t=RD.text;menu(at,t?[['Chữ to hơn',()=>{textSize(RD.s
 /* ---- Clip ---- */
 function showClip(d){
   const c=clipOf(d.url),s=$('#rscroll');if(!c){s.innerHTML='<p class="rmsg">Địa chỉ clip này không đúng.</p>';return}RD.sec=null;
+  if(ART){ // artifact không cho nhúng trang khác
+    $('#rtime').hidden=$('#rwin').hidden=true;s.innerHTML=`<div class="rmsg"><p>Artifact không cho phát clip của trang khác ngay tại đây. Bạn mở clip ở thẻ mới rồi ghi chú bên này. Bản web thì vẫn xem được cạnh ghi chú.</p><a class="btn pri" href="${esc(c.url)}" target="_blank" rel="noopener">Mở clip ở ${esc(c.name)}</a></div>`;return}
   if(c.kind==='file'){const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=c.src;v.className='clip';s.replaceChildren(v);v.onerror=()=>{s.innerHTML='<p class="rmsg">Không phát được clip này trong app. Bạn bấm "Mở cửa sổ riêng" nhé.</p>'}}
   else{const f=document.createElement('iframe');f.className='clip'+(c.kind==='web'?' web':'');f.title=d.t;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write';f.referrerPolicy='strict-origin-when-cross-origin';if(c.kind==='web')f.sandbox='allow-scripts allow-same-origin allow-forms allow-popups allow-presentation';f.src=c.src;s.replaceChildren(f);
     if(c.kind==='yt'){RD.yt=f;f.onload=()=>f.contentWindow.postMessage(JSON.stringify({event:'listening',id:d.id,channel:'widget'}),'https://www.youtube.com')}
@@ -301,14 +303,15 @@ const upSoon=(ms=1500)=>{clearTimeout(upT);upT=setTimeout(upFiles,ms)};
 async function upFiles(){
   if(upBusy||!Y.ready||!Y.user||!navigator.onLine)return;const u=Y.user;upBusy=true;
   try{for(const d of docs('book')){if(d.cloud||!(d.size<=AUTO||d.up)||d.size>2e8)continue;const f=await fileDb('readonly',o=>o.get(d.id));if(!f)continue;const n=Math.ceil(f.size/PART),big=d.size>5e6;
+    if(ART){if(d.size>FB.maxFile(d)){if(d.up){delete d.up;save('docs',d);toast(`"${d.t}" nặng quá nên chỉ nằm trên máy này.`)}continue}const r=await FB.putFile(d,f,t=>big&&toast(`Đang lưu "${d.t}" vào tài khoản: ${t}%`)),x=D.docs.get(d.id);if(x&&!x.del){Object.assign(x,r);delete x.up;save('docs',x);if(big)toast(`Đã lưu "${x.t}". Máy khác mở là đọc được.`);renderSide()}continue}
     for(let i=0;i<n;i+=3){if(big||d.up)toast(`Đang lưu "${d.t}" vào tài khoản: ${Math.round(i/n*100)}%`);await Promise.all([i,i+1,i+2].filter(k=>k<n).map(async k=>FB.putPart(u.uid,partKey(d,k),new Uint8Array(await f.slice(k*PART,(k+1)*PART).arrayBuffer()))));if(Y.user!==u||d.del)return}
-    const x=D.docs.get(d.id);if(x&&!x.del){x.cloud=n;delete x.up;save('docs',x);if(big)toast(`Đã lưu "${x.t}". Máy khác mở là đọc được.`);renderSide()}}}catch(e){console.warn('up',e);if(e?.code==='resource-exhausted')toast('Kho miễn phí của Firebase hôm nay đã hết lượt. App sẽ lưu sách tiếp vào lần mở sau.')}finally{upBusy=false}
+    const x=D.docs.get(d.id);if(x&&!x.del){x.cloud=n;delete x.up;save('docs',x);if(big)toast(`Đã lưu "${x.t}". Máy khác mở là đọc được.`);renderSide()}}}catch(e){console.warn('up',e);if(e?.code==='quota_exceeded'||e?.code==='quota_or_state')toast('Kho của artifact đã đầy nên sách này chỉ nằm trên máy này.');if(e?.code==='resource-exhausted')toast('Kho miễn phí của Firebase hôm nay đã hết lượt. App sẽ lưu sách tiếp vào lần mở sau.')}finally{upBusy=false}
 }
 async function fetchFile(d,say){
-  if(!Y.user)await new Promise(r=>setTimeout(r,2500));if(!Y.user||!navigator.onLine)throw Error('offline');const l=[];for(let i=0;i<d.cloud;i+=3){say(Math.round(i/d.cloud*100));const p=await Promise.all([i,i+1,i+2].filter(k=>k<d.cloud).map(k=>FB.getPart(Y.user.uid,partKey(d,k))));if(p.some(x=>!x))throw Error('offline');l.push(...p)}
+  if(!Y.user)await new Promise(r=>setTimeout(r,2500));if(!Y.user||!navigator.onLine)throw Error('offline');const l=ART?await FB.getFile(d,say):[];if(!ART)for(let i=0;i<d.cloud;i+=3){say(Math.round(i/d.cloud*100));const p=await Promise.all([i,i+1,i+2].filter(k=>k<d.cloud).map(k=>FB.getPart(Y.user.uid,partKey(d,k))));if(p.some(x=>!x))throw Error('offline');l.push(...p)}
   const f=new Blob(l,{type:d.type==='pdf'?'application/pdf':'application/epub+zip'});await fileDb('readwrite',o=>o.put(f,d.id)).catch(console.warn);RD.have?.add(d.id);renderSide();return f;
 }
-async function dropCloud(d){if(!d.cloud||!Y.user)return;try{for(let i=0;i<d.cloud;i++)await FB.delPart(Y.user.uid,partKey(d,i));const x=D.docs.get(d.id);if(x?.del){x.cloud=0;save('docs',x)}}catch(e){console.warn('drop',e)}}
+async function dropCloud(d){if(!d.cloud||!Y.user)return;try{if(ART)await FB.delFile(d);else for(let i=0;i<d.cloud;i++)await FB.delPart(Y.user.uid,partKey(d,i));const x=D.docs.get(d.id);if(x?.del){x.cloud=0;save('docs',x)}}catch(e){console.warn('drop',e)}}
 const mergeMarks=(a,b)=>{const m=new Map;for(const x of [...(a||[]),...(b||[])])if(x?.id&&!(m.get(x.id)?.u>=x.u))m.set(x.id,x);return [...m.values()]};
 
 function initRead(){

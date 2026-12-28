@@ -28,7 +28,7 @@ async function flush(){
   clearTimeout(flushT);flushT=0;if(!queue.size)return;
   const q=[...queue.values()];queue=new Map;
   try{
-    if(!db)throw Error('no db');
+    if(!db){if(ART&&Y.user){onStatus('saved');onSaved();return}throw Error('no db')}
     await Promise.all([[db,STORES.filter(s=>!EXTRA.includes(s)&&!DAYS.includes(s))],[db2,EXTRA],[db3,DAYS]].map(([d,l])=>{
       const w=q.filter(v=>l.includes(v[0]));if(!w.length)return;const tx=d.transaction(l,'readwrite');for(const [s,x] of w)tx.objectStore(s).put(x);
       return new Promise((ok,no)=>{tx.oncomplete=ok;tx.onerror=tx.onabort=()=>no(tx.error)})}));

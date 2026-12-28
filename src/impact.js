@@ -51,9 +51,8 @@ function initImp(){
   $('#idel').onclick=()=>{const r=IM.ed.r,put=d=>{const n={...(D.days.get(r.id)||r)};if(d)n.del=1;else delete n.del;save('days',n);renderImp();renderDay()};$('#idlg').close();put(1);toast(`Đã xoá "${r.imp.t}"`,()=>put(0))};
   const cnt=()=>{const n=impRange().length;$('#xn').textContent=n?`${n} thành tích trong khoảng này.`:'Không có thành tích nào trong khoảng này.';document.querySelectorAll('#xdlg [data-x]').forEach(b=>b.disabled=!n);$('#xt').hidden=true};
   $('#impout').onclick=()=>{x.a.value=`${IM.y}-01-01`;x.z.value=`${IM.y}-12-31`;cnt();$('#xdlg').showModal()};x.oninput=cnt;x.onsubmit=e=>e.preventDefault();$('#xx').onclick=()=>$('#xdlg').close();
-  const down=(s,type,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
   $('#xdlg').addEventListener('click',e=>{const k=e.target.closest('[data-x]')?.dataset.x;if(!k)return;const l=impRange(),n=`thanh-tich-${x.a.value||'dau'}-${x.z.value||'nay'}`;
-    if(k==='csv')return down(impCSV(l),'text/csv',n+'.csv');if(k==='md')return down(impText(l),'text/markdown',n+'.md');
+    if(k==='csv')return saveFile(n+'.csv',impCSV(l),'text/csv');if(k==='md')return saveFile(n+'.md',impText(l),'text/markdown');if(k==='cl')return claudeReview(l,n);
     const s=k==='ai'?impPrompt(l):impText(l),no=()=>{const b=$('#xt');b.value=s;b.hidden=false;b.focus();b.select();$('#xn').textContent='Trình duyệt không cho chép tự động. Bạn chép đoạn dưới đây nhé.'};
     if(navigator.clipboard?.writeText)navigator.clipboard.writeText(s).then(()=>$('#xn').textContent=k==='ai'?'Đã chép. Mở Claude, dán vào rồi gửi.':`Đã chép ${l.length} thành tích.`,no);else no()});
 }
