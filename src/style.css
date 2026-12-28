@@ -183,3 +183,5 @@ body[data-page=note]:has(#inkbar:not([hidden])) #toast{top:max(12px,env(safe-are
 .hearing nav [data-p=meet] .ic{color:#e0457b;animation:mhear 1.6s infinite}@keyframes mhear{50%{opacity:.35}}
 @media(max-width:760px){#meetwrap{padding:14px 14px 90px}#meetwrap h1{font-size:24px}#mform{grid-template-columns:minmax(0,1fr) auto}#mform input[name=t]{grid-column:1/-1}.mb .btn{flex:1}}
 #meetpage:not([hidden]){display:block}#meetwrap{width:100%;box-sizing:border-box}#meetwrap textarea,#mq{box-sizing:border-box;display:block}#mform+.hint,#mform+.mmsg,.mmsg+.hint{margin:10px 8px 0}#mlive p{white-space:pre-line}.mb .btn{flex:0 1 auto}@media(max-width:760px){.mb .btn{flex:1 0 auto;padding-inline:14px}}
+
+#rpwd,#rphint,#rpscope{grid-column:1/-1}#rpwd:not([hidden]){display:flex;flex-wrap:wrap;gap:6px}#rpwd button{min-width:44px;height:44px;border-radius:14px;background:var(--field);font-weight:700;color:var(--mute)}#rpwd [aria-pressed=true]{background:var(--acc);color:var(--on)}#rphint{margin:0;color:var(--mute);font-size:14px}#tform [hidden]{display:none!important}

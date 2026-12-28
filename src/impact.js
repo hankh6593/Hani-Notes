@@ -6,7 +6,7 @@ const IFS=[['sit','Vấn đề'],['act','Mình đã làm'],['res','Kết quả']
 const ikName=k=>IKS.find(x=>x[0]===k)?.[1]||'Khác',ilName=v=>ILS.find(x=>x[0]===String(v))?.[1]||'Vừa';
 const imps=()=>live('days').filter(r=>r.imp),impOf=id=>imps().find(r=>r.imp.task===id);
 const IM={y:0,k:'',q:'',ed:null};
-const impWorthy=t=>!t.ev&&areaOf(t)==='w'&&(high(t)?2:0)+(t.est>=60?1:0)+(t.plan?1:0)+(focOf(t.id)>=60?1:0)>=2;
+const impWorthy=t=>!t.ev&&!t.rid&&areaOf(t)==='w'&&(high(t)?2:0)+(t.est>=60?1:0)+(t.plan?1:0)+(focOf(t.id)>=60?1:0)>=2;
 function impIdeas(y){
   const has=new Set(imps().map(r=>r.imp.task)),no=new Set(rec('impbo').keep||[]);
   return live('tasks').filter(t=>t.done&&t.doneAt&&iso(new Date(t.doneAt)).startsWith(y)&&!has.has(t.id)&&!no.has(t.id)&&impWorthy(t)).sort((a,b)=>b.doneAt-a.doneAt);

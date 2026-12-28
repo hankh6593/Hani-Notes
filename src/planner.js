@@ -80,12 +80,12 @@ function askClash(e){
   const l=clashOf(e);if(!l.length)return false;const {rows,no}=moveRows(l,e.date);for(const r of rows)r.why=`đang ở ${hm(D.tasks.get(r.id).start)}, vướng "${e.t}"`;
   PP={mode:'clash',d:e.date,rows,no,msg:`"${e.t}" ${rel(e.date)} lúc ${hm(e.start)}–${hm(e.start+e.est)} trùng ${l.length} việc. App tìm giờ mới cho các việc đó, việc khác giữ nguyên.`};drawPlan();if(!$('#plandlg').open)$('#plandlg').showModal();return true;
 }
-function leftovers(){const T=today(),n=nowMin(),k=rec(T).keep||[];return n<Math.max(960,cfgOf().we-240)?[]:openT().filter(t=>!k.includes(t.id)&&(t.date===T?t.start==null||t.start+t.est<=n:!t.date&&t.due===T)).sort((a,b)=>score(b)-score(a))}
+function leftovers(){const T=today(),n=nowMin(),k=rec(T).keep||[];return n<Math.max(960,cfgOf().we-240)?[]:openT().filter(t=>!k.includes(t.id)&&(t.date===T?t.start==null||t.start+t.est<=n:!t.date&&t.due===T)&&!rpNext(t)).sort((a,b)=>score(b)-score(a))}
 function askLate(ts){const {rows,no}=moveRows(ts,addD(today(),1));for(const r of rows)r.why=why(D.tasks.get(r.id),today(),'');PP={mode:'late',d:addD(today(),1),rows,no,msg:'App đã tìm giờ trống cho từng việc. Bạn sửa lại giờ nếu muốn.'};drawPlan();$('#plandlg').showModal()}
 /* ---- Nhờ Claude: chép danh sách ra, dán câu trả lời về. Mỗi dòng: số | ngày | giờ | phút | tên | lý do ---- */
 let OUT=[];
 function claudeText(){
-  const T=today(),z=addD(T,6);OUT=openT().sort((a,b)=>score(b)-score(a)).slice(0,60).map(t=>t.id);const skip=new Set(OUT),p=PRI.reduce((o,[k,n])=>(o[k]=n,o),{}),one=s=>String(s).replace(/[|\n]+/g,' ').slice(0,140);try{localStorage.setItem('gui',JSON.stringify(OUT))}catch{}
+  const T=today(),z=addD(T,6);OUT=openT().filter(t=>!t.rid||t.date<=T).sort((a,b)=>score(b)-score(a)).slice(0,60).map(t=>t.id);const skip=new Set(OUT),p=PRI.reduce((o,[k,n])=>(o[k]=n,o),{}),one=s=>String(s).replace(/[|\n]+/g,' ').slice(0,140);try{localStorage.setItem('gui',JSON.stringify(OUT))}catch{}
   return `Bạn giúp mình sắp xếp các việc dưới đây vào lịch từ ${T} đến ${z}.\n\nVIỆC (số | tên | phút | ưu tiên | hạn | nhóm | năng lượng cần | đang xếp lúc)\n${OUT.map((id,i)=>{const t=D.tasks.get(id);return [i+1,one(t.t),t.est,p[priOf(t)],t.due||'không có',areaName(areaOf(t)),enName(enOf(t)),t.date?t.date+(t.start!=null?' '+hm(t.start):''):'chưa xếp'].join(' | ')}).join('\n')}\n\nGIỜ TRỐNG\n${Array.from({length:7},(_,i)=>addD(T,i)).map(d=>`${d}: ${gaps(busyOn(d,skip),fromOf(d),cfgOf().we).map(g=>g.map(hm).join('–')).join(', ')||'hết giờ'}`).join('\n')}\n\nNăng lượng của mình hôm nay: ${enName(rec(T).en||'m')}.\n\nYêu cầu: chỉ xếp trong giờ trống, không trùng nhau, việc gần hạn và ưu tiên cao làm trước, chừa nghỉ giữa các việc dài, việc nào chưa cần thì bỏ qua. Trả lời bằng các dòng đúng mẫu này, không cần giải thích thêm:\nsố | ngày (YYYY-MM-DD) | giờ bắt đầu (HH:MM) | số phút | tên việc | lý do ngắn\nNếu cần thêm hoặc chia nhỏ việc thì ghi "mới" ở cột số.`;
 }
 function readClaude(txt){

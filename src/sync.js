@@ -35,7 +35,7 @@ async function receive(u,l,live){
   }
   await flush();if(Y.user!==u)return;if(got.length)onRemote(got);
   if(!queue.size){Y.cur=cur;await saveSeen()}
-  if(live){Y.ready=true;upSoon();if(ART){$('#nretry').hidden=true;$('#suser').textContent='Dữ liệu tự lưu vào Neon của bạn. Mở trang này trên máy nào cũng thấy.'}}pushSoon(0);
+  if(live){if(!Y.ready)rpSoon();Y.ready=true;upSoon();if(ART){$('#nretry').hidden=true;$('#suser').textContent='Dữ liệu tự lưu vào Neon của bạn. Mở trang này trên máy nào cũng thấy.'}}pushSoon(0);
 }
 function merge(s,x,r){ // trả true nếu dữ liệu trên máy này thay đổi
   const k=r.key,l=D[s].get(x.id),base=Y.seen[k];Y.seen[k]=x.u;
