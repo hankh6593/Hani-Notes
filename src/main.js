@@ -31,7 +31,7 @@ if(!ART&&(location.protocol==='https:'||location.hostname==='localhost')){ // b�
   try{await openStore()}catch(e){console.error(e);onStatus('error');$('#nostore').hidden=false}
   await Promise.all([400,600,700].map(w=>document.fonts.load(w+' 16px "Be Vietnam Pro"','Aạ'))).catch(()=>{});
   if((db||ART)&&!D.books.size)['Ghi chú chung','Từ vựng','Ngữ pháp','Requirement'].forEach((n,i)=>save('books',{id:'book'+i,n,c:i+1,u:0},true)); // id cố định để hai máy không tạo sổ trùng
-  initCal();initNotes();initPlans();initRead();initPlanner();initDay();initImp();initLinks();initMeet();initRepeat();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});if(last&&D.notes.get(last)&&!D.notes.get(last).del)N.note=D.notes.get(last);
+  initCal();initNotes();initPlans();initRead();initPlanner();initDay();initImp();initLinks();initMeet();initRepeat();initSay();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});if(last&&D.notes.get(last)&&!D.notes.get(last).del)N.note=D.notes.get(last);
   document.querySelectorAll('nav [data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
   $('#bopen').onclick=()=>{backupInfo();$('#bdlg').showModal()};$('#bclose').onclick=()=>$('#bdlg').close();
   $('#bsave').onclick=async()=>{if(!await saveFile(`lich-ghi-chu-${today()}.json`,backupJSON(),'application/json'))return;await meta('backup',Date.now());backupInfo()};

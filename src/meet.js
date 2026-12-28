@@ -31,34 +31,35 @@ async function hearRec(id,both){
     return {async stop(){clearInterval(swap);clearInterval(lv);cur.m.stop();await Promise.all(jobs);off();ctx.close()}};
   }catch(e){off();ctx?.close();throw e}
 }
-function hearDict(id,lang){ // gọi start() ngay trong cú bấm
+// h: {final(chữ đã chốt), part(chữ đang đoán), cut(lý do bị ngắt), on(): còn đang nghe không}
+function hearDict(h,lang){ // gọi start() ngay trong cú bấm
   const d=CL.dict,un=[];let done=false;const end=()=>{done=true;un.forEach(f=>f())};
-  un.push(d.onPartial(({text})=>{MT.part=text;mtPart()}),d.onFinal(({text})=>{MT.part='';mtAdd(id(),mtSecs(),text,true);mtPart()}),d.onState(({state,reason})=>{if(state!=='idle'||done||!MT.from)return;
-    mtPause({hidden:'Đã tạm ngừng nghe vì bạn rời khỏi trang này.',time_limit:'Mỗi lượt nghe dài tối đa 60 phút. Bấm Nghe tiếp để ghi tiếp.',viewer_stopped:'Đã tạm dừng.'}[reason]||'Phần nghe vừa bị ngắt. Bấm Nghe tiếp để ghi tiếp.')}));
+  un.push(d.onPartial(({text})=>h.part(text)),d.onFinal(({text})=>{h.part('');h.final(text)}),d.onState(({state,reason})=>{if(state!=='idle'||done||!h.on())return;
+    h.cut({hidden:'Đã tạm ngừng nghe vì bạn rời khỏi trang này.',time_limit:'Mỗi lượt nghe dài tối đa 60 phút. Bấm Nghe tiếp để ghi tiếp.',viewer_stopped:'Đã tạm dừng.'}[reason]||'Phần nghe vừa bị ngắt. Bấm Nghe tiếp để ghi tiếp.')}));
   return d.start({language:lang}).then(()=>({async stop(){try{await d.stop()}finally{end()}}}),e=>{end();throw e});
 }
-function hearSr(id,lang){ // Chrome tự ngắt sau mỗi quãng lặng, nên mở lại liên tục cho tới khi dừng
+function hearSr(h,lang){ // Chrome tự ngắt sau mỗi quãng lặng, nên mở lại liên tục cho tới khi dừng
   return new Promise((ok,no)=>{
-    const android=/Android/i.test(navigator.userAgent);let want=true,up=false,quick=0,t0=0,r,ended=()=>{};
+    const android=/Android/i.test(navigator.userAgent);let want=true,up=false,quick=0,t0=0,r,last='',ended=()=>{};
     const go=()=>{r=new SRec;r.lang=lang==='en'?'en-US':'vi-VN';r.interimResults=true;r.continuous=!android;let n=0;t0=Date.now();
       r.onstart=()=>{if(!up){up=true;ok({stop:()=>new Promise(k=>{want=false;ended=k;try{r.stop()}catch{}setTimeout(k,3000)})})}};
-      r.onresult=e=>{let p='';for(let i=n;i<e.results.length;i++){const x=e.results[i];if(x.isFinal&&i===n){n++;mtAdd(id(),mtSecs(),x[0].transcript,true)}else p+=x[0].transcript}MT.part=p;mtPart()};
-      r.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture|language-not-supported|network/.test(e.error)){want=false;if(!up)no({code:e.error});else mtPause(e.error==='network'?'Mất kết nối tới phần nghe của trình duyệt. Bấm Nghe tiếp để thử lại.':'Phần nghe vừa bị ngắt. Bấm Nghe tiếp để ghi tiếp.')}};
-      r.onend=()=>{if(MT.part&&up)mtAdd(id(),mtSecs(),MT.part,true);MT.part='';mtPart();if(!want)return ended();quick=Date.now()-t0<900?quick+1:0;if(quick>8){want=false;if(up)return mtPause('Trình duyệt này không nghe liên tục được. Bạn thử bằng Chrome trên máy tính nhé.');return no({code:'sr'})}setTimeout(()=>want?go():ended(),quick?400:60)};
+      r.onresult=e=>{let p='';for(let i=n;i<e.results.length;i++){const x=e.results[i];if(x.isFinal&&i===n){n++;h.final(x[0].transcript)}else p+=x[0].transcript}last=p;h.part(p)};
+      r.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture|language-not-supported|network/.test(e.error)){want=false;if(!up)no({code:e.error});else h.cut(e.error==='network'?'Mất kết nối tới phần nghe của trình duyệt. Bấm Nghe tiếp để thử lại.':'Phần nghe vừa bị ngắt. Bấm Nghe tiếp để ghi tiếp.')}};
+      r.onend=()=>{if(last&&up)h.final(last);last='';h.part('');if(!want)return ended();quick=Date.now()-t0<900?quick+1:0;if(quick>8){want=false;if(up)return h.cut('Trình duyệt này không nghe liên tục được. Bạn thử bằng Chrome trên máy tính nhé.');return no({code:'sr'})}setTimeout(()=>want?go():ended(),quick?400:60)};
       try{r.start()}catch(e){no(e)}};go();
   });
 }
-const mtErr=e=>e?.name==='NoTabAudio'?'Chưa lấy được tiếng trong máy. Bấm lại, chọn tab đang họp rồi bật "Chia sẻ cả âm thanh".':/NotAllowed|not[-_]allowed|not_granted|dismissed/.test(`${e?.name} ${e?.code}`)?(ART?'Trang chưa được dùng micro. Nếu bạn vừa bấm cho phép, hãy bấm Bắt đầu nghe lần nữa.':'Trình duyệt chưa cho dùng micro. Bấm biểu tượng ổ khoá cạnh địa chỉ trang để cho phép.'):/NotFound|audio-capture/.test(`${e?.name} ${e?.code}`)?'Không tìm thấy micro trên máy này.':e?.code==='rate_limited'?'Micro đang được dùng ở chỗ khác. Bạn chờ một chút rồi thử lại.':e?.code==='language-not-supported'?'Phần nghe của trình duyệt này không có ngôn ngữ đã chọn.':'Chưa nghe được trên trình duyệt này. Bạn thử bằng Chrome nhé.';
+const mtErr=e=>e?.name==='NoTabAudio'?'Chưa lấy được tiếng trong máy. Bấm lại, chọn tab đang họp rồi bật "Chia sẻ cả âm thanh".':/NotAllowed|not[-_]allowed|not_granted|dismissed/.test(`${e?.name} ${e?.code}`)?(ART?'Trang chưa được dùng micro. Nếu bạn vừa bấm cho phép, hãy bấm lại nút nghe lần nữa.':'Trình duyệt chưa cho dùng micro. Bấm biểu tượng ổ khoá cạnh địa chỉ trang để cho phép.'):/NotFound|audio-capture/.test(`${e?.name} ${e?.code}`)?'Không tìm thấy micro trên máy này.':e?.code==='rate_limited'?'Micro đang được dùng ở chỗ khác. Bạn chờ một chút rồi thử lại.':e?.code==='language-not-supported'?'Phần nghe của trình duyệt này không có ngôn ngữ đã chọn.':'Chưa nghe được trên trình duyệt này. Bạn thử bằng Chrome nhé.';
 /* ---- Bắt đầu, tạm dừng, kết thúc ---- */
 let mtLock=null;const wakeOn=()=>navigator.wakeLock?.request('screen').then(l=>{mtLock?.release();mtLock=l},()=>{});
 function mtStart(){
   if(MT.st==='open'||MT.from)return;const f=$('#mform'),lang=f?f.lang.value:MT.lang,both=f?!!f.both?.checked:MT.both,resume=MT.on,gen=++MT.gen;let id=resume;MT.lang=lang;MT.both=both;try{localStorage.setItem('hopngu',lang)}catch{}
-  const name=f?.t.value.trim()||'',eng=mtEngine(lang),L=lang==='en'?'en':'vi',nid=id||'m'+uid(),get=()=>nid;if(!eng)return toast('Trình duyệt này chưa có phần nghe. Bạn mở bằng Chrome nhé.');
+  const name=f?.t.value.trim()||'',eng=mtEngine(lang),L=lang==='en'?'en':'vi',nid=id||'m'+uid(),h={final:t=>mtAdd(nid,mtSecs(),t,true),part:t=>{MT.part=t;mtPart()},cut:mtPause,on:()=>!!MT.from};if(!eng)return toast('Trình duyệt này chưa có phần nghe. Bạn mở bằng Chrome nhé.');
   if(f)MT.name=name;MT.st='open';MT.msg='';MT.eng0=eng;
-  const p=eng==='rec'?hearRec(nid,both):eng==='dict'?hearDict(get,L):hearSr(get,L);
+  const p=eng==='rec'?hearRec(nid,both):eng==='dict'?hearDict(h,L):hearSr(h,L);
   if(!resume){MT.acc=0;MT.last=null}drawMeet();
-  p.catch(e=>{if(eng==='dict'&&e?.code==='unavailable'&&SRec){try{localStorage.setItem('hopdict-'+lang,'1')}catch{}MT.eng0='sr';return hearSr(get,L)}throw e})
-  .then(h=>{if(gen!==MT.gen){h.stop();return}MT.eng=h;MT.st='on';MT.from=Date.now();
+  p.catch(e=>{if(eng==='dict'&&e?.code==='unavailable'&&SRec){try{localStorage.setItem('hopdict-'+lang,'1')}catch{}MT.eng0='sr';return hearSr(h,L)}throw e})
+  .then(q=>{if(gen!==MT.gen){q.stop();return}MT.eng=q;MT.st='on';MT.from=Date.now();
     if(!resume){const now=new Date,m=now.getHours()*60+now.getMinutes(),ev=live('tasks').find(t=>t.ev&&t.date===today()&&t.start!=null&&t.start-10<=m&&m<t.start+t.est);save('days',{id:nid,c:Date.now(),mt:{t:name||ev?.t||`Cuộc họp ${dm(today())} ${hm(m)}`,s:0,x:[],n:''}})}
     MT.on=nid;MT.view=null;MT.tick=setInterval(mtTick,500);wakeOn();drawMeet()},
   e=>{if(gen!==MT.gen)return;console.warn('hop',e?.name||e?.code||e);MT.st=resume?'pause':'';MT.msg=mtErr(e);drawMeet()});
