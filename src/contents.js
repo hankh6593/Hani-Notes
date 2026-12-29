@@ -83,9 +83,13 @@ function sumsHtml(){
   RD.sv=null;const pos=m=>RD.toc.findIndex(x=>tocKey(x)===tocKey(m)),l=Object.entries(d.sum||{}).filter(([,m])=>!m.del).sort(([,a],[,b])=>a.ch-b.ch||pos(a)-pos(b));
   return l.length?`${l.map(([k,m])=>`<section class="sm"><h3>${esc(m.t)}</h3>${sumHtml(m)}<div class="ra"><button class="pill" data-sg="${esc(k)}">Chi tiết</button><button class="pill" data-sn="${esc(k)}">Chép vào ghi chú</button><button class="pill" data-sd="${esc(k)}">Xoá</button></div></section>`).join('')}`:'<p class="empty">Chưa có tóm tắt nào. Ở Mục lục, bấm "Tóm tắt" cạnh một phần, bản tóm tắt sẽ được lưu ở đây.</p>';
 }
+function wordsHtml(){
+  const l=allWords().sort((a,b)=>a.i-b.i||a.at-b.at),n=pageWords().length;if(!l.length)return '<p class="empty">Từ bạn chạm vào khi đọc sẽ nằm ở đây.</p>';
+  return `<div class="mtool">${n&&n<l.length?`<button class="pill" data-wall="page">Xoá ${n} từ ở trang này</button>`:''}<button class="pill" data-wall="all">Xoá tất cả ${l.length} từ</button></div>`+l.map(x=>`<div class="tr"><button data-wd="${esc(x.id)}"><span><b>${esc(x.w.slice(0,120))}</b>${x.m?': '+esc(x.m.slice(0,160)):''}</span><small>${x.i||''}</small></button><button class="ib" data-wx="${esc(x.id)}" title="Xoá từ này" aria-label="Xoá ${esc(x.w.slice(0,60))}">×</button></div>`).join('');
+}
 function panel(){
   const e=$('#rpanel'),k=RD.ptab||'toc',same=!e.hidden&&RD.pwas===k+(RD.sv||'')+RD.open.id,y=e.querySelector('.plist')?.scrollTop;if(e.contains(document.activeElement)&&document.activeElement.id==='toff')return;e.hidden=false;RD.pwas=k+(RD.sv||'')+RD.open.id;let at=-1;RD.toc.forEach((x,i)=>{if(x.ch<=RD.i-1&&!x.hid)at=i});
-  e.innerHTML=`<div class="phead"><div class="seg">${[['toc','Mục lục'],['sum','Tóm tắt'],['hl','Dấu trang'],['nt','Ghi chú'],['w','Từ']].map(([v,t])=>`<button data-pt="${v}" aria-pressed="${v===k}">${t}</button>`).join('')}</div><button class="ib" data-px aria-label="Đóng">×</button></div><div class="plist">${k==='toc'?tocHtml(at):k==='sum'?sumsHtml():k==='w'?allWords().sort((a,b)=>a.i-b.i||a.at-b.at).map(x=>`<button data-wd="${esc(x.id)}"><span><b>${esc(x.w.slice(0,120))}</b>${x.m?': '+esc(x.m.slice(0,160)):''}</span><small>${x.i||''}</small></button>`).join('')||'<p class="empty">Từ bạn chạm vào khi đọc sẽ nằm ở đây.</p>':marksHtml(k)}</div>`;
+  e.innerHTML=`<div class="phead"><div class="seg">${[['toc','Mục lục'],['sum','Tóm tắt'],['hl','Dấu trang'],['nt','Ghi chú'],['w','Từ']].map(([v,t])=>`<button data-pt="${v}" aria-pressed="${v===k}">${t}</button>`).join('')}</div><button class="ib" data-px aria-label="Đóng">×</button></div><div class="plist">${k==='toc'?tocHtml(at):k==='sum'?sumsHtml():k==='w'?wordsHtml():marksHtml(k)}</div>`;
   const p=e.querySelector('.plist'),c=e.querySelector('[aria-current]');if(same)p.scrollTop=y;else if(c&&k==='toc')p.scrollTop=c.offsetTop-p.offsetTop-p.clientHeight/2;const g=$('#tgone');if(g)g.ontoggle=()=>RD.tgone=g.open;
 }
 function panelClick(e){
@@ -98,6 +102,7 @@ function panelClick(e){
   if(b=q('[data-sv]')){RD.sv=null;RD.ptab='toc';return panel()}if(b=q('[data-sg]')){const x=partOf(b.dataset.sg);shut();return goTo(x.ch+1,{frag:x.frag,find:x.t})}if(b=q('[data-sr]'))return sumPart(partOf(b.dataset.sr));
   if(b=q('[data-sn]')){const m=d.sum[b.dataset.sn];shut();return sendQuote(`Tóm tắt: ${sumText(d,m)}\n(${d.t}${RD.doc?`, tr. ${m.ch+1}`:''})`,false)}
   if(b=q('[data-sd]')){const k=b.dataset.sd,m=d.sum[k],put=v=>{const c=D.docs.get(d.id);c.sum={...c.sum,[k]:{...v,at:Date.now()}};save('docs',c);if(RD.open===c&&!$('#rpanel').hidden)panel()};if(RD.sv){RD.sv=null}put({del:1});return toast('Đã xoá bản tóm tắt.',()=>put(m))}
-  if(b=q('[data-mk]')){const m=marks().find(m=>m.id===b.dataset.mk);shut();return goTo(m.i,{q:m.q,at:m.at})}if(b=q('[data-wd]')){const x=allWords().find(x=>x.id===b.dataset.wd);shut();if(x?.i)goTo(x.i,{q:x.w,at:x.at})}
+  if(b=q('[data-mk]')){const m=marks().find(m=>m.id===b.dataset.mk);shut();return goTo(m.i,{q:m.q,at:m.at})}if(b=q('[data-wx]'))return dropWords(d.id,[b.dataset.wx]);if(b=q('[data-wall]'))return dropWords(d.id,(b.dataset.wall==='page'?pageWords():allWords()).map(x=>x.id));
+  if(b=q('[data-wd]')){const x=allWords().find(x=>x.id===b.dataset.wd);shut();if(x?.i)goTo(x.i,{q:x.w,at:x.at})}
 }
 function tocOffset(e){if(e.target.id!=='toff')return;const off=(parseInt(e.target.value,10)||1)-1,d=RD.open;d.off=off;tocKeep(d,RD.toc.map(x=>({...x,ch:Math.min(RD.n-1,Math.max(0,(x.p||x.ch+1)-1+off))})));e.target.blur();panel()}
