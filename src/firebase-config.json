@@ -5,5 +5,6 @@
   "storageBucket": "hani-8b933.firebasestorage.app",
   "messagingSenderId": "257051121447",
   "appId": "1:257051121447:web:b6c125f0eb4cabcee87b02",
-  "recaptcha": "6LfTRlEuAAAAAEi-lBmGoUf5KdHGiSNZmshvR06u"
+  "recaptcha": "6LfTRlEuAAAAAEi-lBmGoUf5KdHGiSNZmshvR06u",
+  "neon": "https://ep-lingering-rice-bs7xonwx.apirest.c-7.ap-southeast-1.aws.neon.tech/neondb/rest/v1"
 }

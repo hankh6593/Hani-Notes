@@ -1,31 +1,38 @@
 // Đồng bộ với Firebase. IndexedDB vẫn là bản chính trên từng máy, nên mất mạng vẫn dùng bình thường.
 // seen[key] = u của bản mà máy chủ và máy này cùng có. Khác u hiện tại nghĩa là máy này có sửa đổi chưa gửi.
 const Y={user:null,state:'off',seen:{},me:'',ready:false,busy:false,wait:new Set,stop:null,timer:0,chain:Promise.resolve()};
+const neo=()=>ART||Y.neon; // đang đồng bộ với Neon; bản web chưa chuyển thì vẫn là Firestore
 const syncOn=ART||!!FIREBASE&&(location.protocol==='https:'||location.hostname==='localhost');
 const zip=async o=>new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
 const unzip=async b=>JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 const keyOf=(s,id)=>s+'_'+id;
 const pending=()=>STORES.flatMap(s=>[...D[s].values()].filter(x=>Y.seen[keyOf(s,x.id)]!==x.u).map(x=>[s,x]));
 function setSync(st){Y.state=st;showStatus()}
-const syncText=()=>({off:'',out:ART?'Chỉ lưu trên máy này':'Chưa đồng bộ',load:'Đang đồng bộ…',ok:'Đã đồng bộ',wait:ART?'Chưa nối được Neon, vẫn lưu trên máy':'Chờ có mạng',tab:'Đồng bộ ở tab khác',denied:'Không có quyền đồng bộ',big:'Có trang quá nặng, chưa đồng bộ được',error:'Lỗi đồng bộ, vẫn lưu trên máy'})[Y.state];
+const syncText=()=>({off:'',out:ART?'Chỉ lưu trên máy này':'Chưa đồng bộ',load:'Đang đồng bộ…',ok:'Đã đồng bộ',wait:neo()?'Chưa nối được Neon, vẫn lưu trên máy':'Chờ có mạng',tab:'Đồng bộ ở tab khác',denied:'Không có quyền đồng bộ',big:'Có trang quá nặng, chưa đồng bộ được',error:'Lỗi đồng bộ, vẫn lưu trên máy'})[Y.state];
 async function startSync(){
   if(!syncOn)return;setSync('load');
   if(!ART)await new Promise((ok,no)=>{const e=document.createElement('script');e.src='firebase.js';e.onload=ok;e.onerror=no;document.head.append(e)});
+  if(!ART)initJoin();
   Y.me=await meta('device');if(!Y.me)await meta('device',Y.me=uid());
-  FB.init(FIREBASE);FB.onUser(u=>{
-    Y.stop?.();Y.stop=null;Y.release?.();Y.release=null;Y.user=u;Y.ready=false;if(ART)$('#suser').textContent=u?'Dữ liệu tự lưu vào Neon của bạn. Mở trang này trên máy nào cũng thấy.':'Ở đây chưa dùng được kết nối Neon, nên dữ liệu chỉ nằm trên máy này. Dùng kết nối trong artifact cần gói Claude trả phí.';else $('#suser').textContent=u?`Đang đăng nhập: ${u.email}`:'Đăng nhập cùng một tài khoản Google trên mỗi máy để dữ liệu tự đồng bộ.';$('#sin').hidden=ART||!!u;$('#sout').hidden=ART||!u;if(ART&&u&&!db)$('#nostore').hidden=true;
+  FB.init(FIREBASE);FB.onUser(async u=>{const on=!ART&&u&&FIREBASE.neon?await meta('neon/'+u.uid).catch(()=>0):0;
+    Y.stop?.();Y.stop=null;Y.release?.();Y.release=null;Y.user=u;Y.ready=false;Y.neon=!!on;NJ.code='';clearTimeout(NJ.t);if(ART)$('#suser').textContent=u?'Dữ liệu tự lưu vào Neon của bạn. Mở trang này trên máy nào cũng thấy.':'Ở đây chưa dùng được kết nối Neon, nên dữ liệu chỉ nằm trên máy này. Dùng kết nối trong artifact cần gói Claude trả phí.';else $('#suser').textContent=u?on?neonText():`Đang đăng nhập: ${u.email}`:'Đăng nhập cùng một tài khoản Google trên mỗi máy để dữ liệu tự đồng bộ.';$('#sin').hidden=ART||!!u;$('#sout').hidden=ART||!u;if(ART&&u&&!db)$('#nostore').hidden=true;
     if(!u)return setSync('out');setSync('tab');
     const run=async done=>{ // chỉ một tab đồng bộ
       if(Y.user!==u)return done();Y.release=done;setSync('load');
-      const m=await meta('sync/'+u.uid)||{seen:{},cur:0};if(Y.user!==u)return;if(m.v!==3)m.cur=0;Y.seen=m.seen;Y.cur=m.cur; // v3: bản app cũ đã bỏ qua dự án, sách và sổ theo ngày, nên đọc lại từ đầu một lần
-      Y.wait.clear();
-      Y.stop=FB.listen(u.uid,Math.max(0,m.cur-60000),(l,live)=>{Y.chain=Y.chain.then(()=>receive(u,l,live)).catch(syncFail)},syncFail);
+      if(!ART&&FIREBASE.neon){Y.neon=!!await meta('neon/'+u.uid).catch(()=>0);if(Y.user!==u)return} // tab khác có thể vừa chuyển xong
+      listenNow(u);
     };
     (navigator.locks?navigator.locks.request('lich-sync',()=>new Promise(run)):Promise.reject()).catch(()=>new Promise(run)); // trình duyệt không cho khoá thì đồng bộ luôn
   });
 }
-function syncFail(e){console.error('sync',e);if(ART){setSync('wait');$('#suser').textContent=neonErr(e);$('#nretry').hidden=false;clearTimeout(Y.timer);if(!DENY.test(e?.code||''))Y.timer=setTimeout(pushAll,60000);return}setSync(e?.code==='permission-denied'?'denied':navigator.onLine&&e?.code!=='unavailable'?'error':'wait');clearTimeout(Y.timer);Y.timer=setTimeout(pushAll,30000)}
-const saveSeen=()=>meta('sync/'+Y.user.uid,{seen:Y.seen,cur:Y.cur,v:3});
+async function listenNow(u){
+  const m=await meta(syncKey(u))||{seen:{},cur:0};if(Y.user!==u)return;if(m.v!==3)m.cur=0;Y.seen=m.seen;Y.cur=m.cur;Y.first=m.first; // v3: bản app cũ đã bỏ qua dự án, sách và sổ theo ngày, nên đọc lại từ đầu một lần
+  Y.wait.clear();const n=neo(),same=()=>Y.user===u&&neo()===n;
+  Y.stop=(n?NB:FB).listen(u.uid,Math.max(0,m.cur-60000),(l,live)=>{Y.chain=Y.chain.then(()=>same()&&receive(u,l,live)).catch(e=>same()&&syncFail(e))},e=>same()&&syncFail(e));
+}
+const syncKey=u=>'sync/'+(Y.neon?'neon-':'')+u.uid;
+function syncFail(e){console.error('sync',e);if(ART){setSync('wait');$('#suser').textContent=neonErr(e);$('#nretry').hidden=false;clearTimeout(Y.timer);if(!DENY.test(e?.code||''))Y.timer=setTimeout(pushAll,60000);return}if(Y.neon){setSync(NT.deny(e)?'denied':'wait');if(e?.status)$('#suser').textContent=`${neonText()} Lỗi Neon: ${e.message}`;clearTimeout(Y.timer);if(!NT.deny(e))Y.timer=setTimeout(pushAll,60000);return}setSync(e?.code==='permission-denied'?'denied':navigator.onLine&&e?.code!=='unavailable'?'error':'wait');clearTimeout(Y.timer);Y.timer=setTimeout(pushAll,30000)}
+const saveSeen=()=>meta(syncKey(Y.user),{seen:Y.seen,cur:Y.cur,v:3,...(Y.first?{first:true}:{})});
 async function receive(u,l,live){
   if(Y.user!==u)return;const got=[];let cur=Y.cur;
   for(const r of l){
@@ -35,16 +42,16 @@ async function receive(u,l,live){
   }
   await flush();if(Y.user!==u)return;if(got.length)onRemote(got);
   if(!queue.size){Y.cur=cur;await saveSeen()}
-  if(live){if(!Y.ready)rpSoon();Y.ready=true;upSoon();if(ART){$('#nretry').hidden=true;$('#suser').textContent='Dữ liệu tự lưu vào Neon của bạn. Mở trang này trên máy nào cũng thấy.'}}pushSoon(0);
+  if(live){if(!Y.ready)rpSoon();Y.ready=true;upSoon();if(ART){$('#nretry').hidden=true;$('#suser').textContent='Dữ liệu tự lưu vào Neon của bạn. Mở trang này trên máy nào cũng thấy.';guests()}else if(Y.neon)$('#suser').textContent=neonText()}pushSoon(0);
 }
 function merge(s,x,r){ // trả true nếu dữ liệu trên máy này thay đổi
   const k=r.key,l=D[s].get(x.id),base=Y.seen[k];Y.seen[k]=x.u;
   if(!l){save(s,x,true);return true}
   if(l.u===x.u)return false;
   if(r.by===Y.me&&l.u>x.u)return false;
-  const both=base!==undefined&&l.u!==base&&x.u!==base; // cả hai máy cùng sửa
+  const both=base!==undefined?l.u!==base&&x.u!==base:!!Y.first; // cả hai máy cùng sửa
   if(both){
-    if(s==='docs'&&!l.del&&!x.del){const w=l.u>x.u?l:x;w.marks=mergeMarks(l.marks,x.marks);w.words=mergeMarks(l.words,x.words);if(l.sum||x.sum)w.sum=mergeSum(l.sum,x.sum);{const o=(l.tocAt||0)>(x.tocAt||0)?l:x;if(o.tocAt){w.toc=o.toc;w.tocAt=o.tocAt;w.off=o.off}}w.cloud=l.cloud||x.cloud;w.note=w.note||l.note||x.note;w.u=Math.max(l.u,x.u);save(s,w);return true}
+    if(s==='docs'&&!l.del&&!x.del){const w=l.u>x.u?l:x;w.marks=mergeMarks(l.marks,x.marks);w.words=mergeMarks(l.words,x.words);if(l.sum||x.sum)w.sum=mergeSum(l.sum,x.sum);{const o=(l.tocAt||0)>(x.tocAt||0)?l:x;if(o.tocAt){w.toc=o.toc;w.tocAt=o.tocAt;w.off=o.off}}for(const k of ['cloud','asset','fb']){const v=l[k]||x[k];if(v)w[k]=v}w.note=w.note||l.note||x.note;w.u=Math.max(l.u,x.u);save(s,w);return true}
     if(s==='days'&&!l.del&&!x.del){const w=l.u>x.u?l:x,o=w===l?x:l;w.foc=[...new Map([...(o.foc||[]),...(w.foc||[])].map(f=>[f.id,f])).values()].sort((a,b)=>a.s-b.s);if(o.note&&w.note!==o.note&&!(w.note||'').includes(o.note))w.note=[w.note,o.note].filter(Boolean).join('\n');if(o.goals){const g=new Set((w.goals||[]).map(a=>a.t));w.goals=[...(w.goals||[]),...o.goals.filter(a=>!g.has(a.t))]}if(l.vo&&x.vo)w.vo.pr=mergePr(l.vo.pr,x.vo.pr);if(l.gr&&x.gr)w.gr=mergeGr(l.gr,x.gr);w.u=Math.max(l.u,x.u);save(s,w);return true}
     if(s==='ink'){const has=new Set(l.s.map(a=>JSON.stringify(a)));l.s=[...l.s,...x.s.filter(a=>!has.has(JSON.stringify(a)))];l.u=Math.max(l.u,x.u);save(s,l);return true}
     if(!l.del!==!x.del){const keep=l.del?x:l;keep.u=Math.max(l.u,x.u);save(s,keep);return true} // sửa thắng xoá
@@ -64,12 +71,12 @@ async function pushAll(){
   if(!Y.ready||Y.busy)return;const u=Y.user;Y.busy=true;let big=false,again=false;
   try{
     const todo=pending().filter(([s,x])=>!Y.wait.has(keyOf(s,x.id)));if(todo.length)setSync('load');
-    const lot=ART?100:8;for(let i=0;i<todo.length;i+=lot)await Promise.all(todo.slice(i,i+lot).map(async([s,x])=>{
-      const k=keyOf(s,x.id),sent=x.u,base=Y.seen[k],d=ART?JSON.stringify(x):await zip(x);if(d.length>(ART?12e6:1e6)){big=true;return}
-      if(Y.user!==u)return;const ok=await FB.push(u.uid,k,{u:sent,by:Y.me,d},base);if(Y.user!==u)return;
+    const lot=neo()?100:8;for(let i=0;i<todo.length;i+=lot)await Promise.all(todo.slice(i,i+lot).map(async([s,x])=>{
+      const k=keyOf(s,x.id),sent=x.u,base=Y.seen[k],d=neo()?JSON.stringify(x):await zip(x);if(d.length>(neo()?12e6:1e6)){big=true;return}
+      if(Y.user!==u)return;const ok=await (neo()?NB:FB).push(u.uid,k,{u:sent,by:Y.me,d},base);if(Y.user!==u)return;
       if(ok){if(!(Y.seen[k]>sent))Y.seen[k]=sent}else if(Y.seen[k]===base)Y.wait.add(k);else again=true;
     }));
-    if(Y.user!==u)return;await saveSeen();const left=pending().some(([s,x])=>!Y.wait.has(keyOf(s,x.id)));setSync(big?'big':'ok');if((left&&!big)||again)pushSoon();
+    if(Y.user!==u)return;await saveSeen();const left=pending().some(([s,x])=>!Y.wait.has(keyOf(s,x.id)));setSync(big?'big':'ok');if((left&&!big)||again)pushSoon();else if(!neo())joinNeon();else if(Y.first&&!Y.wait.size){Y.first=false;await saveSeen();NT.joined().catch(console.warn)}
   }catch(e){if(Y.user===u)syncFail(e)}finally{Y.busy=false}
 }
-addEventListener('online',()=>pushSoon(500));
+addEventListener('online',()=>{if(neo())NB.retry?.();pushSoon(500)});

@@ -14,6 +14,7 @@ window.FB={
   onUser:cb=>onAuthStateChanged(auth,u=>cb(u&&{uid:u.uid,email:u.email})),
   signIn:()=>signInWithPopup(auth,new GoogleAuthProvider()),
   signOut:()=>signOut(auth),
+  token:again=>auth.currentUser.getIdToken(again), // bản web dùng để gọi Neon
   listen:(uid,since,cb,err)=>onSnapshot(query(items(uid),where('s','>',Timestamp.fromMillis(since)),orderBy('s')),q=>{
     const l=q.docChanges().filter(c=>c.type!=='removed').map(c=>{const d=c.doc.data();return {key:c.doc.id,u:d.u,by:d.by,d:d.d.toUint8Array(),s:d.s?.toMillis()||0}});
     if(!q.metadata.fromCache||l.length)cb(l,!q.metadata.fromCache)},err),

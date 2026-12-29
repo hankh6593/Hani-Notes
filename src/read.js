@@ -51,7 +51,7 @@ async function bookFacts(file,type){
   const d=await openPdf(file);try{const m=(await d.getMetadata().catch(()=>null))?.info||{},p=await d.getPage(1),v0=p.getViewport({scale:1}),v=p.getViewport({scale:400/v0.width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;try{await p.render({canvas:c,viewport:v}).promise;cover=thumb(c,c.width,c.height)}catch(e){console.warn('cover',e)}
     const t=String(m.Title||'').trim();return {t:/^(untitled|microsoft word|.*\.(docx?|pdf|indd|tex))/i.test(t)?'':t,a:String(m.Author||'').trim(),n:d.numPages,cover}}finally{d.loadingTask.destroy()}
 }
-const openErr=e=>({drm:'Sách này có khoá bản quyền (DRM) nên app không mở được.',password:'File PDF này có mật khẩu. Bạn bỏ mật khẩu rồi thêm lại nhé.',net:'Chưa tải được phần đọc sách. Bạn kiểm tra mạng rồi thử lại.'})[e?.message]||'Không mở được file này. File có thể bị hỏng, hoặc không phải PDF, EPUB.';
+const openErr=e=>({asset:'File sách này đang nằm riêng trong artifact. Bạn mở artifact một lần, app sẽ chép sách sang chỗ dùng chung.',drm:'Sách này có khoá bản quyền (DRM) nên app không mở được.',password:'File PDF này có mật khẩu. Bạn bỏ mật khẩu rồi thêm lại nhé.',net:'Chưa tải được phần đọc sách. Bạn kiểm tra mạng rồi thử lại.'})[e?.message]||'Không mở được file này. File có thể bị hỏng, hoặc không phải PDF, EPUB.';
 async function addBooks(files,more){
   let last;for(const f of files)try{
     toast(`Đang mở "${f.name}"…`);const s=String.fromCharCode(...new Uint8Array(await f.slice(0,1024).arrayBuffer())),type=s.includes('%PDF-')?'pdf':s.startsWith('PK')?'epub':null;if(!type)throw Error('type');
@@ -99,8 +99,8 @@ async function openDoc(id,choose){
   if(d.type==='clip')return showClip(d);
   const g=++RD.gen,live2=()=>RD.gen===g&&RD.open===d;
   try{let f=await fileDb('readonly',o=>o.get(d.id));if(!live2())return;
-    if(!f&&d.cloud){f=await fetchFile(d,t=>{if(live2())$('#rscroll').innerHTML=`<p class="rmsg">Đang tải sách về máy này: ${t}%</p>`});if(!live2())return}
-    if(!f){$('#rscroll').innerHTML='<div class="rmsg"><p>Máy này chưa có file của sách. Chọn lại đúng file đó, app sẽ mở tiếp chỗ bạn đang đọc.</p><button class="btn pri" id="ragain">Chọn file</button></div>';$('#ragain').onclick=()=>$('#bookf').click();return}
+    if(!f&&(d.cloud||d.fb&&!ART)){f=await fetchFile(d,t=>{if(live2())$('#rscroll').innerHTML=`<p class="rmsg">Đang tải sách về máy này: ${t}%</p>`});if(!live2())return}
+    if(!f){$('#rscroll').innerHTML='<div class="rmsg">'+(d.fb?'<p>Bản web chưa chép xong file sách này sang chỗ dùng chung. Bạn mở bản web một lúc rồi mở lại sách, hoặc chọn file ở đây.</p>':'<p>Máy này chưa có file của sách. Chọn lại đúng file đó, app sẽ mở tiếp chỗ bạn đang đọc.</p>')+'<button class="btn pri" id="ragain">Chọn file</button></div>';$('#ragain').onclick=()=>$('#bookf').click();return}
     RD.lines=new Map;RD.hy=new Set;RD.stat=null;RD.toc=d.toc||[];RD.finding=false;RD.tj=RD.sv=null;
     if(d.type==='pdf'){const doc=await openPdf(f);if(!live2()){doc.loadingTask.destroy();return}RD.doc=doc;RD.n=doc.numPages}else{const ep=await openEpub(f);if(!live2())return;RD.ep=ep;RD.n=ep.n;if(!RD.toc.length)RD.toc=ep.toc}
     $('#rrange').max=RD.n;$('#rof').textContent='/ '+RD.n;RD.board.zoom=1;await goTo(Math.min(RD.n,d.pos?.i||1),{frac:d.pos?.f});if(d.type==='pdf'&&!RD.toc.length)findContents(d,live2);
@@ -300,16 +300,19 @@ const PART=9e5,AUTO=25*1048576;let upT,upBusy=false;const partKey=(d,i)=>`file_$
 const upSoon=(ms=1500)=>{clearTimeout(upT);upT=setTimeout(upFiles,ms)};
 async function upFiles(){
   if(upBusy||!Y.ready||!Y.user||!navigator.onLine)return;const u=Y.user;upBusy=true;
-  try{for(const d of docs('book')){if(d.cloud||!(d.size<=AUTO||d.up)||d.size>2e8)continue;const f=await fileDb('readonly',o=>o.get(d.id));if(!f)continue;const n=Math.ceil(f.size/PART),big=d.size>5e6;
-    if(ART){if(d.size>FB.maxFile(d)){if(d.up){delete d.up;save('docs',d);toast(`"${d.t}" nặng quá nên chỉ nằm trên máy này.`)}continue}const r=await FB.putFile(d,f,t=>big&&toast(`Đang lưu "${d.t}" vào tài khoản: ${t}%`)),x=D.docs.get(d.id);if(x&&!x.del){Object.assign(x,r);delete x.up;save('docs',x);if(big)toast(`Đã lưu "${x.t}". Máy khác mở là đọc được.`);renderSide()}continue}
+  try{for(const d of docs('book')){if(d.cloud&&!(ART&&d.asset)||!(d.size<=AUTO||d.up)||d.size>2e8)continue;let f=await fileDb('readonly',o=>o.get(d.id));if(!f&&ART&&d.asset)f=await fetchFile(d,()=>{});if(!f)continue;const n=Math.ceil(f.size/PART),big=d.size>5e6;
+    if(neo()){if(d.size>NB.maxFile(d)){if(d.up){delete d.up;save('docs',d);toast(`"${d.t}" nặng quá nên chỉ nằm trên máy này.`)}continue}const r=await NB.putFile(d,f,t=>big&&toast(`Đang lưu "${d.t}" vào tài khoản: ${t}%`)),x=D.docs.get(d.id);if(x&&!x.del){Object.assign(x,r);delete x.up;delete x.asset;save('docs',x);if(big)toast(`Đã lưu "${x.t}". Máy khác mở là đọc được.`);renderSide()}continue}
     for(let i=0;i<n;i+=3){if(big||d.up)toast(`Đang lưu "${d.t}" vào tài khoản: ${Math.round(i/n*100)}%`);await Promise.all([i,i+1,i+2].filter(k=>k<n).map(async k=>FB.putPart(u.uid,partKey(d,k),new Uint8Array(await f.slice(k*PART,(k+1)*PART).arrayBuffer()))));if(Y.user!==u||d.del)return}
-    const x=D.docs.get(d.id);if(x&&!x.del){x.cloud=n;delete x.up;save('docs',x);if(big)toast(`Đã lưu "${x.t}". Máy khác mở là đọc được.`);renderSide()}}}catch(e){console.warn('up',e);if(e?.code==='quota_exceeded'||e?.code==='quota_or_state')toast('Kho của artifact đã đầy nên sách này chỉ nằm trên máy này.');if(e?.code==='resource-exhausted')toast('Kho miễn phí của Firebase hôm nay đã hết lượt. App sẽ lưu sách tiếp vào lần mở sau.')}finally{upBusy=false}
+    const x=D.docs.get(d.id);if(x&&!x.del){x.cloud=n;delete x.up;save('docs',x);if(big)toast(`Đã lưu "${x.t}". Máy khác mở là đọc được.`);renderSide()}}}catch(e){console.warn('up',e);if(/size limit|disk full|53100/i.test(`${e?.message} ${e?.code}`))toast('Kho Neon đã đầy nên sách này chỉ nằm trên máy này.');if(e?.code==='resource-exhausted')toast('Kho miễn phí của Firebase hôm nay đã hết lượt. App sẽ lưu sách tiếp vào lần mở sau.')}finally{upBusy=false}
 }
 async function fetchFile(d,say){
-  if(!Y.user)await new Promise(r=>setTimeout(r,2500));if(!Y.user||!navigator.onLine)throw Error('offline');const l=ART?await FB.getFile(d,say):[];if(!ART)for(let i=0;i<d.cloud;i+=3){say(Math.round(i/d.cloud*100));const p=await Promise.all([i,i+1,i+2].filter(k=>k<d.cloud).map(k=>FB.getPart(Y.user.uid,partKey(d,k))));if(p.some(x=>!x))throw Error('offline');l.push(...p)}
-  const f=new Blob(l,{type:d.type==='pdf'?'application/pdf':'application/epub+zip'});await fileDb('readwrite',o=>o.put(f,d.id)).catch(console.warn);RD.have?.add(d.id);renderSide();return f;
+  if(!Y.user)await new Promise(r=>setTimeout(r,2500));if(!Y.user||!navigator.onLine)throw Error('offline');let l=[];
+  if(d.asset){if(!ART)throw Error('asset');const r=await fetch('/_blob/'+d.asset);if(!r.ok)throw Error('offline');l=[await r.blob()]}
+  else if(neo()&&d.cloud)l=await NB.getFile(d,say);
+  else{const n=d.cloud||d.fb;for(let i=0;i<n;i+=3){say(Math.round(i/n*100));const p=await Promise.all([i,i+1,i+2].filter(k=>k<n).map(k=>FB.getPart(Y.user.uid,partKey(d,k))));if(p.some(x=>!x))throw Error('offline');l.push(...p)}}
+  const f=new Blob(l,{type:d.type==='pdf'?'application/pdf':'application/epub+zip'});await fileDb('readwrite',o=>o.put(f,d.id)).catch(console.warn);RD.have?.add(d.id);renderSide();if(!d.cloud)upSoon();return f;
 }
-async function dropCloud(d){if(!d.cloud||!Y.user)return;try{if(ART)await FB.delFile(d);else for(let i=0;i<d.cloud;i++)await FB.delPart(Y.user.uid,partKey(d,i));const x=D.docs.get(d.id);if(x?.del){x.cloud=0;save('docs',x)}}catch(e){console.warn('drop',e)}}
+async function dropCloud(d){if(!d.cloud||!Y.user)return;try{if(neo())await(d.asset?ART&&CL.assets?.delete(d.asset):NB.delFile(d));else for(let i=0;i<d.cloud;i++)await FB.delPart(Y.user.uid,partKey(d,i));const x=D.docs.get(d.id);if(x?.del){x.cloud=0;save('docs',x)}}catch(e){console.warn('drop',e)}}
 const mergeMarks=(a,b)=>{const m=new Map;for(const x of [...(a||[]),...(b||[])])if(x?.id&&!(m.get(x.id)?.u>=x.u))m.set(x.id,x);return [...m.values()]};
 
 function initRead(){
