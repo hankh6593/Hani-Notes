@@ -1,7 +1,15 @@
 /* ---- Từ vựng (trong trang Knowledge): bài học từng từ, ôn lại đúng lúc sắp quên, lấy từ đã tra trong sách ----
    Mỗi từ là một bản ghi trong D.days: {id:'v…', c, vo:{w,p:phiên âm,k:loại từ,lv,tp:chủ đề,m:[{v:nghĩa,n:ghi chú}],ex:[{e:câu có [[từ]],v:bản dịch}],
    fam|syn|ant|col|phr|idi|gra:[{w,p,k,v,e,n}], dv:[nghĩa gây nhiễu], src:tên sách, pr:{'' là từ chính, 'fam:từ' là mục con: {r:lần đúng liền,iv:số ngày,ef,due,l:lần ôn gần nhất,x:lần quên,off}}}} */
-const VG={fam:'Dạng từ',syn:'Từ đồng nghĩa',ant:'Từ trái nghĩa',col:'Cụm từ hay đi cùng',phr:'Phrasal verb',idi:'Thành ngữ',gra:'Cấu trúc ngữ pháp'},VO={v:'list',id:null,q:'',tab:'all',draft:null,busy:'',err:'',rv:null,run:0,pk:null,tp:null,max:100};
+const VG={fam:'Dạng từ',syn:'Từ đồng nghĩa',ant:'Từ trái nghĩa',col:'Cụm từ hay đi cùng',phr:'Phrasal verb',idi:'Thành ngữ',gra:'Cấu trúc ngữ pháp'},VO={v:'list',id:null,q:'',tab:'all',draft:null,busy:'',err:'',rv:null,run:0,pk:null,tp:null};
+/* Chia trang cho danh sách từ: PGC nhớ trang đang xem của từng danh sách */
+const PGC={},PGN=20;
+function pgCut(l,k){const m=Math.ceil(l.length/PGN)||1,p=PGC[k]=Math.min(Math.max(PGC[k]||0,0),m-1),b=(to,t,i)=>`<button class="btn" data-pto="${to}" aria-label="${t}"${to<0||to>=m?' disabled':''}>${i}</button>`;
+  return{l:l.slice(p*PGN,(p+1)*PGN),h:m<2?'':`<div role="navigation" class="pgs" data-pk="${esc(k)}" aria-label="Chia trang">${b(p-1,'Trang trước','‹')}<label>Trang <select data-pgs aria-label="Chọn trang">${Array.from({length:m},(_,i)=>`<option value="${i}"${i===p?' selected':''}>${i+1}</option>`).join('')}</select> / ${m}</label>${b(p+1,'Trang sau','›')}</div>`}}
+function pgGo(el,p){const k=el.closest('[data-pk]').dataset.pk,fw=el.matches('select')?'select':p>(PGC[k]||0)?'button:last-child':'button';PGC[k]=p;const inBook=k[0]==='w';
+  if(inBook)panel();else $('#vlist').innerHTML=vRows();const n=[...document.querySelectorAll('[data-pk]')].find(x=>x.dataset.pk===k);let f=n?.querySelector(fw);if(f?.disabled)f=n.querySelector('select');f?.focus({preventScroll:true});
+  if(inBook){const s=n?.closest('.plist');if(s)s.scrollTop=0}else $('#vlist').scrollIntoView({block:'start'})}
+addEventListener('click',v=>{const b=v.target.closest?.('[data-pto]');if(b)pgGo(b,+b.dataset.pto)});addEventListener('change',v=>{if(v.target.matches?.('[data-pgs]'))pgGo(v.target,+v.target.value)});
 const vocs=()=>live('days').filter(r=>r.vo),vDay=864e5;
 const vItem=(vo,key)=>{if(!key)return vo;const i=key.indexOf(':');return (vo[key.slice(0,i)]||[]).find(x=>x.w===key.slice(i+1))};
 const vOn=p=>p&&!p.off,vNew=()=>({r:0,iv:0,ef:2.5,due:Date.now(),l:Date.now(),x:0});
@@ -30,7 +38,7 @@ async function vCompose(w,id){ // chỉ là bản nháp, người dùng bấm L�
   }catch(e){if(run!==VO.run)return;console.warn('từ vựng',e?.code||e);VO.err=e?.message==='empty'?'AI không soạn được bài cho từ này.':aiErr(e);if(!old){VO.v='edit'}else VO.draft=VO.pk?old:null}
   VO.busy='';renderVoc();
 }
-function vAdd(w){w=w.trim().replace(/\s+/g,' ').slice(0,80);if(!w)return;const r=vHas(w);VO.err=VO.q='';VO.pk=null;if(r){VO.v='word';VO.id=r.id;VO.draft=null;renderVoc();return toast(`"${w}" đã có trong sổ.`)}if(canAI())return vCompose(w);Object.assign(VO,{v:'edit',id:null,draft:{w}});renderVoc()}
+function vAdd(w){w=w.trim().replace(/\s+/g,' ').slice(0,80);if(!w)return;const r=vHas(w);VO.err=VO.q='';PGC.all=0;VO.pk=null;if(r){VO.v='word';VO.id=r.id;VO.draft=null;renderVoc();return toast(`"${w}" đã có trong sổ.`)}if(canAI())return vCompose(w);Object.assign(VO,{v:'edit',id:null,draft:{w}});renderVoc()}
 function vSaveDraft(vo){const old=VO.id&&D.days.get(VO.id),r=old&&!old.del?old:VO.pk?{id:'v'+VO.pk,c:Date.now(),u:D.days.get('v'+VO.pk)?.u}:{id:'v'+uid(),c:Date.now()};r.vo={...(r.vo||{}),...vo,pr:r.vo?.pr||{'':vNew()}};save('days',r);VO.run++;Object.assign(VO,{v:'word',id:r.id,draft:null,pk:null,busy:'',err:''});vocChanged();toast(old?`Đã lưu "${vo.w}".`:`Đã thêm "${vo.w}" vào sổ và lịch ôn.`)}
 /* ---- Ôn ---- */
 function vGrade(p,q){ // SM-2: nhớ đúng thì lần sau xa hơn, quên thì hỏi lại sớm
@@ -63,10 +71,10 @@ function vocBadge(){kbSync();const n=vDue().length+gmDue().length,b=$('#vbadge')
 function vocChanged(){vocBadge();if(!$('#vocpage').hidden&&!knBusy()&&VO.v!=='rev'&&VO.v!=='edit'&&!VO.busy)renderVoc();if(RD.open&&!$('#rwords').hidden)renderWords()}
 function vRows(){
   if(VO.tab==='pack')return packRows();
-  const q=foldS(VO.q.trim()),n=Date.now();if(VO.tab==='book'){const l=bookWords().filter(({x})=>!q||foldS(x.w+' '+(x.m||'')).includes(q)),free=l.filter(({x})=>x.m&&!vHas(x.w));
-    return l.length?`${free.length>1?`<button class="btn" data-v="takeall">Thêm cả ${free.length} từ đã có nghĩa</button>`:''}<ul class="vl">${l.slice(0,300).map(({d,x})=>`<li><div class="vt"><b lang="en">${esc(x.w)}</b><span>${esc(x.m||'Chưa có nghĩa')}</span><small>${esc(d.t.slice(0,80))}${x.i?` · ${x.i}`:''}</small></div>${vHas(x.w)?'<em>Đã có trong sổ</em>':`<button class="btn" data-v="take" data-id="${esc(x.id)}">Thêm vào sổ</button>`}<button class="btn" data-v="bdel" data-id="${esc(x.id)}" aria-label="Xoá ${esc(x.w)} khỏi sách">Xoá</button></li>`).join('')}</ul>`:`<p class="empty">${q?'Không có từ nào khớp.':'Từ bạn dịch khi đọc sách sẽ hiện ở đây để thêm vào sổ.'}</p>`}
-  const l=vocs().filter(r=>!q||foldS([r.vo.w,vMean(r.vo),...Object.keys(VG).flatMap(g=>(r.vo[g]||[]).map(x=>x.w))].join(' ')).includes(q)).sort((a,b)=>b.c-a.c||a.vo.w.localeCompare(b.vo.w));
-  return l.length?`<ul class="vl">${l.slice(0,400).map(r=>{const p=r.vo.pr?.[''],k=Object.entries(r.vo.pr||{}).filter(([k,p])=>vOn(p)&&p.due<=n&&vItem(r.vo,k)).length;return `<li><button class="vt" data-v="open" data-id="${esc(r.id)}"><b lang="en">${esc(r.vo.w)}${r.vo.lv?` <i>${esc(r.vo.lv)}</i>`:''}</b><span>${esc(vMean(r.vo))}</span><small>${k?`${k} mục đến lượt ôn`:vOn(p)?p.iv>=21?`Đã thuộc · ${vWhen(p)}`:vWhen(p):'Không nằm trong lịch ôn'}</small></button>${vSay(r.vo.w)}</li>`}).join('')}</ul>`:`<p class="empty">${q?'Không có từ nào khớp.':'Sổ còn trống. Gõ một từ tiếng Anh vào ô phía trên, hoặc lấy từ đã tra trong sách.'}</p>`;
+  const q=foldS(VO.q.trim()),n=Date.now();if(VO.tab==='book'){const l=bookWords().filter(({x})=>!q||foldS(x.w+' '+(x.m||'')).includes(q)),free=l.filter(({x})=>x.m&&!vHas(x.w)),pg=pgCut(l,'book');
+    return l.length?`${free.length>1?`<button class="btn" data-v="takeall">Thêm cả ${free.length} từ đã có nghĩa</button>`:''}<ul class="vl">${pg.l.map(({d,x})=>`<li><div class="vt"><b lang="en">${esc(x.w)}</b><span>${esc(x.m||'Chưa có nghĩa')}</span><small>${esc(d.t.slice(0,80))}${x.i?` · ${x.i}`:''}</small></div>${vHas(x.w)?'<em>Đã có trong sổ</em>':`<button class="btn" data-v="take" data-id="${esc(x.id)}">Thêm vào sổ</button>`}<button class="btn" data-v="bdel" data-id="${esc(x.id)}" aria-label="Xoá ${esc(x.w)} khỏi sách">Xoá</button></li>`).join('')}</ul>${pg.h}`:`<p class="empty">${q?'Không có từ nào khớp.':'Từ bạn dịch khi đọc sách sẽ hiện ở đây để thêm vào sổ.'}</p>`}
+  const l=vocs().filter(r=>!q||foldS([r.vo.w,vMean(r.vo),...Object.keys(VG).flatMap(g=>(r.vo[g]||[]).map(x=>x.w))].join(' ')).includes(q)).sort((a,b)=>b.c-a.c||a.vo.w.localeCompare(b.vo.w)),pg=pgCut(l,'all');
+  return l.length?`<ul class="vl">${pg.l.map(r=>{const p=r.vo.pr?.[''],k=Object.entries(r.vo.pr||{}).filter(([k,p])=>vOn(p)&&p.due<=n&&vItem(r.vo,k)).length;return `<li><button class="vt" data-v="open" data-id="${esc(r.id)}"><b lang="en">${esc(r.vo.w)}${r.vo.lv?` <i>${esc(r.vo.lv)}</i>`:''}</b><span>${esc(vMean(r.vo))}</span><small>${k?`${k} mục đến lượt ôn`:vOn(p)?p.iv>=21?`Đã thuộc · ${vWhen(p)}`:vWhen(p):'Không nằm trong lịch ôn'}</small></button>${vSay(r.vo.w)}</li>`}).join('')}</ul>${pg.h}`:`<p class="empty">${q?'Không có từ nào khớp.':'Sổ còn trống. Gõ một từ tiếng Anh vào ô phía trên, hoặc lấy từ đã tra trong sách.'}</p>`;
 }
 function vWordHtml(){
   const r=VO.id&&D.days.get(VO.id),vo=VO.draft||r?.vo,dr=!!VO.draft;if(!vo||r?.del&&!dr){VO.v='list';return null}
@@ -99,9 +107,9 @@ function initVoc(){
   e.addEventListener('submit',v=>{v.preventDefault();const f=v.target;if(f.id==='vadd'){const w=f.w.value;f.w.value='';vAdd(w);top()}else if(f.id==='vans')vAnswer(f.a.value);else if(f.id==='vedit'){
     const old=VO.draft||D.days.get(VO.id)?.vo||{},ln=s=>s.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,20),w=f.w.value.trim().replace(/\s+/g,' '),m=ln(f.m.value),bad=!w?'Bạn gõ từ tiếng Anh nhé.':!m.length?'Bạn gõ ít nhất một nghĩa nhé.':'';$('#verr').textContent=bad;$('#verr').hidden=!bad;if(bad)return;
     vSaveDraft({...old,w,p:f.p.value.trim(),k:f.k.value.trim(),m:m.map(v=>(old.m||[]).find(x=>x.v===v)||{v:v.slice(0,300)}),ex:ln(f.ex.value).map(s=>(old.ex||[]).find(x=>x.e===s)||{e:s.slice(0,700),v:''})});top()}});
-  e.addEventListener('input',v=>{if(v.target.id==='vq'){VO.q=v.target.value;$('#vlist').innerHTML=vRows()}});e.addEventListener('toggle',v=>{const g=v.target.dataset?.g;if(g&&!VO.draft){VO.open||=new Set;v.target.open?VO.open.add(g):VO.open.delete(g)}},true);
+  e.addEventListener('input',v=>{if(v.target.id==='vq'){VO.q=v.target.value;PGC.all=PGC.book=PGC.pack=0;$('#vlist').innerHTML=vRows()}});e.addEventListener('toggle',v=>{const g=v.target.dataset?.g;if(g&&!VO.draft){VO.open||=new Set;v.target.open?VO.open.add(g):VO.open.delete(g)}},true);
   e.addEventListener('click',v=>{
-    const s=v.target.closest('[data-vsay]');if(s)return vSpeak(s.dataset.vsay);const t=v.target.closest('[data-vt]');if(t){VO.tab=t.dataset.vt;VO.q='';VO.tp=null;VO.max=100;return renderVoc()}const b=v.target.closest('[data-v]');if(!b)return;const a=b.dataset.v,r=VO.id&&D.days.get(VO.id);
+    const s=v.target.closest('[data-vsay]');if(s)return vSpeak(s.dataset.vsay);const t=v.target.closest('[data-vt]');if(t){VO.tab=t.dataset.vt;VO.q='';VO.tp=null;PGC.all=PGC.book=PGC.pack=0;return renderVoc()}const b=v.target.closest('[data-v]');if(!b)return;const a=b.dataset.v,r=VO.id&&D.days.get(VO.id);
     if(a==='open'){Object.assign(VO,{v:'word',id:b.dataset.id,draft:null,pk:null,err:'',open:new Set});renderVoc();return top()}
     if(a==='back'||a==='drop'||a==='stop'){VO.run++;const w=VO.id&&(VO.v==='edit'||VO.draft);Object.assign(VO,{v:w?'word':'list',draft:null,busy:'',err:'',cur:null});if(!w){VO.id=null;VO.pk=null}renderVoc();return top()}
     if(a==='rev'){vStart(vDue());return top()}if(a==='extra'){return vStart(vMix(vocs().flatMap(r=>Object.keys(r.vo.pr||{}).filter(k=>vOn(r.vo.pr[k])&&vItem(r.vo,k)).map(k=>({id:r.id,k,re:1})))).slice(0,10))}

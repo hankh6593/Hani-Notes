@@ -85,7 +85,7 @@ function sumsHtml(){
 }
 function wordsHtml(){
   const l=allWords().sort((a,b)=>a.i-b.i||a.at-b.at),n=pageWords().length;if(!l.length)return '<p class="empty">Từ bạn chạm vào khi đọc sẽ nằm ở đây.</p>';
-  return `<div class="mtool">${n&&n<l.length?`<button class="pill" data-wall="page">Xoá ${n} từ ở trang này</button>`:''}<button class="pill" data-wall="all">Xoá tất cả ${l.length} từ</button></div>`+l.map(x=>`<div class="tr"><button data-wd="${esc(x.id)}"><span><b>${esc(x.w.slice(0,120))}</b>${x.m?': '+esc(x.m.slice(0,160)):''}</span><small>${x.i||''}</small></button><button class="ib" data-wx="${esc(x.id)}" title="Xoá từ này" aria-label="Xoá ${esc(x.w.slice(0,60))}">×</button></div>`).join('');
+  const pg=pgCut(l,'w'+RD.open.id);return `<div class="mtool">${n&&n<l.length?`<button class="pill" data-wall="page">Xoá ${n} từ ở trang này</button>`:''}<button class="pill" data-wall="all">Xoá tất cả ${l.length} từ</button></div>`+pg.l.map(x=>`<div class="tr"><button data-wd="${esc(x.id)}"><span><b>${esc(x.w.slice(0,120))}</b>${x.m?': '+esc(x.m.slice(0,160)):''}</span><small>${x.i||''}</small></button><button class="ib" data-wx="${esc(x.id)}" title="Xoá từ này" aria-label="Xoá ${esc(x.w.slice(0,60))}">×</button></div>`).join('')+pg.h;
 }
 function panel(){
   const e=$('#rpanel'),k=RD.ptab||'toc',same=!e.hidden&&RD.pwas===k+(RD.sv||'')+RD.open.id,y=e.querySelector('.plist')?.scrollTop;if(e.contains(document.activeElement)&&document.activeElement.id==='toff')return;e.hidden=false;RD.pwas=k+(RD.sv||'')+RD.open.id;let at=-1;RD.toc.forEach((x,i)=>{if(x.ch<=RD.i-1&&!x.hid)at=i});
