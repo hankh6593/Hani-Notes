@@ -28,7 +28,7 @@ function search(q){
   return {toks,res:res.sort((a,b)=>b.sc-a.sc||b.n.u-a.n.u)};
 }
 function renderSide(){
-  const el=$('#tree'),tab=RD.tab;document.querySelectorAll('#stabs [data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===tab));$('#newnote').hidden=$('#newbook').hidden=tab!=='notes';$('#addbook').hidden=tab!=='books';$('#addclip').hidden=tab!=='clips';$('#q').placeholder={notes:'Tìm trong mọi sổ',books:'Tìm sách',clips:'Tìm clip'}[tab];
+  const el=$('#tree'),tab=RD.tab;document.querySelectorAll('#stabs [data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===tab));$('#newnote').hidden=$('#newbook').hidden=tab!=='notes';$('#addbook').hidden=$('#addart').hidden=tab!=='books';$('#addclip').hidden=tab!=='clips';$('#q').placeholder={notes:'Tìm trong mọi sổ',books:'Tìm sách',clips:'Tìm clip'}[tab];
   if(tab!=='notes')return renderDocs(el);const r=search(N.q);
   if(r){
     el.innerHTML=`<p class="count">${r.res.length?`${r.res.length} ghi chú trong mọi sổ`:'Không tìm thấy trong sổ nào. Chữ viết tay chỉ tìm được qua ô Từ khoá.'}</p>`+r.res.slice(0,80).map(x=>`<div class="hit"><b>${mark(plainName(x.n),r.toks)}</b><small>${esc(D.books.get(x.n.book)?.n||'')}</small>${x.hits.map(h=>`<button data-note="${esc(x.n.id)}" data-p="${h.p}" data-k="${esc(h.k||'')}"><i>${h.w}</i> ${mark(h.s,r.toks)}</button>`).join('')}${x.more>0?`<small>và ${x.more} chỗ khác</small>`:''}</div>`).join('');return;
