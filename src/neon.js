@@ -47,27 +47,27 @@ const NB={
 /* ---- Bản web: gọi Data API của Neon ---- */
 if(!ART){
   const rpc=(fn,a)=>turn(async()=>{for(let k=0;;k++){
-    const r=await fetch(`${FIREBASE.neon}/rpc/${fn}`,{method:'POST',headers:{Authorization:'Bearer '+await FB.token(k>0),'Content-Type':'application/json'},body:JSON.stringify(a||{})});if(r.ok)return r.json();
+    const r=await fetch(`${FIREBASE.neon}/rpc/${fn}`,{method:'POST',headers:{Authorization:'Bearer '+await FB.token(k>0),'Content-Type':'application/json'},body:JSON.stringify(a||{}),signal:AbortSignal.timeout(60000)});if(r.ok)return r.json();
     const e=await r.json().catch(()=>({}));if(!k&&(r.status===401||/chua dang nhap/.test(e.message||'')))continue;throw Object.assign(Error(e.message||'neon '+r.status),{code:'neon-'+(e.code||r.status),status:r.status})}});
   Object.assign(NT,{hello:()=>rpc('hello'),joined:()=>rpc('joined'),ask:since=>rpc('ask',{since}),take:keys=>rpc('take',{keys}),put:rows=>rpc('put',{rows}),partPut:(k,n,v)=>rpc('part_put',{k,n,v}),partGet:(k,n)=>rpc('part_get',{k,n}),partDel:k=>rpc('part_del',{k}),partOld:k=>rpc('part_old',{k}),deny:e=>e?.code==='neon-42501'});
 }
 /* ---- Bản web chuyển từ Firestore sang Neon: chỉ khi máy này đã đồng bộ xong với Firestore và tài khoản đã được cho phép ở bản artifact ---- */
-const NJ={t:0,n:0,busy:false,code:'',shown:false};
+const NJ={t:0,n:0,at:0,told:false,busy:false,code:'',shown:false};
 async function joinNeon(){
   const u=Y.user;if(ART||Y.neon||!FIREBASE?.neon||!u||NJ.busy||document.hidden||!navigator.onLine)return;clearTimeout(NJ.t);NJ.busy=true;let wait=0;
   try{
     const h=await NT.hello();if(Y.user!==u)return;
-    if(!h.ok){NJ.code=h.code;wait=NJ.n++<40?15000:0;joinView();if(!NJ.shown){NJ.shown=true;if(!document.querySelector('dialog[open]'))$('#njdlg').showModal()}return}
-    if(Y.busy||!Y.ready||pending().some(([s,x])=>!Y.wait.has(keyOf(s,x.id)))||Y.wait.size){wait=3000;return}
+    if(!h.ok){NJ.err='';NJ.code=h.code;wait=NJ.n++<40?15000:0;joinView();if(!NJ.shown){NJ.shown=true;if(!document.querySelector('dialog[open]'))$('#njdlg').showModal()}return}
+    NJ.at||=Date.now();if((Y.busy||!Y.ready||pending().length)&&Date.now()-NJ.at<20000){wait=2000;return} // Firestore không trả lời thì vẫn chuyển: máy nào cũng còn đủ dữ liệu của mình
     const keys=new Map;for(let s=-1;;){const l=await NT.ask(s);l.forEach(r=>keys.set(r.key,+r.u));if(l.length<5000)break;s=+l.at(-1).s-1}
-    if(Y.user!==u)return;Y.ready=false;clearTimeout(Y.timer);while(Y.busy)await new Promise(r=>setTimeout(r,100));Y.stop?.();Y.stop=null;await Y.chain;if(Y.user!==u)return;Y.ready=false;
+    if(Y.user!==u)return;Y.ready=false;clearTimeout(Y.timer);for(let i=0;Y.busy&&i<40;i++)await new Promise(r=>setTimeout(r,100));Y.busy=false;Y.stop?.();Y.stop=null;await Y.chain;if(Y.user!==u)return;Y.ready=false;
     const seen={};if(h.joined)for(const k in Y.seen)if(keys.has(k))seen[k]=Y.seen[k]; // máy đầu tiên gộp từng mục, máy sau chỉ gửi phần Neon chưa có
     for(const d of D.docs.values())if(d.cloud&&!d.asset){d.fb=d.cloud;delete d.cloud;save('docs',d,true)} // file sách đang ở Firestore: chép sang sau
     await flush();await meta('sync/neon-'+u.uid,{seen,cur:0,v:3,first:!h.joined});await meta('neon/'+u.uid,1);Y.neon=true;NJ.code='';joinView();$('#njdlg').close();listenNow(u);toast('Web và artifact đã dùng chung dữ liệu.');
-  }catch(e){console.warn('neon',e);wait=NT.deny(e)?0:3e5;NJ.err=e.message;joinView()}finally{NJ.busy=false;if(wait)NJ.t=setTimeout(joinNeon,wait)}
+  }catch(e){console.warn('neon',e);wait=NT.deny(e)?0:6e4;NJ.err=String(e?.message||e).slice(0,160);joinView();if(!NJ.told){NJ.told=true;toast(`Chưa nối được với Neon (${NJ.err}). Web vẫn lưu như cũ.`)}}finally{NJ.busy=false;if(wait)NJ.t=setTimeout(joinNeon,wait)}
 }
 function joinView(){
-  $('#njopen').hidden=ART||!NJ.code||Y.neon;$('#njcode').textContent=NJ.code;if(!ART&&Y.neon)$('#suser').textContent=neonText();
+  $('#njopen').hidden=ART||!(NJ.code||NJ.err)||Y.neon;$('#njcode').textContent=NJ.code||'…';$('#njerr').hidden=!!NJ.code||!NJ.err;$('#njerr').textContent=`Chưa nối được với Neon: ${NJ.err}`;if(!ART&&Y.neon)$('#suser').textContent=neonText();
 }
 const neonText=()=>`Đang đăng nhập: ${Y.user?.email||''}. Web và artifact dùng chung dữ liệu.`;
 function initJoin(){$('#njx').onclick=()=>$('#njdlg').close();$('#njopen').onclick=()=>{$('#bdlg').close();$('#njdlg').showModal();joinNeon()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NJ.code){NJ.n=0;joinNeon()}})}

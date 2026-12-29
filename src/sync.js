@@ -29,6 +29,8 @@ async function listenNow(u){
   const m=await meta(syncKey(u))||{seen:{},cur:0};if(Y.user!==u)return;if(m.v!==3)m.cur=0;Y.seen=m.seen;Y.cur=m.cur;Y.first=m.first; // v3: bản app cũ đã bỏ qua dự án, sách và sổ theo ngày, nên đọc lại từ đầu một lần
   Y.wait.clear();const n=neo(),same=()=>Y.user===u&&neo()===n;
   Y.stop=(n?NB:FB).listen(u.uid,Math.max(0,m.cur-60000),(l,live)=>{Y.chain=Y.chain.then(()=>same()&&receive(u,l,live)).catch(e=>same()&&syncFail(e))},e=>same()&&syncFail(e));
+  clearTimeout(Y.slow);Y.slow=setTimeout(()=>{if(!same()||Y.ready||Y.state!=='load')return;setSync('wait');if(ART){$('#nretry').hidden=false;$('#suser').textContent='Neon chưa trả lời. Claude có thể đang chờ bạn cho phép trang này dùng Neon. Bạn tìm khung hỏi đó, hoặc bấm Thử lại.'}},25000);
+  if(!n)joinNeon(); // xin mã ngay, không đợi Firestore
 }
 const syncKey=u=>'sync/'+(Y.neon?'neon-':'')+u.uid;
 function syncFail(e){console.error('sync',e);if(ART){setSync('wait');$('#suser').textContent=neonErr(e);$('#nretry').hidden=false;clearTimeout(Y.timer);if(!DENY.test(e?.code||''))Y.timer=setTimeout(pushAll,60000);return}if(Y.neon){setSync(NT.deny(e)?'denied':'wait');if(e?.status)$('#suser').textContent=`${neonText()} Lỗi Neon: ${e.message}`;clearTimeout(Y.timer);if(!NT.deny(e))Y.timer=setTimeout(pushAll,60000);return}setSync(e?.code==='permission-denied'?'denied':navigator.onLine&&e?.code!=='unavailable'?'error':'wait');clearTimeout(Y.timer);Y.timer=setTimeout(pushAll,30000)}
@@ -68,15 +70,15 @@ function keepCopy(lose,win){ // giữ lại bản thua nếu có chữ khác, đ
 }
 function pushSoon(ms=2500){if(Y.ready){clearTimeout(Y.timer);Y.timer=setTimeout(pushAll,ms)}}
 async function pushAll(){
-  if(!Y.ready||Y.busy)return;const u=Y.user;Y.busy=true;let big=false,again=false;
+  if(!Y.ready||Y.busy)return;const u=Y.user,n=neo(),id=Y.busy={},same=()=>Y.user===u&&neo()===n&&Y.busy===id;let big=false,again=false;
   try{
     const todo=pending().filter(([s,x])=>!Y.wait.has(keyOf(s,x.id)));if(todo.length)setSync('load');
     const lot=neo()?100:8;for(let i=0;i<todo.length;i+=lot)await Promise.all(todo.slice(i,i+lot).map(async([s,x])=>{
       const k=keyOf(s,x.id),sent=x.u,base=Y.seen[k],d=neo()?JSON.stringify(x):await zip(x);if(d.length>(neo()?12e6:1e6)){big=true;return}
-      if(Y.user!==u)return;const ok=await (neo()?NB:FB).push(u.uid,k,{u:sent,by:Y.me,d},base);if(Y.user!==u)return;
+      if(!same())return;const ok=await (n?NB:FB).push(u.uid,k,{u:sent,by:Y.me,d},base);if(!same())return;
       if(ok){if(!(Y.seen[k]>sent))Y.seen[k]=sent}else if(Y.seen[k]===base)Y.wait.add(k);else again=true;
     }));
-    if(Y.user!==u)return;await saveSeen();const left=pending().some(([s,x])=>!Y.wait.has(keyOf(s,x.id)));setSync(big?'big':'ok');if((left&&!big)||again)pushSoon();else if(!neo())joinNeon();else if(Y.first&&!Y.wait.size){Y.first=false;await saveSeen();NT.joined().catch(console.warn)}
-  }catch(e){if(Y.user===u)syncFail(e)}finally{Y.busy=false}
+    if(!same())return;await saveSeen();const left=pending().some(([s,x])=>!Y.wait.has(keyOf(s,x.id)));setSync(big?'big':'ok');if((left&&!big)||again)pushSoon();else if(!neo())joinNeon();else if(Y.first&&!Y.wait.size){Y.first=false;await saveSeen();NT.joined().catch(console.warn)}
+  }catch(e){if(same())syncFail(e)}finally{if(Y.busy===id)Y.busy=false}
 }
 addEventListener('online',()=>{if(neo())NB.retry?.();pushSoon(500)});
