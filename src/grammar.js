@@ -13,7 +13,7 @@ const gmRow=x=>{const p=gmRec(x.id);return `<li><button class="vt" data-gm="open
 const gmSecs=()=>KB.book.flatMap(c=>c.s.map(s=>({...s,c})));
 /* ---- Trang danh sách ---- */
 function drawGm(e){
-  if(!KB.gram.length){e.innerHTML=`<p class="empty">${KB.busy?'Đang mở bài ngữ pháp…':ART?'Chưa mở được bài ngữ pháp.':'Bài ngữ pháp sẽ hiện ở đây sau khi bạn mang Sổ Từ Chăm Chỉ sang.'}</p>`;return}
+  if(!KB.gram.length){e.innerHTML=`<p class="empty">${KB.busy?'Đang mở bài ngữ pháp…':ART?'Chưa mở được bài ngữ pháp.':'Bài ngữ pháp sẽ hiện ở đây khi kho bài học đã sang.'}</p>`;return}
   if(GM.v==='les'&&gmById(GM.id))return gmLesson(e);if(GM.v==='bk'&&gmSecs().some(s=>s.id===GM.bk))return gmBook(e);if(GM.v==='quiz'&&GM.z)return gmQuiz(e);if(GM.v==='done'&&GM.res)return gmDone(e);GM.v='list';
   const d=gmDue().length;if($('#gmlist')&&document.activeElement===$('#gmq'))return gmList();
   e.innerHTML=`${d?`<section class="kcard"><p><b>${d} bài đến lượt ôn</b><br>Mỗi bài 5 câu, tối đa 4 bài một lượt.</p><button class="btn pri" data-gm="due">Ôn ngay</button></section>`:''}<div class="vtool"><div class="seg">${[['lv','Theo cấp độ'],['bk','Tóm tắt theo sách']].map(([k,t])=>`<button data-gm="by" data-i="${k}" aria-pressed="${GM.by===k}">${t}</button>`).join('')}</div>${GM.by==='lv'?`<input id="gmq" type="search" placeholder="Tìm bài, ví dụ: câu bị động" aria-label="Tìm bài ngữ pháp" value="${esc(GM.q)}">`:''}</div><section id="gmlist"></section>`;gmList();

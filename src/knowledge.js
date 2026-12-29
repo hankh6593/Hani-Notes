@@ -1,6 +1,6 @@
 /* ---- Knowledge: Tiếng Anh (từ vựng, ngữ pháp, bài đọc, phân tích câu, trò chơi) và Cái khác ----
    Nội dung soạn sẵn nằm trong một file riêng của người dùng, không có trong mã nguồn. Bản web: file nạp vào D.days, mỗi phần là {id:'kb-…', kb:{k:'w'|'gram'|'book'|'ex', l:[…]}}.
-   Bản artifact: file nằm cạnh trang, đọc thẳng nên không chép vào Neon.
+   Bản artifact: file nằm cạnh trang, đọc thẳng; khi web dùng chung Neon thì chép vào Neon cho web nhận (kbShare).
    Mục "Cái khác": {id:'kn-…', c, kn:{t:tên, g:nhóm, x:nội dung}}. */
 const KN={sec:'en',tab:'voc',q:'',g:null,ed:null,open:new Set},KB={sig:null,busy:null,err:false,w:[],gram:[],book:[],ex:{},mine:null};
 const KNT=[['voc','Từ vựng'],['gram','Ngữ pháp'],['read','Bài đọc'],['ana','Phân tích câu'],['game','Trò chơi']];
@@ -16,6 +16,7 @@ function kbSync(){
 const kbLeft=()=>KB.mine?KB.mine.days.filter(r=>!D.days.has(r.id)).length+KB.mine.docs.filter(r=>!D.docs.has(r.id)).length:0;
 function kbCard(){
   if(ART){if(KB.busy)return '<p role="status">Đang mở kho bài học…</p>';if(KB.err)return '<div class="kcard"><p>Chưa mở được kho bài học.</p><button class="btn" data-kn="retry">Thử lại</button></div>';const n=kbLeft();return n?`<div class="kcard"><p><b>Mang sổ cũ sang đây</b><br>Các từ bạn đang học bên Sổ Từ Chăm Chỉ, lịch ôn, sách đang đọc và câu đã phân tích.</p><button class="btn pri" data-kn="mine">Mang sang</button></div>`:''}
+  if(!kbOk()&&Y.neon)return '<div class="kcard"><p><b>Kho từ và bài ngữ pháp đang chờ chuyển sang</b><br>Bạn mở artifact một lần, kho sẽ tự hiện ở đây sau khoảng một phút. Không cần chọn file.</p></div>';
   return kbOk()?'':'<div class="kcard"><p><b>Mang Sổ Từ Chăm Chỉ sang</b><br>Chọn file so-tu.json để có kho từ, bài ngữ pháp và các từ bạn đang học. Chỉ cần làm một lần, máy khác tự nhận khi đã đăng nhập.</p><label class="btn pri">Chọn file<input type="file" id="kbf" accept=".json,application/json"></label></div>';
 }
 async function kbTake(text){try{const r=restoreJSON(text);await flush();kbSync();renderVoc();vocBadge();toast(`Đã mang sang ${r.n} phần${r.bad?`, bỏ qua ${r.bad} phần hỏng`:''}.`)}catch(e){console.warn('kho',e);toast(e instanceof SyntaxError?'File này bị hỏng.':'Không đọc được file: '+e.message)}}
@@ -34,7 +35,7 @@ const vHave=()=>{const s=new Set;for(const r of vocs()){s.add(foldS(r.vo.w));for
 const kbWord=i=>{for(const t of KB.w){const x=t.l.find(x=>x.i===i);if(x)return x}return null};
 const kbVo=({i,...vo})=>structuredClone(vo),KBM=new WeakMap,kbMean=x=>{let s=KBM.get(x);if(s==null)KBM.set(x,s=foldS(x.w+' '+vMean(x)));return s}; // nhớ lại chữ đã bỏ dấu để tìm nhanh
 function packRows(){
-  if(!KB.w.length)return `<p class="empty">${KB.busy?'Đang mở kho từ…':ART?'Chưa mở được kho từ.':'Kho từ sẽ hiện ở đây sau khi bạn mang Sổ Từ Chăm Chỉ sang.'}</p>`;
+  if(!KB.w.length)return `<p class="empty">${KB.busy?'Đang mở kho từ…':ART?'Chưa mở được kho từ.':'Kho từ sẽ hiện ở đây khi kho bài học đã sang.'}</p>`;
   const q=foldS(VO.q.trim()),T=KB.w.find(t=>t.t===VO.tp),have=vHave();
   if(!T&&!q)return `<div class="ktop">${KB.w.map(t=>{const n=t.l.filter(x=>have.has(foldS(x.w))).length;return `<button data-kn="topic" data-t="${t.t}"><b>${esc(t.n)}</b><span>${esc(t.e)}</span><small>${n?`${n}/${t.l.length} từ đã có trong sổ`:t.l.length+' từ'}</small></button>`}).join('')}</div>`;
   const l=(T?T.l:KB.w.flatMap(t=>t.l)).filter(x=>!q||kbMean(x).includes(q)),max=VO.max||100,free=T&&!q?l.filter(x=>!have.has(foldS(x.w))):[];

@@ -25,6 +25,7 @@ Object.assign(NT,{
   // Tài khoản ở bản web đang xin dùng chung dữ liệu
   guests:()=>sql('select uid,code from rieng.owners where ok is null order by c limit 5',true),
   allow:uid=>sql(`update rieng.owners set ok=now() where uid=${lit(uid)} and ok is null returning uid`),
+  kbHave:()=>sql(`select key from items where starts_with(key,'days_kb-') and exists(select 1 from rieng.owners where ok is not null) union all select '-' where not exists(select 1 from rieng.owners where ok is not null)`,true),
   refuse:uid=>sql(`delete from rieng.owners where uid=${lit(uid)} and ok is null returning uid`),
 });
 const DENY=/^(needs_reauth|server_not_connected|selection_required|server_not_found|not_in_manifest|blocked_by_policy|approval_required|not_granted|capability_|held_export|consent_required|user_changed)/;
@@ -42,8 +43,18 @@ async function guests(){
   if(GU.busy||!Y.ready||document.querySelector('dialog[open]'))return;GU.busy=true;
   try{const g=(await NT.guests()).find(x=>!GU.no.has(x.uid));if(!g||document.querySelector('dialog[open]'))return;
     $('#gucode').textContent=g.code;$('#guyes').disabled=false;$('#guerr').hidden=true;
-    $('#guyes').onclick=async()=>{$('#guyes').disabled=true;try{await NT.allow(g.uid);$('#gudlg').close();toast('Đã cho phép. Bản web sẽ tự nối trong ít giây.')}catch(e){$('#guerr').textContent=neonErr(e);$('#guerr').hidden=false;$('#guyes').disabled=false}};
+    $('#guyes').onclick=async()=>{$('#guyes').disabled=true;try{await NT.allow(g.uid);$('#gudlg').close();toast('Đã cho phép. Bản web sẽ tự nối trong ít giây.');kbShare()}catch(e){$('#guerr').textContent=neonErr(e);$('#guerr').hidden=false;$('#guyes').disabled=false}};
     $('#guno').onclick=()=>{$('#gudlg').close();NT.refuse(g.uid).catch(console.warn);toast('Đã từ chối.')};$('#gulater').onclick=()=>{GU.no.add(g.uid);$('#gudlg').close()};$('#gudlg').showModal();
   }catch(e){console.warn('guests',e)}finally{GU.busy=false}
+}
+// Kho bài học soạn sẵn nằm trong file cạnh trang. Khi bản web đã dùng chung Neon thì chép kho vào Neon một lần để web tự nhận
+const KS={busy:false,done:false};
+async function kbShare(){
+  if(KS.busy||KS.done||!Y.ready)return;KS.busy=true;
+  try{const have=new Set((await NT.kbHave()).map(r=>r.key));if(have.has('-'))return;
+    const r=await fetch('so-tu.json');if(!r.ok)throw Error('kb '+r.status);const l=(await r.json()).days.filter(x=>x.kb&&!have.has('days_'+x.id));
+    const ok=await Promise.all(l.map(x=>NB.push('','days_'+x.id,{u:x.u,by:Y.me,d:JSON.stringify(x)},null)));KS.done=ok.every(Boolean);
+    if(l.length&&KS.done)toast('Đã chép kho từ và bài ngữ pháp sang bản web.');
+  }catch(e){console.warn('kb share',e)}finally{KS.busy=false}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(guests,800)});setInterval(()=>{if(!document.hidden&&GU.n++<20)guests()},60000);
