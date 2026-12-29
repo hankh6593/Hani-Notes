@@ -1,0 +1,61 @@
+/* ---- Trò chơi với từ: đoán chữ, xếp chữ, ô chữ, nghe và chép, nối cặp, đoán loại từ ----
+   Từ đang đến lượt ôn thì kết quả được tính vào lịch ôn; các từ khác chỉ để luyện. */
+const PGS={hang:['Đoán chữ','Đoán từng chữ cái, sai tối đa 6 lần'],scram:['Xếp chữ','Xếp các chữ cái thành từ'],xword:['Ô chữ','Ô chữ nhỏ từ 4 đến 6 từ'],listen:['Nghe và chép','Nghe phát âm rồi gõ lại'],pair:['Nối cặp','Nối từ với nghĩa'],pos:['Loại từ','Danh từ, động từ hay tính từ?']},PG={v:'menu',g:'',src:'mine',q:[],i:0,ok:0,no:[],cur:null};
+const pgLet=w=>/^[a-z]{3,11}$/i.test(w),pgPos=k=>{k=foldS(k||'').replace(/\(.*?\)/g,' ');return /phrasal/.test(k)?'phrasal verb':['adjective','adverb','noun','verb'].find(x=>new RegExp('\\b'+x+'\\b').test(k))||''},PGP={noun:'Danh từ',verb:'Động từ',adjective:'Tính từ',adverb:'Trạng từ'};
+function pgPool(g){
+  const l=PG.src==='mine'?vocs().filter(r=>vOn(r.vo.pr?.[''])).sort((a,b)=>a.vo.pr[''].due-b.vo.pr[''].due).map(r=>({id:r.id,w:r.vo.w,m:vMean(r.vo),p:r.vo.p,k:r.vo.k})):(KB.w.find(t=>t.t===+PG.src)?.l||[]).map(x=>({w:x.w,m:vMean(x),p:x.p,k:x.k}));
+  return l.filter(x=>x.w&&(g==='listen'||g==='pos'||x.m)&&(!['hang','scram','xword'].includes(g)||pgLet(x.w))&&(g!=='pos'||PGP[pgPos(x.k)]));
+}
+function drawPg(e){
+  if(PG.v==='play')return pgPlay(e);if(PG.v==='done'){const n=PG.n;e.innerHTML=`<div class="vdone"><svg class="bun" aria-hidden="true"><use href="#i-bunny"/></svg><h1>Đúng ${PG.ok}/${n}</h1><p>${PG.no.length?`Cần để ý: ${esc([...new Set(PG.no)].join(', '))}.`:'Bạn nhớ hết rồi.'}</p><div class="ra"><button class="btn pri" data-pg="go" data-i="${PG.g}">Chơi tiếp</button><button class="btn" data-pg="menu">Chọn trò khác</button></div></div>`;return}
+  if(PG.src!=='mine'&&!KB.w.some(t=>t.t===+PG.src))PG.src='mine';
+  e.innerHTML=`<label class="psrc">Chơi với<select id="pgsrc"><option value="mine">Từ trong lịch ôn của mình</option>${KB.w.map(t=>`<option value="${t.t}"${+PG.src===t.t?' selected':''}>Chủ đề ${esc(t.n)}</option>`).join('')}</select></label><div class="ktop">${Object.entries(PGS).filter(([k])=>k!=='listen'||'speechSynthesis' in self).map(([k,[t,d]])=>`<button data-pg="go" data-i="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
+  $('#pgsrc').onchange=v=>PG.src=v.target.value;
+}
+function pgStart(g){
+  const l=pgPool(g),need=g==='xword'||g==='pair'?4:1;if(l.length<need)return toast(PG.src==='mine'?'Sổ của bạn chưa đủ từ cho trò này. Bạn thử chọn một chủ đề nhé.':'Chủ đề này chưa đủ từ cho trò này.');
+  const due=l.filter(x=>x.id&&D.days.get(x.id).vo.pr[''].due<=Date.now()),mix=[...vMix(due),...vMix(l.filter(x=>!due.includes(x)))];Object.assign(PG,{v:'play',g,i:0,ok:0,no:[],cur:null,n:0});
+  if(g==='xword'){let X=null;for(let k=0;k<12&&!X;k++)X=pgCross((k?vMix(l):mix).slice(0,6));if(!X){PG.v='menu';return toast('Các từ này chưa ghép được thành ô chữ. Bạn thử chọn nguồn khác nhé.')}PG.q=[X];PG.n=X.w.length}
+  else if(g==='pair'){const seen=new Set,p=[];for(const x of mix){if(seen.has(x.m)||seen.has(x.w))continue;seen.add(x.m).add(x.w);p.push(x);if(p.length===6)break}if(p.length<4){PG.v='menu';return toast('Chưa đủ từ cho trò này.')}PG.q=[p];PG.n=p.length}
+  else{PG.q=mix.slice(0,8);PG.n=PG.q.length}renderVoc();knTop();if(g==='listen')vSpeak(PG.q[0].w);
+}
+function pgMark(x,ok){if(ok)PG.ok++;else PG.no.push(x.w);const r=x.id&&D.days.get(x.id),p=r?.vo?.pr?.[''];if(r&&!r.del&&vOn(p)&&p.due<=Date.now()){vGrade(p,ok?4:1);save('days',r);vocBadge()}}
+function pgCur(){
+  if(PG.cur)return PG.cur;const x=PG.q[PG.i],g=PG.g,c={w:x.w,x};
+  if(g==='hang')Object.assign(c,{got:new Set,bad:[]});else if(g==='scram'){c.t=[...x.w.toLowerCase()];for(let k=0;k<6;k++){c.t=vMix(c.t);if(c.t.join('')!==x.w.toLowerCase())break}c.used=[]}
+  else if(g==='pair')Object.assign(c,{l:vMix(x.map((_,i)=>i)),r:vMix(x.map((_,i)=>i)),hit:new Set,miss:new Set,a:null});else if(g==='xword')Object.assign(c,{val:{},chk:false});
+  return PG.cur=c;
+}
+function pgPlay(e){
+  const g=PG.g,c=pgCur(),x=c.x,d=c.done,hint=vHide(x.m||'',x.w||'');let h='';const idk='<button type="button" class="btn" data-pg="idk">Không nhớ</button>';
+  if(g==='hang')h=`<p class="vq">${esc(hint)}</p><div class="phm" aria-label="Từ cần đoán">${[...x.w.toLowerCase()].map(l=>`<span>${d||c.got.has(l)?l:''}</span>`).join('')}</div><p role="status">Còn ${6-c.bad.length} lượt sai${c.bad.length?`. Đã sai: ${c.bad.join(' ')}`:''}</p>${d?'':`<div class="pkb">${['qwertyuiop','asdfghjkl','zxcvbnm'].map(r=>`<div>${[...r].map(l=>`<button data-pg="let" data-i="${l}"${c.got.has(l)||c.bad.includes(l)?' disabled':''}>${l}</button>`).join('')}</div>`).join('')}</div><div class="ra">${idk}</div>`}`;
+  else if(g==='scram')h=`<p class="vq">${esc(hint)}</p><div class="phm">${c.t.map((_,j)=>`<span>${d?x.w.toLowerCase()[j]:c.used[j]!=null?`<button data-pg="unput" data-i="${j}" aria-label="Bỏ chữ ${c.t[c.used[j]]}">${c.t[c.used[j]]}</button>`:''}</span>`).join('')}</div>${d?'':`<div class="gbank big">${c.t.map((l,j)=>`<button data-pg="put" data-i="${j}"${c.used.includes(j)?' disabled':''}>${l}</button>`).join('')}</div><div class="ra">${idk}</div>`}`;
+  else if(g==='listen')h=`<div class="ra"><button class="btn pri" data-vsay="${esc(x.w)}">${icn('sound')}Nghe lại</button></div>${d?'':`<form id="pgans"><input name="a" lang="en" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Từ bạn nghe được" placeholder="Gõ từ bạn nghe được"><button class="btn pri">Kiểm tra</button>${idk}</form>`}`;
+  else if(g==='pos')h=`<p class="vq big" lang="en">${esc(x.w)}</p><div class="vo4">${Object.entries(PGP).map(([k,t])=>`<button class="btn${d?k===pgPos(x.k)?' ok':c.given===k?' no':'':''}" data-pg="pos" data-i="${k}"${d?' disabled':''}>${t}</button>`).join('')}</div>`;
+  else if(g==='pair')h=`<div class="ppr"><div>${c.l.map(i=>`<button class="btn${c.hit.has(i)?' ok':c.a===i?' sel':''}" data-pg="left" data-i="${i}"${c.hit.has(i)?' disabled':''} aria-pressed="${c.a===i}" lang="en">${esc(x[i].w)}</button>`).join('')}</div><div>${c.r.map(i=>`<button class="btn${c.hit.has(i)?' ok':c.bad===i?' no':''}" data-pg="right" data-i="${i}"${c.hit.has(i)?' disabled':''}>${esc(x[i].m)}</button>`).join('')}</div></div>${d?'<div class="ra"><button class="btn pri" id="pgnext" data-pg="next">Xem kết quả</button></div>':'<p class="tip">Chọn một từ bên trái, rồi chọn nghĩa của nó.</p>'}`;
+  else{const at={};for(const w of x.w)[...w.a].forEach((l,j)=>{const k=(w.r+(w.d?j:0))+'-'+(w.c+(w.d?0:j));at[k]=l});let cells='';for(let r=0;r<x.rows;r++)for(let q=0;q<x.cols;q++){const k=r+'-'+q,n=x.w.find(w=>w.r===r&&w.c===q)?.n;cells+=at[k]?`<div${c.chk?` class="${(c.val[k]||'')===at[k]?'ok':'no'}"`:''}>${n?`<i>${n}</i>`:''}<input data-xk="${k}" maxlength="2" value="${esc(c.chk?at[k]:c.val[k]||'')}"${c.chk?' disabled':''} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Hàng ${r+1}, cột ${q+1}"></div>`:'<div class="off"></div>'}
+    const cl=v=>x.w.filter(w=>w.d===v).map(w=>`<li><b>${w.n}.</b> ${esc(vHide(w.x.m,w.x.w))} <small>(${w.a.length} chữ)</small>${c.chk?` <strong lang="en">${esc(w.x.w)}</strong>`:''}</li>`).join('');h=`<div class="pxw" style="grid-template-columns:repeat(${x.cols},1fr);max-width:${x.cols*42}px">${cells}</div><div class="pcl"><div><h3>Hàng ngang</h3><ul>${cl(0)}</ul></div><div><h3>Hàng dọc</h3><ul>${cl(1)}</ul></div></div><div class="ra">${c.chk?'<button class="btn pri" id="pgnext" data-pg="next">Xem kết quả</button>':'<button class="btn pri" data-pg="xchk">Kiểm tra</button>'}</div>`}
+  e.innerHTML=`<div class="vbar"><button class="ib" data-pg="menu" aria-label="Dừng chơi">×</button><progress max="${PG.q.length}" value="${PG.i+(d?1:0)}"></progress><small>${PG.i+1}/${PG.q.length}</small></div><section class="vcard"><small>${PGS[g][0]}</small>${h}${d&&!['pair','xword'].includes(g)?`<div class="vfb ${c.ok?'ok':'no'}" role="status"><b>${c.ok?'Đúng rồi!':'Chưa đúng'}</b>${!c.ok&&c.given&&g==='listen'?`<p>Bạn gõ: ${esc(c.given)}</p>`:''}<p><strong lang="en">${esc(x.w)}</strong> ${esc(x.p||'')} ${vSay(x.w)}</p><p>${esc(x.m)}</p></div><div class="ra"><button class="btn pri" id="pgnext" data-pg="next">${PG.i+1<PG.q.length?'Tiếp':'Xem kết quả'}</button></div>`:''}</section>`;
+  if(d||c.chk)$('#pgnext')?.focus({preventScroll:true});else if(g==='listen'&&!COARSE)$('#pgans').a.focus();
+}
+function pgEnd(ok,given){const c=PG.cur;if(!c||c.done)return;Object.assign(c,{done:1,ok,given});pgMark(c.x,ok);renderVoc()}
+function pgLetter(l){const c=PG.cur;if(!c||c.done||c.got.has(l)||c.bad.includes(l))return;const w=c.w.toLowerCase();if(w.includes(l))c.got.add(l);else c.bad.push(l);if([...w].every(x=>c.got.has(x)))return pgEnd(true);if(c.bad.length>=6)return pgEnd(false);renderVoc()}
+function pgCell(t){const c=PG.cur,v=t.value.toLowerCase().replace(/[^a-z]/g,'').slice(-1),k=t.dataset.xk;t.value=v;c.val[k]=v;if(!v)return;const [r,q]=k.split('-').map(Number),at=(r,q)=>document.querySelector(`[data-xk="${r}-${q}"]`),w=c.x.w.filter(w=>w.d?q===w.c&&r>=w.r&&r<w.r+w.a.length:r===w.r&&q>=w.c&&q<w.c+w.a.length),m=w.find(w=>w.d===c.dir)||w[0];if(!m)return;c.dir=m.d;(m.d?at(r+1,q):at(r,q+1))?.focus()}
+function pgKey(v){const c=PG.cur,[r,q]=v.target.dataset.xk.split('-').map(Number),go=(a,b,d)=>{const e=document.querySelector(`[data-xk="${a}-${b}"]`);if(e){v.preventDefault();c.dir=d;e.focus()}};if(v.key==='ArrowRight')go(r,q+1,0);else if(v.key==='ArrowLeft')go(r,q-1,0);else if(v.key==='ArrowDown')go(r+1,q,1);else if(v.key==='ArrowUp')go(r-1,q,1);else if(v.key==='Backspace'&&!v.target.value)c.dir?go(r-1,q,1):go(r,q-1,0)}
+function pgCross(list){ // đặt từ dài nhất trước, các từ sau phải cắt ngang ít nhất một chữ và không chạm từ khác
+  const l=[...new Map(list.map(x=>[x.w.toLowerCase(),x])).entries()].map(([a,x])=>({a,x})).sort((p,q)=>q.a.length-p.a.length);if(l.length<3)return null;const G=new Map,at=(r,c)=>G.get(r+','+c),out=[];let B=[0,0,0,0];
+  const put=(o,r,c,d)=>{[...o.a].forEach((h,i)=>{const k=(r+(d?i:0))+','+(c+(d?0:i)),g=G.get(k)||{h,d:new Set};g.d.add(d);G.set(k,g)});out.push({...o,r,c,d});B=[Math.min(B[0],r),Math.min(B[1],c),Math.max(B[2],r+(d?o.a.length-1:0)),Math.max(B[3],c+(d?0:o.a.length-1))]};
+  const can=(a,r,c,d)=>{const y=d?1:0,x=d?0:1,n=a.length;if(at(r-y,c-x)||at(r+y*n,c+x*n)||Math.max(B[2],r+y*(n-1))-Math.min(B[0],r)>10||Math.max(B[3],c+x*(n-1))-Math.min(B[1],c)>10)return 0;let k=0;for(let i=0;i<n;i++){const rr=r+y*i,cc=c+x*i,g=at(rr,cc);if(g){if(g.h!==a[i]||g.d.has(d))return 0;k++}else if(at(rr+x,cc+y)||at(rr-x,cc-y))return 0}return k};
+  put(l[0],0,0,0);for(const o of l.slice(1)){let b=null;for(const [k,g] of G)for(let i=0;i<o.a.length;i++)if(o.a[i]===g.h)for(const d of [0,1]){if(g.d.has(d))continue;const [r0,c0]=k.split(',').map(Number),r=d?r0-i:r0,c=d?c0:c0-i,n=can(o.a,r,c,d);if(n&&(!b||n>b.n))b={r,c,d,n}}if(b)put(o,b.r,b.c,b.d)}
+  if(out.length<3)return null;for(const w of out){w.r-=B[0];w.c-=B[1]}out.sort((a,b)=>a.r-b.r||a.c-b.c);let n=0;const num={};for(const w of out)w.n=num[w.r+','+w.c]||=++n;return {rows:B[2]-B[0]+1,cols:B[3]-B[1]+1,w:out};
+}
+function pgClick(b){
+  const a=b.dataset.pg,i=b.dataset.i,c=PG.cur;
+  if(a==='go')return pgStart(i);if(a==='menu'){PG.v='menu';PG.cur=null;renderVoc();return knTop()}
+  if(a==='next'){PG.cur=null;if(++PG.i>=PG.q.length)PG.v='done';renderVoc();knTop();if(PG.v==='play'&&PG.g==='listen')vSpeak(PG.q[PG.i].w);return}
+  if(!c||c.done)return;if(a==='idk')return pgEnd(false,'');if(a==='let')return pgLetter(i);if(a==='pos')return pgEnd(i===pgPos(c.x.k),i);
+  if(a==='put'){c.used.push(+i);if(c.used.length<c.t.length)return renderVoc();const v=c.used.map(j=>c.t[j]).join('');if(v===c.w.toLowerCase())return pgEnd(true,v);renderVoc();return toast('Chưa đúng thứ tự. Bấm vào chữ ở trên để bỏ ra rồi xếp lại.')}if(a==='unput'){c.used.splice(+i,1);return renderVoc()}
+  if(a==='left'){c.a=+i;c.bad=null;return renderVoc()}
+  if(a==='right'){if(c.a==null)return toast('Bạn chọn một từ bên trái trước nhé.');const l=c.a,ok=l===+i;if(ok){c.hit.add(l);pgMark(c.x[l],!c.miss.has(l));c.a=null;c.bad=null;if(c.hit.size===c.x.length)c.done=1}else{c.miss.add(l);c.bad=+i}return renderVoc()}
+  if(a==='xchk'&&!c.chk){c.chk=true;for(const w of c.x.w)pgMark(w.x,[...w.a].every((l,j)=>c.val[(w.r+(w.d?j:0))+'-'+(w.c+(w.d?0:j))]===l));renderVoc()}
+}
