@@ -1,3 +1,4 @@
 PDF.js (Mozilla): Apache License 2.0, https://github.com/mozilla/pdf.js
 JSZip: MIT, https://stuk.github.io/jszip/
 DOMPurify: Apache License 2.0 hoặc MPL 2.0, https://github.com/cure53/DOMPurify
+core-js: MIT, https://github.com/zloirock/core-js

@@ -8,7 +8,10 @@ const docs=t=>live('docs').filter(d=>t==='clip'?d.type==='clip':d.type!=='clip')
 const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<1e7?1:0).replace('.',',')+' MB';
 const icn=i=>`<svg class="ic" aria-hidden="true"><use href="#i-${i}"/></svg>`;
 const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(Error('net'))};document.head.append(s)});
-async function pdfLib(){if(!pdfjsLib){const u=new URL('lib/',document.baseURI).href,x=ART?'.js':'.mjs';let m;try{m=await import(u+'pdf.min'+x)}catch{throw Error('net')}m.GlobalWorkerOptions.workerSrc=u+'pdf.worker.min'+x;pdfjsLib=m}return pdfjsLib}
+// Trình duyệt đời cũ (máy đọc sách, tablet cũ) thiếu các tính năng PDF.js cần: dùng bản đã hạ cú pháp và có phần bù
+const oldWeb=()=>!(Promise.withResolvers&&Promise.try&&window.AbortSignal?.any&&URL.parse);
+async function pdfLib(){if(!pdfjsLib){const u=new URL('lib/',document.baseURI).href,x=ART?'.js':'.mjs',get=async o=>{const m=await import(u+(o?'old-pdf':'pdf.min')+x);m.GlobalWorkerOptions.workerSrc=u+(o?'old-worker':'pdf.worker.min')+x;return m};
+  try{pdfjsLib=await get(oldWeb())}catch(e){console.warn('pdf lib',e);if(oldWeb())throw Error('net');try{pdfjsLib=await get(true)}catch{throw Error('net')}}}return pdfjsLib}
 async function openPdf(file){
   const L=await pdfLib(),u=new URL('lib/',document.baseURI).href,T=new L.PDFDataRangeTransport(file.size,null);let task;
   T.requestDataRange=(a,z)=>{file.slice(a,z).arrayBuffer().then(b=>T.onDataRange(a,new Uint8Array(b))).catch(e=>{console.error('pdf',e);task?.destroy()})}; // đọc từng phần, sách nặng không đầy bộ nhớ
@@ -51,10 +54,11 @@ async function bookFacts(file,type){
   const d=await openPdf(file);try{const m=(await d.getMetadata().catch(()=>null))?.info||{},p=await d.getPage(1),v0=p.getViewport({scale:1}),v=p.getViewport({scale:400/v0.width}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;try{await p.render({canvas:c,viewport:v}).promise;cover=thumb(c,c.width,c.height)}catch(e){console.warn('cover',e)}
     const t=String(m.Title||'').trim();return {t:/^(untitled|microsoft word|.*\.(docx?|pdf|indd|tex))/i.test(t)?'':t,a:String(m.Author||'').trim(),n:d.numPages,cover}}finally{d.loadingTask.destroy()}
 }
-const openErr=e=>({asset:'File sách này đang nằm riêng trong artifact. Bạn mở artifact một lần, app sẽ chép sách sang chỗ dùng chung.',drm:'Sách này có khoá bản quyền (DRM) nên app không mở được.',password:'File PDF này có mật khẩu. Bạn bỏ mật khẩu rồi thêm lại nhé.',net:'Chưa tải được phần đọc sách. Bạn kiểm tra mạng rồi thử lại.'})[e?.message]||'Không mở được file này. File có thể bị hỏng, hoặc không phải PDF, EPUB.';
+const openErr=e=>({asset:'File sách này đang nằm riêng trong artifact. Bạn mở artifact một lần, app sẽ chép sách sang chỗ dùng chung.',drm:'Sách này có khoá bản quyền (DRM) nên app không mở được.',password:'File PDF này có mật khẩu. Bạn bỏ mật khẩu rồi thêm lại nhé.',net:'Chưa tải được phần đọc sách. Bạn kiểm tra mạng rồi thử lại.',type:'App chỉ đọc được PDF và EPUB, file này là loại khác.',mobi:'Đây là sách Kindle (MOBI, AZW3). App chỉ đọc được PDF và EPUB, bạn đổi sách sang EPUB rồi thêm lại nhé.',blank:'Máy đưa cho app một file trống. Nếu sách nằm trên mây thì bạn tải hẳn về máy rồi chọn lại.'})[e?.message]
+  ||(/InvalidPDF|MissingPDF|FormatError/.test(e?.name)||/zip|^missing|^empty$/i.test(e?.message)?'File sách này bị hỏng hoặc thiếu nội dung.':`Trình duyệt trên máy này không mở được sách. Bạn thử cập nhật trình duyệt, hoặc gửi mình dòng này: ${String(e?.name||'Lỗi')}: ${String(e?.message||'').slice(0,120)} (Chrome ${navigator.userAgent.match(/Chrom\w*\/(\d+)/)?.[1]||'?'})`);
 async function addBooks(files,more){
   let last;for(const f of files)try{
-    toast(`Đang mở "${f.name}"…`);const s=String.fromCharCode(...new Uint8Array(await f.slice(0,1024).arrayBuffer())),type=s.includes('%PDF-')?'pdf':s.startsWith('PK')?'epub':null;if(!type)throw Error('type');
+    toast(`Đang mở "${f.name}"…`);const s=String.fromCharCode(...new Uint8Array(await f.slice(0,1024).arrayBuffer())),type=s.includes('%PDF-')?'pdf':s.startsWith('PK')?'epub':null;if(!type)throw Error(!f.size||!s?'blank':s.slice(60,68)==='BOOKMOBI'?'mobi':'type');
     const id=await bookId(f),old=D.docs.get(id),x=old&&!old.del?null:await bookFacts(f,type);await fileDb('readwrite',o=>o.put(f,id));RD.have?.add(id);
     last=x?{id,type,t:(x.t||f.name.replace(/\.(pdf|epub)$/i,'')).slice(0,200),a:(x.a||'').slice(0,120),n:x.n,cover:x.cover,size:f.size,c:Date.now(),pos:{i:1,f:0},pct:0,marks:[],note:null,u:old?.u,...more}:old;if(x)save('docs',last);
   }catch(e){console.error('add book',e);toast(e?.name==='QuotaExceededError'?'Máy này hết chỗ để giữ file sách.':`"${f.name}": ${openErr(e)}`);if(files.length===1)return}
@@ -99,6 +103,7 @@ async function openDoc(id,choose){
   if(d.type==='clip')return showClip(d);
   const g=++RD.gen,live2=()=>RD.gen===g&&RD.open===d;
   try{let f=await fileDb('readonly',o=>o.get(d.id));if(!live2())return;
+    if(f&&d.cloud&&d.size&&f.size!==d.size)f=null; // bản trên máy tải dở: lấy lại từ tài khoản
     if(!f&&(d.cloud||d.fb&&!ART)){f=await fetchFile(d,t=>{if(live2())$('#rscroll').innerHTML=`<p class="rmsg">Đang tải sách về máy này: ${t}%</p>`});if(!live2())return}
     if(!f){$('#rscroll').innerHTML='<div class="rmsg">'+(d.fb?'<p>Bản web chưa chép xong file sách này sang chỗ dùng chung. Bạn mở bản web một lúc rồi mở lại sách, hoặc chọn file ở đây.</p>':'<p>Máy này chưa có file của sách. Chọn lại đúng file đó, app sẽ mở tiếp chỗ bạn đang đọc.</p>')+'<button class="btn pri" id="ragain">Chọn file</button></div>';$('#ragain').onclick=()=>$('#bookf').click();return}
     RD.lines=new Map;RD.hy=new Set;RD.stat=null;RD.toc=d.toc||[];RD.finding=false;RD.tj=RD.sv=null;

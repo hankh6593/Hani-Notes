@@ -21,5 +21,7 @@ if(!art)await build({entryPoints:[path.join(dir,'firebase-adapter.js')],bundle:t
 
 await build({entryPoints:[path.join(dir,'epub-lib.js')],bundle:true,minify:true,format:'iife',target:'es2021',outfile:web+'/lib/epub.js',nodePaths:[nm],legalComments:'none'});
 const pj=nm+'/pdfjs-dist';for(const f of ['pdf.min.mjs','pdf.worker.min.mjs'])fs.copyFileSync(`${pj}/legacy/build/${f}`,`${web}/lib/${art?f.replace('.mjs','.js'):f}`);
+// Bản cho trình duyệt đời cũ: cùng PDF.js, hạ cú pháp và thêm phần bù; chỉ tải khi trình duyệt thiếu tính năng
+for(const [f,o] of [['pdf','old-pdf'],['pdf.worker','old-worker']])await build({stdin:{contents:`import './old-lib.js';export * from ${JSON.stringify(`${pj}/legacy/build/${f}.mjs`)};`,resolveDir:dir},bundle:true,minify:true,format:'esm',target:'chrome80',outfile:`${web}/lib/${o}${art?'.js':'.mjs'}`,nodePaths:[nm],legalComments:'none',logLevel:'error'});
 for(const d of [...(art?[]:['cmaps']),'standard_fonts','wasm'])fs.cpSync(`${pj}/${d}`,`${web}/lib/${d}`,{recursive:true});
-fs.writeFileSync(web+'/lib/LICENSES.txt','PDF.js (Mozilla): Apache License 2.0, https://github.com/mozilla/pdf.js\nJSZip: MIT, https://stuk.github.io/jszip/\nDOMPurify: Apache License 2.0 hoặc MPL 2.0, https://github.com/cure53/DOMPurify\n');
+fs.writeFileSync(web+'/lib/LICENSES.txt','PDF.js (Mozilla): Apache License 2.0, https://github.com/mozilla/pdf.js\nJSZip: MIT, https://stuk.github.io/jszip/\nDOMPurify: Apache License 2.0 hoặc MPL 2.0, https://github.com/cure53/DOMPurify\ncore-js: MIT, https://github.com/zloirock/core-js\n');

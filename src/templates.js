@@ -1,3 +1,9 @@
+// Vài hàm trình duyệt đời cũ chưa có (Chrome 88 đến 98). Bản ghi của app chỉ gồm dữ liệu JSON nên chép qua JSON là đủ.
+if(!window.structuredClone)window.structuredClone=v=>v===undefined?v:JSON.parse(JSON.stringify(v));
+if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+for(const [n,f] of [['at',function(i){i=Math.trunc(i)||0;return this[i<0?this.length+i:i]}],['findLastIndex',function(f){for(let i=this.length-1;i>=0;i--)if(f(this[i],i,this))return i;return -1}],['findLast',function(f){for(let i=this.length-1;i>=0;i--)if(f(this[i],i,this))return this[i]}]])if(!Array.prototype[n])Object.defineProperty(Array.prototype,n,{value:f,writable:true,configurable:true});
+if(!String.prototype.at)Object.defineProperty(String.prototype,'at',{value:Array.prototype.at,writable:true,configurable:true});
+if(window.AbortSignal&&!AbortSignal.timeout)AbortSignal.timeout=ms=>{const c=new AbortController;setTimeout(()=>c.abort(),ms);return c.signal};
 // Template trang giấy, vẽ lại theo các file PDF. Toạ độ: ngang 1600x1000, dọc 1000x1600.
 const C={ink:'#1b2140',head:'#4d6785',mute:'#7d8aa3',line:'#aebfd6',soft:'#d3dce9',dark:'#8098b8',blue:'#3a4bd0',tint:'#eef0ff'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
