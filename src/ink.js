@@ -1,13 +1,15 @@
 // Bảng vẽ dùng chung cho trang ghi chú và trang sách. Mỗi trang là một bản ghi "ink": {id,note,s:[đối tượng]}.
 // Đối tượng nào cũng có p:[x,y,lực bút,...]:
 //   nét bút {c,w,p,k?,ln?} với k: thiếu = bút máy, 'b' = bút bi, 'c' = thư pháp; ln = các đoạn thẳng (hình khối)
-//   dạ quang {c,w,p,hl:1}; ô chữ {k:'t',t,c,z,w:0,p}; ảnh {k:'i',src,w:0,p}; băng che {k:'m',id,c,w,p}
+//   dạ quang {c,w,p,hl:1}; ô chữ {k:'t',t,c,z,f?,w:0,p} với f là mã phông; ảnh {k:'i',src,w:0,p}; băng che {k:'m',id,c,w,p}
 // Ảnh nằm ở bản ghi ink riêng {id:'img_…',note,s:[],d:'data:image/…'} để không làm nặng trang.
 const T=Object.assign({tool:'pen',pi:0,hi:0,pens:[{k:'f',c:'#1b2140',w:2.4},{k:'b',c:'#2f5fd0',w:2.2},{k:'b',c:'#d42f2f',w:2.2},{k:'c',c:'#12805c',w:5}],
   hls:[{c:'#ffd84d',w:24},{c:'#8fe3b0',w:24},{c:'#ffb0c8',w:24},{c:'#9fd0ff',w:24}],straight:false,erPart:false,erW:11,shape:'auto',tapeC:'#8fdcc0',tapeW:34,textC:'#1b2140',textZ:26,steady:1,penOnly:false,penAsked:false},
   (()=>{try{return JSON.parse(localStorage.getItem('congcu'))||{}}catch{return {}}})());
 if(!T.pens?.length||!T.hls?.length)Object.assign(T,{pens:[{k:'f',c:'#1b2140',w:2.4}],hls:[{c:'#ffd84d',w:24}]});
 T.pi=Math.min(T.pi,T.pens.length-1);T.hi=Math.min(T.hi,T.hls.length-1);
+const FN={be:['Be Vietnam','"Be Vietnam Pro",sans-serif'],nu:['Nunito','Nunito,sans-serif'],pa:['Patrick Hand','"Patrick Hand",sans-serif'],ma:['Mali','Mali,sans-serif'],lo:['Lora','Lora,serif'],da:['Dancing Script','"Dancing Script",cursive']}; // phông cho ô chữ: s.f, thiếu = be
+const fontOf=f=>(Object.hasOwn(FN,f)?FN[f]:FN.be)[1];if(!Object.hasOwn(FN,T.textF))T.textF='be';
 const saveT=()=>{try{localStorage.setItem('congcu',JSON.stringify({...T,clip:undefined}))}catch{}};
 const HIST=new Map,OPEN=new Set; // lịch sử hoàn tác theo trang; băng che đang mở
 let act=null; // bảng vẽ dùng gần nhất: hoàn tác, dán và thao tác vùng chọn áp dụng cho bảng này
@@ -34,7 +36,7 @@ function objEl(s,B){ // ô chữ, ảnh, băng che là phần tử thật, để
   if(s.k==='m'){const l=Math.hypot(p[3]-p[0],p[4]-p[1]);e.style.cssText=`left:${p[0]}px;top:${p[1]-s.w/2}px;width:${l}px;height:${s.w}px;transform-origin:0 50%;transform:rotate(${Math.atan2(p[4]-p[1],p[3]-p[0])}rad)`;e.style.setProperty('--c',s.c);
     e.classList.toggle('open',OPEN.has(s.id));e.onclick=()=>{flip(s);e.classList.toggle('open',OPEN.has(s.id))};return e}
   e.style.left=p[0]+'px';e.style.top=p[1]+'px';
-  if(s.k==='t'){e.textContent=s.t;e.style.color=s.c;e.style.fontSize=s.z+'px';if(B)e.style.maxWidth=Math.max(120,B.w-p[0])+'px'}
+  if(s.k==='t'){e.textContent=s.t;e.style.color=s.c;e.style.fontSize=s.z+'px';if(s.f)e.style.fontFamily=fontOf(s.f);if(B)e.style.maxWidth=Math.max(120,B.w-p[0])+'px'}
   else{const d=D.ink.get(s.src)?.d;if(/^data:image\/(jpeg|png|webp);base64,/.test(d||''))e.src=d;e.alt='';e.draggable=false;e.style.width=p[3]-p[0]+'px';e.style.height=p[4]-p[1]+'px'}
   return e;
 }
@@ -193,14 +195,14 @@ function Board(o){
   }
   function coast(){let {x,y}=v,t=performance.now();const step=n=>{const d=Math.min(40,n-t);t=n;sc.scrollLeft-=x*d;sc.scrollTop-=y*d;const k=Math.exp(-d/320);x*=k;y*=k;if(Math.hypot(x,y)>.03)glide=requestAnimationFrame(step)};glide=requestAnimationFrame(step)} // nhấc tay thì trang trôi thêm một chút
   function edit(s,x,y){
-    const el=objEl(s||{k:'t',t:'',c:T.textC,z:T.textZ,p:[r1(x),r1(Math.max(0,y-T.textZ*.7)),0,0,0,0]},B);el.classList.add('edit');el.contentEditable='plaintext-only';if(el.contentEditable!=='plaintext-only')el.contentEditable='true';el.spellcheck=false;
+    const el=objEl(s||{k:'t',t:'',c:T.textC,z:T.textZ,f:T.textF,p:[r1(x),r1(Math.max(0,y-T.textZ*.7)),0,0,0,0]},B);el.classList.add('edit');el.contentEditable='plaintext-only';if(el.contentEditable!=='plaintext-only')el.contentEditable='true';el.spellcheck=false;
     let fin=false;const done=()=>{if(fin)return;fin=true;const t=el.innerText.replace(/\n$/,''),w=el.offsetWidth,h=el.offsetHeight;ed=null;el.remove();
-      const l=el.offsetLeft,p=s?s.p:[parseFloat(el.style.left),parseFloat(el.style.top)],z=parseFloat(el.style.fontSize),c=el._c||s?.c||T.textC;
-      if(t.trim()&&(t!==s?.t||z!==s.z||c!==s.c))B.commit([{k:'t',t,c,z,w:0,p:[p[0],p[1],0,r1(p[0]+w),r1(p[1]+h),0]}],s?[s]:[]);else if(!t.trim()&&s)B.commit([],[s]);B.draw();toolbar()};
+      const l=el.offsetLeft,p=s?s.p:[parseFloat(el.style.left),parseFloat(el.style.top)],z=parseFloat(el.style.fontSize),c=el._c||s?.c||T.textC,f=el._f||s?.f||(s?'be':T.textF);
+      if(t.trim()&&(t!==s?.t||z!==s.z||c!==s.c||f!==(s.f||'be')))B.commit([{k:'t',t,c,z,...(f==='be'?{}:{f}),w:0,p:[p[0],p[1],0,r1(p[0]+w),r1(p[1]+h),0]}],s?[s]:[]);else if(!t.trim()&&s)B.commit([],[s]);B.draw();toolbar()};
     ed={el,s,done};el.onblur=()=>setTimeout(()=>{if(!document.activeElement?.closest?.('#inkbar,#pop'))done()},0);el.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')done()};el.onpointerdown=e=>e.stopPropagation();
     B.draw();el.focus();const r=document.createRange();r.selectNodeContents(el);r.collapse(false);getSelection().removeAllRanges();getSelection().addRange(r);toolbar();
   }
-  B.style=(c,z)=>{if(ed){if(c){ed.el.style.color=c;ed.el._c=c}if(z)ed.el.style.fontSize=z+'px';ed.el.focus();return true}return false};
+  B.style=(c,z,f)=>{if(ed){if(f){ed.el.style.fontFamily=fontOf(f);ed.el._f=f}if(c){ed.el.style.color=c;ed.el._c=c}if(z)ed.el.style.fontSize=z+'px';ed.el.focus();return true}return false};
   base.addEventListener('pointerdown',down);base.addEventListener('contextmenu',e=>{e.preventDefault();if(!st)ctx=e.timeStamp});base.addEventListener('pointermove',move);base.addEventListener('pointerup',up);base.addEventListener('pointercancel',up);base.addEventListener('contextmenu',e=>e.preventDefault());
   if(!o.note)new ResizeObserver(()=>{if(!st&&!ed)B.fit()}).observe(sc);
   return B;
@@ -240,7 +242,7 @@ function toolbar(){
   else if(t==='lasso')x=T.clip?btn('Dán','paste'):'<span class="tip">Khoanh quanh nét muốn chọn, hoặc chạm vào nó</span>';
   else if(t==='wand')x=`<span class="tip">Khoanh quanh câu hỏi hoặc đoạn khó, ${wandAI()} trả lời ngay bên dưới</span>`;
   else if(t==='shape')x=seg([['auto','Tự nhận hình','auto'],['line','Đường thẳng','straight'],['arrow','Mũi tên','arrow'],['rect','Hình chữ nhật','rect'],['ell','Hình tròn','ell']],T.shape,'shape')+dots(['#1b2140','#d42f2f','#2f5fd0','#12805c'],T.pens[T.pi].c,'penc');
-  else if(t==='text')x=btn('A−','tz-')+btn('A+','tz+')+dots(['#1b2140','#d42f2f','#2f5fd0','#12805c'],T.textC,'textc');
+  else if(t==='text')x=btn('A−','tz-')+btn('A+','tz+')+btn('Phông: '+FN[T.textF][0],'tfont')+dots(['#1b2140','#d42f2f','#2f5fd0','#12805c'],T.textC,'textc');
   else if(t==='tape')x=dots(TSW,T.tapeC,'tapec')+seg([[24,'Mảnh'],[34,'Vừa'],[56,'Dày']],T.tapeW,'tapew')+(act?.list().some(s=>s.k==='m')?btn(act.list().some(s=>s.k==='m'&&!OPEN.has(s.id))?'Mở hết':'Che hết','tapes'):'');
   if(!sel)x+=favBtn();drawFavs();
   if(x!==barKey){barKey=x;$('#opts').innerHTML=x}
@@ -330,7 +332,7 @@ function doOpt(b){
     case 'straight':T.straight=!T.straight;break;case 'erpart':T.erPart=v==='true';break;case 'erw':T.erW=+v;break;case 'shape':T.shape=v;break;case 'penc':(T.tool==='hl'?T.hls[T.hi]:T.pens[T.pi]).c=v;break;
     case 'tapec':T.tapeC=v;break;case 'tapew':T.tapeW=+v;break;
     case 'tapes':{const l=B.list().filter(s=>s.k==='m'),o=l.some(s=>!OPEN.has(s.id));l.forEach(s=>o?OPEN.add(s.id):OPEN.delete(s.id));B.draw();break}
-    case 'textc':T.textC=v;B?.style(v);break;case 'tz-':case 'tz+':T.textZ=Math.max(12,Math.min(90,T.textZ+(a==='tz+'?4:-4)));B?.style(0,T.textZ);break;
+    case 'tfont':{const k=Object.keys(FN);T.textF=k[(k.indexOf(T.textF)+1)%k.length];B?.style(0,0,T.textF);break}case 'textc':T.textC=v;B?.style(v);break;case 'tz-':case 'tz+':T.textZ=Math.max(12,Math.min(90,T.textZ+(a==='tz+'?4:-4)));B?.style(0,T.textZ);break;
     case 'clear':{const l=B.list();if(l.length){B.commit([],[...l]);B.draw();toast('Đã xoá nét trên trang này',()=>B.undo())}break}
     case 'selc':B.recolor(v);return;case 'del':B.erase();return;
     case 'copy':T.clip=structuredClone(B.sel.now);B.unsel();inkOpts=true;toast('Đã chép. Mở trang muốn dán, chọn công cụ khoanh rồi bấm Dán.');break;

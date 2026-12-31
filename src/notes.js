@@ -19,7 +19,7 @@ function search(q){
   const toks=[...new Set(foldS(q).split(/\s+/).filter(Boolean))];if(!toks.length)return null;const res=[];
   for(const n of live('notes')){
     const src=[{s:plainName(n),w:'Tên ghi chú',p:0,top:3},{s:n.kw||'',w:'Từ khoá',p:0,top:2}];
-    n.pages.forEach((p,i)=>{for(const k in p.f)if(typeof p.f[k]==='string')src.push({s:p.f[k],w:'Trang '+(i+1),p:i,k,top:0});const h=handOf(p);if(h)src.push({s:h,w:`Viết tay, trang ${i+1}`,p:i,top:0})});
+    n.pages.forEach((p,i)=>{for(const k in p.f)if(typeof p.f[k]==='string')src.push({s:p.f[k],w:'Trang '+(i+1),p:i,k,top:0});for(const s of D.ink.get(p.id)?.s||[])if(s.k==='t'&&s.t)src.push({s:s.t,w:'Trang '+(i+1),p:i,top:0});const h=handOf(p);if(h)src.push({s:h,w:`Viết tay, trang ${i+1}`,p:i,top:0})});
     for(const x of src)x.f=foldS(x.s);
     if(!toks.every(t=>src.some(x=>x.f.includes(t))))continue;
     const hits=src.filter(x=>toks.some(t=>x.f.includes(t)));for(const x of hits)x.sc=x.top+toks.filter(t=>x.f.includes(t)).length*4;
