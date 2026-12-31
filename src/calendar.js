@@ -78,7 +78,7 @@ function renderCal(){
     for(let d=first,i=0;d<=last||i%7;d=addD(d,1),i++){
       const l=ts.filter(t=>t.date===d).sort((a,b)=>(a.start??-1)-(b.start??-1));
       h+=`<div class="mcell ${d===today()?'today':''} ${day(d).getMonth()!==at.getMonth()?'dim':''}" data-d="${d}"><button data-day="${d}">${day(d).getDate()}</button>${l.slice(0,3).map(chip).join('')}${l.length>3?`<button class="more" data-day="${d}">${l.length-3} việc nữa</button>`:''}</div>`}
-    box.innerHTML=h+'</div>';lastKey='';return;
+    box.innerHTML=h+'</div>';lastKey='';ciPlace();return;
   }
   const ds=days(),old=$('#grid')?.scrollTop,key=cal.view;
   $('#when').textContent=cal.view==='day'?`${DOW[at.getDay()]}, ${dm(cal.at)}/${at.getFullYear()}`:day(ds[0]).getMonth()===day(ds[6]).getMonth()?`${day(ds[0]).getDate()} – ${day(ds[6]).getDate()} tháng ${day(ds[6]).getMonth()+1}`:`${dm(ds[0])} – ${dm(ds[6])}`;
@@ -87,7 +87,7 @@ function renderCal(){
    <small>Cả ngày</small>${ds.map(d=>`<div class="allday" data-d="${d}">${ts.filter(t=>t.date===d&&t.start==null).map(chip).join('')}</div>`).join('')}</div>
    <div class="hours" ${col}><div class="gut">${Array.from({length:23},(_,i)=>`<small style="top:${(i+1)*HH}px">${pad(i+1)}:00</small>`).join('')}</div>
    ${ds.map(d=>`<div class="col ${d===today()?'today':''}" data-d="${d}">${layout(ts.filter(t=>t.date===d&&t.start!=null)).map(g=>`<div class="ev ${cls(g.t)} ${g.t.est<45?'short':''}" tabindex="0" role="button" data-id="${esc(g.t.id)}" style="top:${g.s/60*HH}px;height:${Math.max(g.t.est,25)/60*HH-2}px;left:${g.c/g.n*100}%;width:calc(${100/g.n}% - 3px)">${g.t.ev?'':check(g.t)}<strong style="-webkit-line-clamp:${Math.max(1,Math.floor((Math.max(g.t.est,25)/60*HH-20)/17))}">${esc(g.t.t)}</strong><small>${span(g.s,g.s+g.t.est)}</small>${g.t.done||g.t.ev?'':'<button class="next" data-a="delay" title="Dời sang hôm sau">Mai</button>'}<span class="rs"></span></div>`).join('')}</div>`).join('')}</div></div>`;
-  $('#grid').scrollTop=key===lastKey&&old!=null?old:Math.max(0,(Math.min(new Date().getHours(),15)-1.5))*HH;lastKey=key;nowLine();
+  $('#grid').scrollTop=key===lastKey&&old!=null?old:Math.max(0,(Math.min(new Date().getHours(),15)-1.5))*HH;lastKey=key;nowLine();ciPlace();
 }
 function nowLine(){
   $('#now')?.remove();const c=document.querySelector('.col.today');if(!c)return;const n=new Date,e=document.createElement('div');e.id='now';e.style.top=(n.getHours()*60+n.getMinutes())/60*HH+'px';c.append(e);
@@ -136,6 +136,7 @@ function dragEnd(e,cancel){
 }
 const newTask=o=>({id:uid(),t:'',note:'',urgent:false,due:null,est:30,date:null,start:null,done:false,doneAt:null,delays:0,src:'me',c:Date.now(),...o});
 let editing=null;
+const newAt=(c,y)=>editTask(newTask({date:c.dataset.d,start:c.classList.contains('col')?Math.floor((y-c.getBoundingClientRect().top)/HH*2)*30:null})); // bấm vào ô trống
 function editTask(t){
   editing=t;const f=$('#tform');f.reset();const isNew=!D.tasks.has(t.id);
   kind(!!t.ev,isNew);f.area.value=t.area||'';f.area.options[0].textContent=t.t?`Tự đoán: ${areaName(areaOf({...t,area:null}))}`:'Tự đoán';f.en.value=t.en||'';f.rem.value=t.rem??'';f.tags.value=(t.tags||[]).join(', ');f.t.value=t.t;f.note.value=t.note||'';f.due.value=t.due||'';f.est.value=t.est;f.date.value=t.date||'';f.start.value=t.start!=null?hm(t.start):'';
@@ -165,7 +166,7 @@ function initCal(){
     if(t){if(a==='done')return toggleDone(t);if(a==='delay')return delay(t);return editTask(t)}
     const d=e.target.closest('[data-day]')?.dataset.day;if(d){cal.view='day';cal.at=d;return renderCal()}
     const c=e.target.closest('.col,.allday,.mcell');if(!c)return;
-    editTask(newTask({date:c.dataset.d,start:c.classList.contains('col')?Math.floor((e.clientY-c.getBoundingClientRect().top)/HH*2)*30:null}));
+    newAt(c,e.clientY);
   });
   $('#views').onclick=e=>{const v=e.target.dataset.v;if(v){cal.view=v;renderCal()}};
   const move=n=>{if(cal.view==='month'){const d=day(cal.at);cal.at=iso(new Date(d.getFullYear(),d.getMonth()+n,1))}else cal.at=addD(cal.at,n*(cal.view==='day'?1:7));renderCal()};
