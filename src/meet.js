@@ -114,7 +114,7 @@ ${full}`,'meet');
 const mtPlain=(r,all)=>{const m=r.mt;return [m.sum&&'TÓM TẮT\n'+m.sum,m.dec?.length&&'ĐÃ CHỐT\n'+m.dec.map(x=>'- '+x).join('\n'),m.td?.length&&'VIỆC CẦN LÀM\n'+m.td.map(x=>`- ${x.t}${x.w?` (${x.w})`:''}${x.d?`, ${dm(x.d)}${x.s?' lúc '+x.s:''}`:''}${x.due?`, hạn ${dm(x.due)}`:''}`).join('\n'),m.n&&'GHI THÊM\n'+m.n,all&&m.x.length&&'TOÀN BỘ LỜI\n'+mtText(r)].filter(Boolean).join('\n\n')};
 function mtNote(r){
   const b=D.books.get('book0')&&!D.books.get('book0').del?D.books.get('book0'):books()[0];if(!b)return toast('Bạn tạo một sổ ghi chú trước nhé.');const n=makeNote(b.id,'linev',1);n.name=r.mt.t;n.pages=[];
-  const f=template('linev').fields.filter(f=>f.kind==='area').sort((a,b)=>b.w*b.h-a.w*a.h)[0],max=Math.floor(f.h/f.rh)-1,rows=s=>wrapText(s,f.w-12,Math.min(22,f.rh*.58)).length||1;
+  const f=template('linev').fields.filter(f=>f.kind==='area').sort((a,b)=>b.w*b.h-a.w*a.h)[0],max=Math.floor(f.h/f.rh)-1,fz=areaFit(f),rows=s=>(wrapText(s,f.w-12,fz.z).length||1)*fz.n;
   let cur=[],h=0;const put=()=>{if(cur.length)n.pages.push({id:uid(),tpl:'linev',f:{[f.k]:cur.join('\n')}});cur=[];h=0};
   for(const l of mtPlain(r,true).split('\n').flatMap(s=>s.length>500?s.match(/[\s\S]{1,500}(?:\s|$)|\S{1,500}/g).map(x=>x.trim()):[s])){const k=rows(l);if(h+k>max)put();cur.push(l);h+=k}put();
   save('notes',n);toast(`Đã đưa vào sổ ${b.n}, ${n.pages.length} trang`,()=>{n.del=1;save('notes',n);renderSide();if(N.note===n)N.note=null},['Mở',()=>{show('note');openNote(n.id)}]);

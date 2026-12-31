@@ -25,6 +25,7 @@ onRemote=got=>{ // dữ liệu đổi từ tab khác hoặc máy khác
   if(got.some(g=>g[1]==='menu')){navDraw();if($('#navdlg').open)navRows()}
   if(got.some(g=>['days','docs','notes','tasks'].includes(g[0])))renderLinks();
   if(got.some(g=>g[0]==='tasks'||g[0]==='plans')){if(!drag&&!$('#calpage').hidden)renderCal();if(!pd)renderPlans()}
+  if(got.some(g=>g[1]==='kieu'))richStyled();
   skyChanged();pnChanged();for(const [s,id] of got)pastSeen(s,D[s].get(id));pastChanged();
   const inks=got.filter(g=>g[0]==='ink').map(g=>g[1]);for(const id of inks)HIST.delete(id); // nét đã đổi nên bỏ lịch sử hoàn tác cũ
   if(N.note){const cur=pg()?.id,n=D.notes.get(N.note.id);N.note=n&&!n.del?n:null;if(N.note){const i=n.pages.findIndex(p=>p.id===cur);N.page=i>=0?i:Math.min(N.page,n.pages.length-1)}}
@@ -50,7 +51,7 @@ if(!ART&&(location.protocol==='https:'||location.hostname==='localhost')){ // b�
   initMore();navInit();initFind();initLearn();
   $('#bopen').onclick=()=>{backupInfo();$('#bdlg').showModal()};$('#bclose').onclick=()=>$('#bdlg').close();
   $('#bsave').onclick=async()=>{if(!await saveFile(`lich-ghi-chu-${today()}.json`,backupJSON(),'application/json'))return;await meta('backup',Date.now());backupInfo()};
-  $('#bload').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const r=restoreJSON(await f.text());await flush();if(N.note){N.note=D.notes.get(N.note.id);if(N.note.del)N.note=null;else N.page=Math.min(N.page,N.note.pages.length-1)}HIST.clear();$('#bdlg').close();show(document.body.dataset.page);toast(`Đã gộp ${r.n} mục từ file sao lưu${r.bad?`, bỏ qua ${r.bad} mục hỏng`:''}.`)}catch(x){toast('Không đọc được file: '+(x instanceof SyntaxError?'file bị hỏng.':x.message))}};
+  $('#bload').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const r=restoreJSON(await f.text());await flush();if(N.note){N.note=D.notes.get(N.note.id);if(N.note.del)N.note=null;else N.page=Math.min(N.page,N.note.pages.length-1)}HIST.clear();richStyled();$('#bdlg').close();show(document.body.dataset.page);toast(`Đã gộp ${r.n} mục từ file sao lưu${r.bad?`, bỏ qua ${r.bad} mục hỏng`:''}.`)}catch(x){toast('Không đọc được file: '+(x instanceof SyntaxError?'file bị hỏng.':x.message))}};
   // Giao diện: kieu = cute | pro. Dễ thương giữ màu ở mau, Chuyên nghiệp giữ nền ở nen (sang | toi | may), nên đổi qua lại không mất lựa chọn cũ
   const LK={},lk=(k,v)=>{if(v===undefined){try{return LK[k]??localStorage.getItem(k)}catch{return LK[k]}}LK[k]=v;try{localStorage.setItem(k,v)}catch{}};
   const theme=()=>{skinOn(LK);const e=document.documentElement.dataset,pro=e.kieu==='pro',on=(q,k,v)=>document.querySelectorAll(q+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===v));

@@ -57,7 +57,7 @@ function capIntoNote(r,n){
   const c=r.cap,x=(c.x||'').trim(),pic=c.img||c.ink,old=structuredClone(n.pages),last=()=>n.pages.at(-1),add=tpl=>{const p={id:uid(),tpl,f:{}};n.pages.push(p);return p};let undoInk=()=>{};
   if(isMind(n)){const im=c.img||[];for(const id of im){const o=D.ink.get(id);if(o){o.note=n.id;save('ink',o)}}if(x||c.ink||im[0])mindInto(n,x,{...(c.ink?.s.length?{k:{s:c.ink.s}}:{}),...(im[0]?{g:im[0]}:{})});for(const id of im.slice(1))mindInto(n,'',{g:id})}
   else if(!pic){
-    const ar=p=>template(p.tpl).fields.filter(f=>f.kind==='area').sort((a,b)=>b.w*b.h-a.w*a.h)[0],fits=(f,v)=>v.split('\n').reduce((s,l)=>s+wrapText(l,f.w-12,Math.min(22,f.rh*.58)).length,0)<=Math.floor(f.h/f.rh);
+    const ar=p=>template(p.tpl).fields.filter(f=>f.kind==='area').sort((a,b)=>b.w*b.h-a.w*a.h)[0],fits=(f,v)=>v.split('\n').reduce((s,l)=>s+wrapText(l,f.w-12,areaFit(f).z).length*areaFit(f).n,0)<=Math.floor(f.h/f.rh);
     let p=last(),f=ar(p),v=f&&[(p.f[f.k]||'').trimEnd(),x].filter(Boolean).join('\n');if(!f||D.ink.get(p.id)?.s.length||!fits(f,v)){p=add(f?p.tpl:'linev');f=ar(p);v=x}p.f[f.k]=v;
   }else{
     const W=1000,items=[];let p=last(),had=D.ink.get(p.id),l=p.tpl==='blank'?had?.s||[]:null,y=l?.length?bounds(l)[3]+30:60;const H=template('blank').h,B=template('blank').w;

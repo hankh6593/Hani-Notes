@@ -6,7 +6,7 @@
    Trong máy, một ô là các dòng [{p:kiểu đoạn, r:[[chữ, kiểu]], e:kiểu chờ của dòng trống}]. */
 const RT={el:null,a:0,b:0,back:false,pop:''};
 const RHEX=/^#[0-9a-f]{6}$/i,RZW=/\u200b/g,isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
-function okRun(s,cell){const o={};if(!isO(s))return o;for(const k of ['b','i','u','s'])if(s[k])o[k]=1;for(const k of ['c','h'])if(RHEX.test(s[k]))o[k]=s[k].toLowerCase();if(Object.hasOwn(FN,s.f)&&s.f!=='be')o.f=s.f;if(!cell&&Number.isFinite(s.z)&&s.z>=8&&s.z<=96)o.z=s.z;return o}
+function okRun(s,cell){const o={};if(!isO(s))return o;for(const k of ['b','i','u','s'])if(s[k])o[k]=1;else if(s[k]===0&&(k==='b'||k==='i'))o[k]=0;for(const k of ['c','h'])if(RHEX.test(s[k]))o[k]=s[k].toLowerCase();if(Object.hasOwn(FN,s.f))o.f=s.f;if(!cell&&Number.isFinite(s.z)&&s.z>=8&&s.z<=96)o.z=s.z;return o}
 function okPar(p,cell){const o={};if(cell||!isO(p))return o;if([1,2,3].includes(p.h))o.h=p.h;if(p.l==='b'||p.l==='n')o.l=p.l;if(Number.isInteger(p.d)&&p.d>0)o.d=Math.min(6,p.d);if(p.a==='c'||p.a==='r')o.a=p.a;return o}
 const keyS=s=>Object.keys(s).sort().map(k=>k+s[k]).join(),lineT=l=>l.r.map(x=>x[0]).join(''),textOf=ls=>ls.map(lineT).join('\n');
 function tidyRuns(r){const o=[];for(const [t,s] of r){if(!t)continue;const l=o[o.length-1];if(l&&keyS(l[1])===keyS(s))l[0]+=t;else o.push([t,s])}return o}
@@ -34,14 +34,20 @@ function swapText(ls,v){ // chữ bị thay từ bên ngoài (chép đoạn sác
 }
 /* Dựng ra trang. Chiều cao mỗi dòng luôn là bội số của dòng kẻ, nên chữ to vẫn nằm trên dòng kẻ */
 const HZ=[1,1.7,1.3,1.1],baseZ=f=>Math.min(22,f.rh*.58);
-const runCss=s=>[s.b&&'font-weight:700',s.i&&'font-style:italic',(s.u||s.s)&&`text-decoration:${s.u?'underline ':''}${s.s?'line-through':''}`,s.c&&'color:'+s.c,s.h&&'background-color:'+s.h,s.f&&'font-family:'+fontOf(s.f),s.z&&`font-size:${s.z}px`].filter(Boolean).join(';');
-function lineEls(ls,f){
+const runCss=s=>[s.b?'font-weight:700':s.b===0&&'font-weight:500',s.i?'font-style:italic':s.i===0&&'font-style:normal',(s.u||s.s)&&`text-decoration:${s.u?'underline ':''}${s.s?'line-through':''}`,s.c&&'color:'+s.c,s.h&&'background-color:'+s.h,s.f&&'font-family:'+fontOf(s.f),s.z&&`font-size:${s.z}px`].filter(Boolean).join(';');
+/* Kiểu của người dùng: bản ghi 'kieu' trong kho days, ks={0: chữ thường, 1-3: tiêu đề}, dùng chung cho mọi ghi chú và đồng bộ như dữ liệu khác.
+   Chữ được định dạng riêng thì phần riêng đó thắng; b:0, i:0 nghĩa là bỏ đậm, nghiêng của kiểu. */
+const okSty=(v,h)=>{const o={...(h?{b:1}:{}),...okRun(v)};delete o.h;return o};
+const styles=()=>{const r=D.days.get('kieu'),k=r&&!r.del&&isO(r.ks)?r.ks:{};return HZ.map((_,h)=>okSty(k[h],h))};
+const styZ=(y,h,f)=>y.z||r1(baseZ(f)*HZ[h]),rowsOf=(z,f)=>Math.max(1,Math.ceil(z*1.2/f.rh-.02));
+const areaFit=f=>{const y=styles()[0],z=styZ(y,0,f);return {z,n:rowsOf(z,f)}}; // cỡ chữ thường và số dòng kẻ nó chiếm, để tính một trang chứa được bao nhiêu
+function lineEls(ls,f,Y=styles()){
   const cell=f.kind==='cell',base=cell?0:baseZ(f),num=[];
   return ls.map(l=>{
-    const e=document.createElement('div'),p=l.p,d=p.d||0;e.className='ln';if(Object.keys(p).length)e.dataset.p=JSON.stringify(p);
+    const e=document.createElement('div'),p=l.p,d=p.d||0,Q=Y[p.h||0],q=runCss({...Q,z:0});e.className='ln';if(cell)e.style.cssText=q;if(Object.keys(p).length)e.dataset.p=JSON.stringify(p);
     if(p.l==='n'){num.length=d+1;num[d]=(num[d]||0)+1;e.dataset.n=(d%2?String.fromCharCode(97+(num[d]-1)%26):num[d])+'.'}else if(p.l){num.length=Math.min(num.length,d+1);if(num.length>d)num[d]=0;e.dataset.n='•◦▪'[d%3]}else num.length=0;
-    if(!cell){const hz=r1(base*HZ[p.h||0]),z=Math.max(...(l.r.length?l.r.map(x=>x[1].z||hz):[l.e?.z||hz])),k=Math.max(1,Math.ceil(z*1.2/f.rh-.02)),pad=(p.l?1.5:0)+d*1.5,y=r1((k-1)*f.rh/2-(z-base)*.35*(k>1?1:.6));
-      e.style.cssText=[k>1?`line-height:${r1(k*f.rh)}px`:'',p.h?`font-size:${hz}px;font-weight:700`:'',y?`top:${y}px`:'',pad?`padding-left:${r1(pad*base)}px`:'',p.a?`text-align:${p.a==='c'?'center':'right'}`:''].filter(Boolean).join(';')}
+    if(!cell){const hz=styZ(Q,p.h||0,f),z=Math.max(...(l.r.length?l.r.map(x=>x[1].z||hz):[l.e?.z||hz])),k=rowsOf(z,f),pad=(p.l?1.5*hz:0)+d*1.5*base,y=r1((k-1)*f.rh/2-(z-base)*.35*(k>1?1:.6));
+      e.style.cssText=[k>1?`line-height:${r1(k*f.rh)}px`:'',p.h||Q.z?`font-size:${hz}px`:'',q,y?`top:${y}px`:'',pad?`padding-left:${r1(pad)}px`:'',p.a?`text-align:${p.a==='c'?'center':'right'}`:''].filter(Boolean).join(';')}
     const run=(t,s)=>{if(!Object.keys(s).length)return document.createTextNode(t);const x=document.createElement('span');x.dataset.s=JSON.stringify(s);x.style.cssText=runCss(s);x.append(t);return x};
     if(l.r.length)for(const [t,s] of l.r)e.append(run(t,s));else{const br=document.createElement('br');if(l.e&&Object.keys(l.e).length){e.append(run('\u200b',l.e))}else e.append(br)}
     return e});
@@ -162,14 +168,15 @@ function richOn(){ // ô đang gõ, đưa con trỏ về chỗ cũ nếu vừa b
 }
 function richRun(fn){ // áp dụng cho phần đang chọn, hoặc cho chữ sắp gõ
   const e=richOn();if(!e)return;if(e._c){e._c=false;richSync(e)}const {a,b}=RT;
-  if(a!==b){let at=0;const ls=e.lines.map(l=>{const r=[];for(const [t,s] of l.r){const x=Math.max(0,Math.min(t.length,a-at)),y=Math.max(0,Math.min(t.length,b-at));r.push([t.slice(0,x),s],[t.slice(x,y),okRun(fn({...s}),e.cell)],[t.slice(y),s]);at+=t.length}at++;return {...l,r:tidyRuns(r)}});return richDo(e,ls,a,b)}
-  const s=okRun(fn({...nowStyle(e)}),e.cell),[i,c]=lineAt(e.lines,a),l=e.lines[i];
+  if(a!==b){const Y=styles();let at=0;const ls=e.lines.map(l=>{const r=[];for(const [t,s] of l.r){const x=Math.max(0,Math.min(t.length,a-at)),y=Math.max(0,Math.min(t.length,b-at));r.push([t.slice(0,x),s],[t.slice(x,y),okRun(fn({...s},Y[l.p.h||0]),e.cell)],[t.slice(y),s]);at+=t.length}at++;return {...l,r:tidyRuns(r)}});return richDo(e,ls,a,b)}
+  const s=okRun(fn({...nowStyle(e)},paraSty(e)),e.cell),[i,c]=lineAt(e.lines,a),l=e.lines[i];
   if(!l.r.length){e.show(e.lines.map((x,k)=>k===i?{...x,e:s}:x),a);return richBar()}
   const [L,R]=cutLines([l],c),box=e.childNodes[i],w=lineEls([{...l,r:L[0].r}],e._f)[0],z=lineEls([{...l,r:R[0].r}],e._f)[0],g=document.createElement('span');if(!L[0].r.length)w.replaceChildren();
   g.textContent='\u200b';g.dataset.s=JSON.stringify(s);g.style.cssText=runCss(s);box.replaceChildren(...w.childNodes,g,...(R[0].r.length?z.childNodes:[]));getSelection().collapse(g.firstChild,1);richBar();
 }
-function richHas(k){const e=RT.el,{a,b}=RT;if(a===b)return !!nowStyle(e)[k];let at=0,any=false;for(const l of e.lines){for(const [t,s] of l.r){if(at<b&&at+t.length>a){any=true;if(!s[k])return false}at+=t.length}at++}return any}
-function richToggle(k){if(!richOn())return;const on=richHas(k);richRun(s=>{if(on)delete s[k];else s[k]=1;return s})}
+const paraSty=(e,Y=styles())=>Y[e.lines[lineAt(e.lines,RT.a)[0]].p.h||0],fullStyle=e=>({...paraSty(e),...nowStyle(e)}); // kiểu của đoạn cộng phần định dạng riêng
+function richHas(k){const e=RT.el,{a,b}=RT;const Y=styles();if(a===b)return !!fullStyle(e)[k];let at=0,any=false;for(const l of e.lines){const y=Y[l.p.h||0];for(const [t,s] of l.r){if(at<b&&at+t.length>a){any=true;if(!(s[k]??y[k]))return false}at+=t.length}at++}return any}
+function richToggle(k){if(!richOn())return;const on=richHas(k);richRun((s,y)=>{if(!on===!!y[k])delete s[k];else s[k]=on?0:1;return s})}
 const parRange=e=>[lineAt(e.lines,RT.a)[0],lineAt(e.lines,RT.b)[0]];
 function richPar(fn,clean){
   const e=richOn();if(!e)return;if(e.cell)return toast('Kiểu đoạn chỉ dùng được ở phần ghi nhiều dòng.');const {a,b}=RT,[i,j]=parRange(e);let da=0,db=0;
@@ -181,7 +188,7 @@ const RCOL=['#1b2140','#5f6b7a','#d42f2f','#e8762c','#b8860b','#12805c','#1f9fb0
 const RST=[[0,'Chữ thường'],[1,'Tiêu đề 1'],[2,'Tiêu đề 2'],[3,'Tiêu đề 3']];
 const fontName=k=>(FN[k]||FN.be)[0];
 function richBar(){
-  const b=$('#rtbar'),e=RT.el;if(!b)return;b.hidden=N.mode!=='type'||!N.note||isMind(N.note);if(b.hidden)return richShut();const live=!!e?.isConnected&&N.views.some(v=>v.sheet.contains(e)),s=live?nowStyle(e):{},p=live?e.lines[lineAt(e.lines,RT.a)[0]].p:{},cell=live&&e.cell;
+  const b=$('#rtbar'),e=RT.el;if(!b)return;b.hidden=N.mode!=='type'||!N.note||isMind(N.note);if(b.hidden)return richShut();const live=!!e?.isConnected&&N.views.some(v=>v.sheet.contains(e)),s=live?fullStyle(e):{},p=live?e.lines[lineAt(e.lines,RT.a)[0]].p:{},cell=live&&e.cell;
   const set=(k,v)=>{const x=b.querySelector(`[data-r="${k}"]`),t=x.querySelector('span');if(t.textContent!==v)t.textContent=v};set('st',RST[p.h||0][1]);set('f',fontName(s.f||'be'));set('z',live?String(Math.round(s.z||(cell?parseFloat(e.style.fontSize)||20:baseZ(e._f)*HZ[p.h||0]))):'Cỡ');
   for(const k of 'bius')b.querySelector(`[data-r="${k}"]`).setAttribute('aria-pressed',live&&richHas(k));for(const k of ['b','n'])b.querySelector(`[data-r="l${k}"]`).setAttribute('aria-pressed',p.l===k);
   b.querySelector('[data-r=c]').style.setProperty('--c',s.c||'#1b2140');b.querySelector('[data-r=h]').style.setProperty('--c',s.h||'#fff0a8');for(const k of ['st','z','lb','ln','in','out','al'])b.querySelector(`[data-r="${k}"]`).disabled=cell;
@@ -189,13 +196,13 @@ function richBar(){
 }
 function richShut(){const e=$('#rtpop');if(e&&!e.hidden){e.hidden=true;$('#rtbar').querySelectorAll('[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded',false))}RT.pop=''}
 function richPop(k,at){
-  if(RT.pop===k)return richShut();richShut();if(!richOn())return;const e=RT.el,s=nowStyle(e),p=e.lines[lineAt(e.lines,RT.a)[0]].p,x=$('#rtpop'),it=(v,on,css,t)=>`<button data-v="${v}" aria-pressed="${on}" style="${css}">${esc(t)}</button>`;
+  if(RT.pop===k)return richShut();richShut();if(!richOn())return;const e=RT.el,s=fullStyle(e),Y=styles(),p=e.lines[lineAt(e.lines,RT.a)[0]].p,x=$('#rtpop'),it=(v,on,css,t)=>`<button data-v="${v}" aria-pressed="${on}" style="${css}">${esc(t)}</button>`;
   const sw=(l,on,none)=>`<div class="dots">${l.map(c=>`<button data-v="${c}" style="--c:${c}" aria-label="Màu ${c}" aria-pressed="${c===on}"></button>`).join('')}<label class="more" title="Màu khác"><input type="color" value="${on||l[0]}" aria-label="Màu khác"></label></div><button data-v="">${none}</button>`;
-  x.innerHTML=k==='st'?RST.map(([v,t])=>it(v,(p.h||0)===v,v?`font-weight:700;font-size:${[0,25,20,17][v]}px`:'',t)).join(''):k==='f'?Object.keys(FN).map(v=>it(v,(s.f||'be')===v,`font-family:${esc(fontOf(v))}`,fontName(v))).join(''):k==='z'?`<div class="rz">${RZ.map(v=>it(v,s.z===v,'',v)).join('')}</div>${it('',!s.z,'','Cỡ mặc định')}`:k==='c'?sw(RCOL,s.c,'Màu mặc định'):sw(RHL,s.h,'Bỏ nền');
+  x.innerHTML=k==='st'?RST.map(([v,t])=>`<div class="rsty">${it(v,(p.h||0)===v,`${esc(runCss({...Y[v],z:0}))};font-size:${Math.min(30,Math.max(14,Math.round((Y[v].z||22*HZ[v])*.72)))}px`,t)}<button class="ib" data-es="${v}" title="Sửa kiểu ${t}" aria-label="Sửa kiểu ${t}">${icn('pen')}</button></div>`).join(''):k==='f'?Object.keys(FN).map(v=>it(v,(s.f||'be')===v,`font-family:${esc(fontOf(v))}`,fontName(v))).join(''):k==='z'?`<div class="rz">${RZ.map(v=>it(v,s.z===v,'',v)).join('')}</div>${it('',!s.z,'','Cỡ mặc định')}`:k==='c'?sw(RCOL,s.c,'Màu mặc định'):sw(RHL,s.h,'Bỏ nền');
   x.hidden=false;RT.pop=k;at.setAttribute('aria-expanded',true);const r=at.getBoundingClientRect();x.style.left=Math.max(8,Math.min(innerWidth-x.offsetWidth-8,r.left))+'px';x.style.top=r.bottom+6+'px';x.style.maxHeight=Math.max(140,(visualViewport?visualViewport.offsetTop+visualViewport.height:innerHeight)-r.bottom-16)+'px';
-  x.onclick=v=>{const b=v.target.closest('[data-v]');if(b){richShut();richSet(k,b.dataset.v)}};const c=x.querySelector('[type=color]');if(c)c.onchange=()=>{richShut();richSet(k,c.value)};
+  x.onclick=v=>{const q=v.target.closest('[data-es]');if(q){richShut();return styOpen(+q.dataset.es)}const b=v.target.closest('[data-v]');if(b){richShut();richSet(k,b.dataset.v)}};const c=x.querySelector('[type=color]');if(c)c.onchange=()=>{richShut();richSet(k,c.value)};
 }
-const richSet=(k,v)=>k==='st'?richPar(p=>{if(+v)return {a:p.a,h:+v};delete p.h;return p}):richRun(s=>{if(v&&!(k==='f'&&v==='be')&&!(k==='c'&&v===RCOL[0]))s[k]=k==='z'?+v:v;else delete s[k];return s});
+const richSet=(k,v)=>k==='st'?richPar(p=>{if(+v)return {a:p.a,h:+v};delete p.h;return p}):richRun((s,y)=>{const base=k==='f'?y.f||'be':k==='c'?y.c||RCOL[0]:'';if(v&&v!==base)s[k]=k==='z'?+v:v;else delete s[k];return s});
 function richCmd(b){
   const k=b.dataset.r;if(['st','f','z','c','h'].includes(k))return richPop(k,b);richShut();
   if(k==='stk')return stkPop(b);if(k.length===1)return richToggle(k);if(k==='lb'||k==='ln')return richList(k[1]);if(k==='in'||k==='out')return richPar(p=>({...p,d:(p.d||0)+(k==='in'?1:-1)}));
@@ -203,7 +210,36 @@ function richCmd(b){
   if(k==='clr'){const e=richOn();if(!e)return;if(RT.a===RT.b)return e.cell?richRun(()=>({})):richPar(()=>({}));richRun(()=>({}));if(!e.cell)richPar(()=>({}));return}
   const e=richOn();if(e)richUndo(e,k==='redo');
 }
+/* ---- Khung sửa kiểu: đổi một kiểu thì mọi chữ đang dùng kiểu đó đổi theo, ở mọi ghi chú ---- */
+const KD={h:0,ks:[]};
+function styOpen(h){KD.h=h;KD.ks=styles();styDraw();$('#stydlg').showModal()}
+function styDraw(){
+  const h=KD.h,y=KD.ks[h],z=Math.round(y.z||22*HZ[h]),e=RT.el,live=!!e?.isConnected,f={kind:'area',rh:43},m=(k,t)=>`<button type="button" class="ib" data-k="${k}" aria-pressed="${!!y[k]}" title="${t}" aria-label="${t}"><b class="g-${k}">${k.toUpperCase()}</b></button>`,g=$('#stybox');
+  g.innerHTML=`<div class="seg" id="stytab">${RST.map(([v,t])=>`<button type="button" data-h="${v}" aria-pressed="${v===h}">${t}</button>`).join('')}</div><div class="fields" id="styview" aria-hidden="true"><div class="tf"></div></div>
+  <div id="styf" role="group" aria-label="Phông chữ">${Object.keys(FN).map(v=>`<button type="button" class="pill" data-f="${v}" aria-pressed="${(y.f||'be')===v}" style="font-family:${esc(fontOf(v))}">${fontName(v)}</button>`).join('')}</div>
+  <div class="styr"><button type="button" class="ib" data-z="-1" title="Nhỏ hơn" aria-label="Nhỏ hơn">${icn('minus')}</button><b role="status" aria-label="Cỡ chữ">${z}</b><button type="button" class="ib" data-z="1" title="To hơn" aria-label="To hơn">${icn('plus')}</button><i></i>${m('b','Đậm')}${m('i','Nghiêng')}${m('u','Gạch chân')}</div>
+  <div class="dots">${RCOL.map(c=>`<button type="button" data-c="${c}" style="--c:${c}" aria-label="Màu ${c}" aria-pressed="${c===(y.c||RCOL[0])}"></button>`).join('')}<label class="more" title="Màu khác"><input type="color" value="${y.c||RCOL[0]}" aria-label="Màu khác"></label></div>
+  <div class="styr">${live?`<button type="button" class="pill" data-take>Lấy theo chữ ở con trỏ</button>`:''}<button type="button" class="pill" data-reset>Về mặc định</button></div>`;
+  const v=g.querySelector('.tf');v.style.cssText='line-height:43px;font-size:22px';v.append(...lineEls([...(h?[{p:{h},r:[['Chuyến đi Đà Lạt',{}]]}]:[]),{p:{},r:[['Mình đi 3 ngày, nhớ mang áo ấm.',{}]]}],f,KD.ks));
+  g.querySelector('[type=color]').onchange=x=>{KD.ks[h].c=x.target.value.toLowerCase();styDraw()};
+}
+function styPut(ks){ // chỉ lưu phần khác mặc định
+  const r=rec('kieu'),o={};ks.forEach((y,h)=>{const x={...y};if(x.f==='be')delete x.f;if(x.c===RCOL[0])delete x.c;if(h&&x.b)delete x.b;for(const k of h?['i']:['b','i'])if(!x[k])delete x[k];if(Object.keys(x).length)o[h]=x});r.ks=o;save('days',r);richStyled();
+}
+function richStyled(){ // vẽ lại các ô đang mở sau khi kiểu đổi, ở máy này hoặc máy khác
+  for(const v of N.views)for(const e of v.fields.children){if(e.tagName!=='RICH-BOX'||e._c)continue;const s=e===document.activeElement&&e.sel();if(s)e.show(e.lines,...s);else e.show(e.lines);if(e.cell)fit(e)}richBar();
+}
+function initSty(){
+  document.body.insertAdjacentHTML('beforeend','<dialog id="stydlg" aria-labelledby="styh"><h2 id="styh">Sửa kiểu chữ</h2><p class="hint">Chữ đang dùng kiểu này sẽ đổi theo, ở mọi ghi chú.</p><div id="stybox"></div><div class="acts"><button type="button" class="btn" id="styno">Thôi</button><button type="button" class="btn pri" id="styok">Lưu</button></div></dialog>');
+  const g=$('#stydlg');$('#styno').onclick=()=>g.close();
+  $('#styok').onclick=()=>{const old=styles();g.close();styPut(KD.ks);toast('Đã đổi kiểu chữ trong mọi ghi chú.',()=>styPut(old))};
+  $('#stybox').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,y=KD.ks[KD.h],k=['h','f','z','k','c'].find(k=>k in d);
+    if(k==='h')KD.h=+d.h;else if(k==='f')y.f=d.f;else if(k==='c')y.c=d.c;else if(k==='k')y[d.k]=y[d.k]?0:1;else if(k==='z')y.z=Math.max(10,Math.min(72,Math.round(y.z||22*HZ[KD.h])+(+d.z)));
+    else if('take' in d){const x=RT.el,{a}=RT;KD.ks[KD.h]=okSty({...fullStyle(x),...(!x.cell&&!fullStyle(x).z?{z:Math.round(22*HZ[x.lines[lineAt(x.lines,a)[0]].p.h||0])}:{})},KD.h)}else KD.ks[KD.h]=okSty({},KD.h);
+    const at=k&&k!=='h'?`[data-${k}="${d[k]}"]`:k?`[data-h="${d.h}"]`:null;styDraw();if(at)$('#stybox '+at)?.focus()};
+}
 function initRich(){
+  initSty();
   const I={al:'M4 6h16M4 10h10M4 14h16M4 18h10',ac:'M4 6h16M7 10h10M4 14h16M7 18h10',ar:'M4 6h16M10 10h10M4 14h16M10 18h10',ul:'M9.500 6.500H20M9.500 12H20M9.500 17.500H20M4.800 6.500h.01M4.800 12h.01M4.800 17.500h.01',ol:'M10 6.500h10M10 12h10M10 17.500h10M4 5l1.500-1v5M3.800 14.500c.4-1.300 2.700-1.300 2.700.2 0 1.100-2.700 2-2.700 3.300h2.900',in:'M4 5.500h16M11 10h9M11 14h9M4 18.500h16M4 9.500l3 2.500-3 2.500',out:'M4 5.500h16M11 10h9M11 14h9M4 18.500h16M7 9.500 4 12l3 2.500',clr:'M6 5h12M12 5l-2.500 9M4 19h9M15.500 14.500l5 5M20.500 14.500l-5 5'};
   document.querySelector('symbol').parentNode.insertAdjacentHTML('beforeend',Object.entries({'i-all':I.al,'i-alc':I.ac,'i-alr':I.ar,'i-ul':I.ul,'i-ol':I.ol,'i-in':I.in,'i-out':I.out,'i-clr':I.clr}).map(([k,d])=>`<symbol id="${k}" viewBox="0 0 24 24"><path d="${d}"/></symbol>`).join(''));
   const m=(k,t,c)=>`<button class="pill ${c}" data-r="${k}" title="${t}" aria-label="${t}" aria-haspopup="true" aria-expanded="false"><span></span><i></i></button>`,i=(k,t,c)=>`<button class="ib" data-r="${k}" title="${t}" aria-label="${t}">${c||icn(k)}</button>`,l=(k,t,h)=>i(k,t,`<b class="g-${k}">${h}</b>`);
