@@ -1,7 +1,7 @@
 /* ---- Chụp một khung trên trang PDF rồi đưa hình sang ghi chú hoặc chép ---- */
 const SNP={on:false,r:null,back:false,pic:null};
 async function snapOn(){
-  const d=RD.open;if(!d||d.type!=='pdf'||SNP.on)return snapEnd();let back=false;clearPick();$('#rpanel').hidden=true;
+  const d=RD.open;if(!d||d.type!=='pdf'||SNP.on)return snapEnd();wandOff();wandShut();let back=false;clearPick();$('#rpanel').hidden=true;
   if(RD.text){back=true;RD.text=false;await goTo(RD.i);if(RD.open!==d||RD.text||!RD.p)return} // dạng chữ không có hình trang gốc: mở trang gốc trong lúc chụp
   const s=$('#rscroll'),e=$('#rsnap');Object.assign(SNP,{on:true,r:null,back});act?.unsel();closePop();document.body.classList.add('snapping');$('#rcam').setAttribute('aria-pressed',true);
   e.style.cssText=`left:${s.offsetLeft}px;top:${s.offsetTop}px;width:${s.offsetWidth}px;height:${s.offsetHeight}px`;e.hidden=false;snapDraw();
@@ -17,8 +17,11 @@ function snapDraw(done){
   m.style.left=Math.max(6,Math.min(W-m.offsetWidth-6,r.x+r.w/2-m.offsetWidth/2))+'px';m.style.top=y+'px';
 }
 async function snapPic(){ // vẽ lại đúng khung đã chọn từ file PDF nên hình nét hơn ảnh chụp màn hình, kèm nét đã viết trên trang
-  const q=RD.page.getBoundingClientRect(),o=$('#rsnap').getBoundingClientRect(),S=q.width/RD.pw,r=SNP.r,p=RD.p,x0=Math.max(0,(o.left+r.x-q.left)/S),y0=Math.max(0,(o.top+r.y-q.top)/S),w=Math.min(RD.pw,(o.left+r.x+r.w-q.left)/S)-x0,h=Math.min(RD.ph,(o.top+r.y+r.h-q.top)/S)-y0;
-  if(w<8||h<8)return null;const f=Math.max(1,Math.min(3,1500/Math.max(w,h))),c=document.createElement('canvas');c.width=Math.round(w*f);c.height=Math.round(h*f);const i=RD.i;
+  const q=RD.page.getBoundingClientRect(),o=$('#rsnap').getBoundingClientRect(),S=q.width/RD.pw,r=SNP.r,x0=Math.max(0,(o.left+r.x-q.left)/S),y0=Math.max(0,(o.top+r.y-q.top)/S),w=Math.min(RD.pw,(o.left+r.x+r.w-q.left)/S)-x0,h=Math.min(RD.ph,(o.top+r.y+r.h-q.top)/S)-y0;
+  return w<8||h<8?null:pagePic(x0,y0,w,h);
+}
+async function pagePic(x0,y0,w,h){ // khung tính theo toạ độ trang (RD.pw x RD.ph)
+  const p=RD.p,f=Math.max(1,Math.min(3,1500/Math.max(w,h))),c=document.createElement('canvas');c.width=Math.round(w*f);c.height=Math.round(h*f);const i=RD.i;
   await p.render({canvas:c,viewport:p.getViewport({scale:RD.k*f,offsetX:-x0*f,offsetY:-y0*f})}).promise;
   const l=RD.board.list(),g=c.getContext('2d');if(l.some(s=>!s.k||'bc'.includes(s.k))){const t=document.createElement('canvas'),R=Math.min(f,Math.sqrt(9e6/(RD.pw*RD.ph)));t.width=Math.round(RD.pw*R);t.height=Math.round(RD.ph*R);paint(t.getContext('2d'),l.filter(s=>!isObj(s)),R);g.globalCompositeOperation='multiply';g.drawImage(t,x0*R,y0*R,w*R,h*R,0,0,c.width,c.height)}
   return {blob:await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('blob')),'image/png')),w,h,i};

@@ -96,7 +96,7 @@ function Board(o){
       if(!seen()){B.S=S;for(const c of [base,liveC])c.width=c.height=0;under.textContent=over.textContent='';return}
       R=Math.min(S*(devicePixelRatio||1),Math.sqrt(9e6/(t.w*t.h)));B.S=S;
       for(const c of [base,liveC]){c.width=Math.round(t.w*R);c.height=Math.round(t.h*R);c.style.width=t.w+'px';c.style.height=t.h+'px'}
-      o.fitted?.(S,R);B.draw();
+      o.fitted?.(S,R);B.draw();if(WD.cur?.b===B)requestAnimationFrame(wandPlace);
     },
     draw(){
       if(!B.w||!seen())return;const l=B.list(),skip=new Set(B.sel?.old||[]);if(B.sel&&!B.sel.old.every(s=>l.includes(s))){B.sel=null;skip.clear();queueMicrotask(toolbar)}
@@ -151,7 +151,7 @@ function Board(o){
     if(!er&&B.sel){const [a,c,d,f]=bounds(B.sel.now),g=22/S;if(Math.hypot(x-d-6,y-f-6)<g*1.3){st={...b,t:'move',size:true,from:B.sel.now,o:[a,c],d0:Math.max(8,Math.hypot(d-a,f-c))};return}if(x>a-g/2&&x<d+g/2&&y>c-g/2&&y<f+g/2){st={...b,t:'move',from:B.sel.now};return}B.unsel()}
     if(er){B.unsel();st={...b,t:'er',gone:[],add:new Set};if(e.pointerType!=='pen'||e.pressure)rub(e);return}
     if(T.tool==='text'){st={...b,t:'text',skip:editing};return}
-    if(T.tool==='lasso')st={...b,t:'lasso'};
+    if(T.tool==='lasso'||T.tool==='wand')st={...b,t:'lasso',wand:T.tool==='wand'};
     else if(T.tool==='tape')st={...b,t:'tape',c:T.tapeC,w:T.tapeW};
     else if(T.tool==='hl'){const h=T.hls[T.hi];st={...b,t:'pen',c:h.c,w:h.w,hl:1}}
     else{const q=T.pens[T.pi];st={...b,t:T.tool==='shape'&&T.shape!=='auto'?'fig':'pen',auto:T.tool==='shape',c:q.c,w:q.w};if(T.tool==='shape'&&T.shape!=='auto')st.ln=1;else if(q.k!=='f')st.k=q.k}
@@ -182,6 +182,7 @@ function Board(o){
     if((cancel&&s.t!=='pen')||s.air){B.draw();return}
     if(s.t==='text'){if(tap){const h=B.list().findLast(q=>q.k==='t'&&hits(q,s.x,s.y,4));if(h||!s.skip)edit(h,s.x,s.y)}return}
     if(s.t==='lasso'){
+      if(s.wand){B.draw();if(far>=10&&s.p.length>=18){const q=[];for(let i=0;i<s.p.length;i+=3)q.push(s.p[i],s.p[i+1]);wandBoard(B,q)}return}
       if(tap||s.p.length<12){const h=B.list().findLast(q=>hits(q,s.x,s.y,8/S));B.select(h?[h]:[]);return}
       const poly=[];for(let i=0;i<s.p.length;i+=3)poly.push(s.p[i],s.p[i+1]);
       B.select(B.list().filter(q=>{if(q.k==='t'||q.k==='i'){return inside((q.p[0]+q.p[3])/2,(q.p[1]+q.p[4])/2,poly)}let n=0,m=0;for(let i=0;i<q.p.length;i+=3){m++;if(inside(q.p[i],q.p[i+1],poly))n++}return n>=m*.5}));return}
@@ -237,6 +238,7 @@ function toolbar(){
   else if(t==='pen'||t==='hl'){const hl=t==='hl',l=hl?T.hls:T.pens,i=hl?T.hi:T.pi;x=`<span class="pens">${l.map((q,j)=>`<button data-o="pen" data-v="${j}" aria-pressed="${i===j}" aria-label="${hl?'Dạ quang':'Bút'} ${j+1}" title="Bấm lần nữa để đổi cỡ nét và kiểu bút">${penSvg(q,hl)}</button>`).join('')}</span>${dots(hl?HSW.slice(0,6):SWQ,l[i].c,'penc')}${ico('plus',hl?'Thêm dạ quang':'Thêm bút','newpen')}${hl?ico('straight','Luôn kẻ thẳng','straight',T.straight):''}`}
   else if(t==='eraser')x=seg([[false,'Cả nét'],[true,'Từng phần']],T.erPart,'erpart')+seg([[6,'Nhỏ'],[11,'Vừa'],[24,'To']],T.erW,'erw')+btn('Xoá hết trang','clear','bad');
   else if(t==='lasso')x=T.clip?btn('Dán','paste'):'<span class="tip">Khoanh quanh nét muốn chọn, hoặc chạm vào nó</span>';
+  else if(t==='wand')x=`<span class="tip">Khoanh quanh câu hỏi hoặc đoạn khó, ${wandAI()} trả lời ngay bên dưới</span>`;
   else if(t==='shape')x=seg([['auto','Tự nhận hình','auto'],['line','Đường thẳng','straight'],['arrow','Mũi tên','arrow'],['rect','Hình chữ nhật','rect'],['ell','Hình tròn','ell']],T.shape,'shape')+dots(['#1b2140','#d42f2f','#2f5fd0','#12805c'],T.pens[T.pi].c,'penc');
   else if(t==='text')x=btn('A−','tz-')+btn('A+','tz+')+dots(['#1b2140','#d42f2f','#2f5fd0','#12805c'],T.textC,'textc');
   else if(t==='tape')x=dots(TSW,T.tapeC,'tapec')+seg([[24,'Mảnh'],[34,'Vừa'],[56,'Dày']],T.tapeW,'tapew')+(act?.list().some(s=>s.k==='m')?btn(act.list().some(s=>s.k==='m'&&!OPEN.has(s.id))?'Mở hết':'Che hết','tapes'):'');

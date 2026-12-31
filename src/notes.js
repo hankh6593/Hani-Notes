@@ -66,14 +66,14 @@ function fillView(v,all){ // đưa dữ liệu vào ô, giữ nguyên con trỏ 
     const t=typeof x==='string'?x:'';if(e.value!==t){const on=e===document.activeElement,a=e.selectionStart,b=e.selectionEnd;e.value=t;if(on)e.setSelectionRange(a,b)}else if(!all)continue;if(e._f.kind==='cell')fit(e)}
 }
 function renderPage(){
-  N.board.unsel();const has=!!N.note;layoutSplit();if(!has){N.shown=N.at=null;return toolbar()}
+  N.board.unsel();const has=!!N.note;layoutSplit();if(!has){N.shown=N.at=null;if(WD.cur?.kind==='note')wandShut();return toolbar()}
   const n=N.note,box=$('#sheets'),old=new Map(N.shown===n.id?N.views.map(v=>[v.id,v]):[]),was=N.views;
   if(document.activeElement!==$('#nname'))$('#nname').value=n.name||'';$('#nname').placeholder=plainName(n);if(document.activeElement!==$('#kw'))$('#kw').value=n.kw||'';
   N.views=n.pages.map(p=>{const v=old.get(p.id);return v?.tpl===p.tpl?v:makeView(p)});
   for(const v of was)if(!N.views.includes(v)){if(act===v.board)act=null;v.sheet.remove()}
   N.views.forEach((v,i)=>{if(box.children[i]!==v.sheet)box.insertBefore(v.sheet,box.children[i]||null);fillView(v)});
   const jump=N.at!==pg().id;N.shown=n.id;fitPage();if(jump){N.hold=true;$('#scroller').scrollTop=N.page?curView().sheet.offsetTop-12:0;nearViews()}
-  setPage(N.page);setMode(N.mode);
+  setPage(N.page);setMode(N.mode);wandLeft();
 }
 function setPage(i){ // trang đang dùng: thêm trang, xoá trang, đoạn trích và hoàn tác áp dụng cho trang này
   N.page=i;N.at=pg().id;const n=N.note.pages.length;$('#pages').textContent=`${i+1} / ${n}`;$('#ptpl').textContent=template(pg().tpl).n;$('#pdel').disabled=n<2;handBtn();
