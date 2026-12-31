@@ -1453,14 +1453,14 @@ const runCss=s=>[s.b?'font-weight:700':s.b===0&&'font-weight:500',s.i?'font-styl
    Chữ được định dạng riêng thì phần riêng đó thắng; b:0, i:0 nghĩa là bỏ đậm, nghiêng của kiểu. */
 const okSty=(v,h)=>{const o={...(h?{b:1}:{}),...okRun(v)};delete o.h;return o};
 const styles=()=>{const r=D.days.get('kieu'),k=r&&!r.del&&isO(r.ks)?r.ks:{};return HZ.map((_,h)=>okSty(k[h],h))};
-const styZ=(y,h,f)=>y.z||r1(baseZ(f)*HZ[h]),rowsOf=(z,f)=>Math.max(1,Math.ceil(z*1.2/f.rh-.02));
-const areaFit=f=>{const y=styles()[0],z=styZ(y,0,f);return {z,n:rowsOf(z,f)}}; // cỡ chữ thường và số dòng kẻ nó chiếm, để tính một trang chứa được bao nhiêu
+const styZ=(y,h,f)=>y.z||r1(baseZ(f)*HZ[h]),lineRows=(z,f)=>Math.max(1,Math.ceil(z*1.2/f.rh-.02));
+const areaFit=f=>{const y=styles()[0],z=styZ(y,0,f);return {z,n:lineRows(z,f)}}; // cỡ chữ thường và số dòng kẻ nó chiếm, để tính một trang chứa được bao nhiêu
 function lineEls(ls,f,Y=styles()){
   const cell=f.kind==='cell',base=cell?0:baseZ(f),num=[];
   return ls.map(l=>{
     const e=document.createElement('div'),p=l.p,d=p.d||0,Q=Y[p.h||0],q=runCss({...Q,z:0});e.className='ln';if(cell)e.style.cssText=q;if(Object.keys(p).length)e.dataset.p=JSON.stringify(p);
     if(p.l==='n'){num.length=d+1;num[d]=(num[d]||0)+1;e.dataset.n=(d%2?String.fromCharCode(97+(num[d]-1)%26):num[d])+'.'}else if(p.l){num.length=Math.min(num.length,d+1);if(num.length>d)num[d]=0;e.dataset.n='•◦▪'[d%3]}else num.length=0;
-    if(!cell){const hz=styZ(Q,p.h||0,f),z=Math.max(...(l.r.length?l.r.map(x=>x[1].z||hz):[l.e?.z||hz])),k=rowsOf(z,f),pad=(p.l?1.5*hz:0)+d*1.5*base,y=r1((k-1)*f.rh/2-(z-base)*.35*(k>1?1:.6));
+    if(!cell){const hz=styZ(Q,p.h||0,f),z=Math.max(...(l.r.length?l.r.map(x=>x[1].z||hz):[l.e?.z||hz])),k=lineRows(z,f),pad=(p.l?1.5*hz:0)+d*1.5*base,y=r1((k-1)*f.rh/2-(z-base)*.35*(k>1?1:.6));
       e.style.cssText=[k>1?`line-height:${r1(k*f.rh)}px`:'',p.h||Q.z?`font-size:${hz}px`:'',q,y?`top:${y}px`:'',pad?`padding-left:${r1(pad)}px`:'',p.a?`text-align:${p.a==='c'?'center':'right'}`:''].filter(Boolean).join(';')}
     const run=(t,s)=>{if(!Object.keys(s).length)return document.createTextNode(t);const x=document.createElement('span');x.dataset.s=JSON.stringify(s);x.style.cssText=runCss(s);x.append(t);return x};
     if(l.r.length)for(const [t,s] of l.r)e.append(run(t,s));else{const br=document.createElement('br');if(l.e&&Object.keys(l.e).length){e.append(run('\u200b',l.e))}else e.append(br)}

@@ -15,6 +15,7 @@ const cf=path.join(dir,'firebase-config.json'),cfg=art?null:test?{apiKey:'demo',
 const neon=art?JSON.parse(process.env.NEON||'{}'):null; // {project,database}: không để trong repo
 // Bo góc từ 9px và độ đậm chữ thành biến để giao diện Chuyên nghiệp (pro.css) chỉnh được cả app một lúc; ở giao diện Dễ thương giá trị không đổi
 const skin=c=>c.replace(/border-radius:([^;}]+)/g,(m,v)=>v.includes('(')?m:'border-radius:'+v.replace(/([\d.]+)px/g,(x,n)=>+n<9?x:`calc(${n}px*var(--k))`)).replace(/font-weight:([6-9])00/g,'font-weight:var(--w$1)').replace(/font:([78])00 /g,'font:var(--w$1) ');
+new Function('"use strict";{const ART=0,NEON=0,FIREBASE=0;'+js+'}'); // hai file trùng tên hàm thì dừng ở đây, không đóng gói ra bản hỏng
 const page=c=>r('index.html').replace('/*CSS*/',()=>css+skin(r('style.css')+r('pin.css'))+r('pro.css')).replace('/*JS*/',()=>'"use strict";{\nconst ART='+art+(art?',NEON='+JSON.stringify(neon):'')+',FIREBASE='+JSON.stringify(c).replaceAll('<','\\u003c')+';\n'+js+'\n}');
 
 const META='<meta name="claude:search" content="Ứng dụng lịch, việc cần làm và ghi chú bằng tiếng Việt, màu xanh mint. Có trang Hôm nay, lịch kéo thả, bảng dự án, sổ ghi chú gõ và viết tay, đọc PDF và EPUB, thành tích, link, ghi nhanh và nghe cuộc họp. Claude trong trang giúp xếp lịch, dịch từ, tóm tắt ghi chú. Productivity planner, calendar, to-do, notebook.">';
