@@ -86,7 +86,7 @@ function Board(o){
   let S=1,R=1,st=null,raf=0,pinch=null,ed=null,glide=0,v=null;const touches=new Map,seen=()=>!o.vis||o.vis();
   const B={zoom:1,sel:null,w:0,h:0,base,o,
     list:()=>D.ink.get(o.id())?.s||[],
-    put(s){const id=o.id(),r=D.ink.get(id)||{id,note:o.owner()};delete r.del;r.s=s;save('ink',r)},
+    put(s){const id=o.id(),r=D.ink.get(id)||{id,note:o.owner()};delete r.del;r.s=s;save('ink',r);if(o.note)handSoon()},
     hist(){const id=o.id();if(!HIST.has(id))HIST.set(id,{u:[],r:[]});return HIST.get(id)},
     commit(add,del){if(!add.length&&!del.length)return;const out=new Set(del);B.put([...B.list().filter(s=>!out.has(s)),...add]);const h=B.hist();h.u.push({a:add,d:del});h.r=[];act=B},
     undo(re){B.unsel();const h=B.hist(),x=(re?h.r:h.u).pop();if(!x)return;const out=new Set(re?x.d:x.a);B.put([...B.list().filter(s=>!out.has(s)),...(re?x.a:x.d)]);(re?h.u:h.r).push(x);B.draw();toolbar()},

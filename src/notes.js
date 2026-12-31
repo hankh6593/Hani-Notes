@@ -19,7 +19,7 @@ function search(q){
   const toks=[...new Set(foldS(q).split(/\s+/).filter(Boolean))];if(!toks.length)return null;const res=[];
   for(const n of live('notes')){
     const src=[{s:plainName(n),w:'Tên ghi chú',p:0,top:3},{s:n.kw||'',w:'Từ khoá',p:0,top:2}];
-    n.pages.forEach((p,i)=>{for(const k in p.f)if(typeof p.f[k]==='string')src.push({s:p.f[k],w:'Trang '+(i+1),p:i,k,top:0})});
+    n.pages.forEach((p,i)=>{for(const k in p.f)if(typeof p.f[k]==='string')src.push({s:p.f[k],w:'Trang '+(i+1),p:i,k,top:0});const h=handOf(p);if(h)src.push({s:h,w:`Viết tay, trang ${i+1}`,p:i,top:0})});
     for(const x of src)x.f=foldS(x.s);
     if(!toks.every(t=>src.some(x=>x.f.includes(t))))continue;
     const hits=src.filter(x=>toks.some(t=>x.f.includes(t)));for(const x of hits)x.sc=x.top+toks.filter(t=>x.f.includes(t)).length*4;
@@ -31,7 +31,7 @@ function renderSide(){
   const el=$('#tree'),tab=RD.tab;document.querySelectorAll('#stabs [data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===tab));$('#newnote').hidden=$('#newbook').hidden=tab!=='notes';$('#addbook').hidden=$('#addart').hidden=tab!=='books';$('#addclip').hidden=tab!=='clips';$('#q').placeholder={notes:'Tìm trong mọi sổ',books:'Tìm sách',clips:'Tìm clip'}[tab];
   if(tab!=='notes')return renderDocs(el);const r=search(N.q);
   if(r){
-    el.innerHTML=`<p class="count">${r.res.length?`${r.res.length} ghi chú trong mọi sổ`:'Không tìm thấy trong sổ nào. Chữ viết tay chỉ tìm được qua ô Từ khoá.'}</p>`+r.res.slice(0,80).map(x=>`<div class="hit"><b>${mark(plainName(x.n),r.toks)}</b><small>${esc(D.books.get(x.n.book)?.n||'')}</small>${x.hits.map(h=>`<button data-note="${esc(x.n.id)}" data-p="${h.p}" data-k="${esc(h.k||'')}"><i>${h.w}</i> ${mark(h.s,r.toks)}</button>`).join('')}${x.more>0?`<small>và ${x.more} chỗ khác</small>`:''}</div>`).join('');return;
+    el.innerHTML=`<p class="count">${r.res.length?`${r.res.length} ghi chú trong mọi sổ`:'Không tìm thấy trong sổ nào. Trang viết tay cần bấm "Đọc chữ" một lần thì mới tìm được.'}</p>`+r.res.slice(0,80).map(x=>`<div class="hit"><b>${mark(plainName(x.n),r.toks)}</b><small>${esc(D.books.get(x.n.book)?.n||'')}</small>${x.hits.map(h=>`<button data-note="${esc(x.n.id)}" data-p="${h.p}" data-k="${esc(h.k||'')}"><i>${h.w}</i> ${mark(h.s,r.toks)}</button>`).join('')}${x.more>0?`<small>và ${x.more} chỗ khác</small>`:''}</div>`).join('');return;
   }
   el.innerHTML=books().map(b=>{const l=notesOf(b.id);return `<details open data-book="${esc(b.id)}"><summary class="${hue(b)}"><i class="cover"></i><span>${esc(b.n)}</span><small>${l.length}</small><button data-newin="${esc(b.id)}" aria-label="Thêm ghi chú vào ${esc(b.n)}" title="Thêm ghi chú">+</button><button data-bookmenu="${esc(b.id)}" aria-label="Sửa sổ ${esc(b.n)}" title="Đổi tên hoặc xoá sổ">⋯</button></summary>${l.map(n=>`<button class="nitem" ${n===N.note?'aria-current="true"':''} data-note="${esc(n.id)}" data-p="0"><span>${esc(plainName(n))}</span><small>${dm(iso(new Date(n.c)))}</small></button>`).join('')||'<p class="empty">Chưa có ghi chú.</p>'}</details>`}).join('');
 }
@@ -76,7 +76,7 @@ function renderPage(){
   setPage(N.page);setMode(N.mode);
 }
 function setPage(i){ // trang đang dùng: thêm trang, xoá trang, đoạn trích và hoàn tác áp dụng cho trang này
-  N.page=i;N.at=pg().id;const n=N.note.pages.length;$('#pages').textContent=`${i+1} / ${n}`;$('#ptpl').textContent=template(pg().tpl).n;$('#pdel').disabled=n<2;
+  N.page=i;N.at=pg().id;const n=N.note.pages.length;$('#pages').textContent=`${i+1} / ${n}`;$('#ptpl').textContent=template(pg().tpl).n;$('#pdel').disabled=n<2;handBtn();
   N.views.forEach((v,k)=>k===i?v.sheet.setAttribute('aria-current','true'):v.sheet.removeAttribute('aria-current'));
   if(act?.o.note&&act!==N.board&&!act.sel&&!act.busy()){act=N.board;toolbar()}
 }
@@ -132,7 +132,7 @@ function pageAct(a,i){
   if(a==='go'){$('#gdlg').close();N.page=i;N.at=null;return renderPage()}
   N.board.unsel();
   if(a==='left'||a==='right'){const [p]=n.pages.splice(i,1);n.pages.splice(i+(a==='left'?-1:1),0,p)}
-  if(a==='dup'){const p=structuredClone(n.pages[i]),k=D.ink.get(p.id);p.id=uid();n.pages.splice(i+1,0,p);if(k)save('ink',{id:p.id,note:n.id,s:structuredClone(k.s).map(fresh)})}
+  if(a==='dup'){const p=structuredClone(n.pages[i]),k=D.ink.get(p.id);p.id=uid();n.pages.splice(i+1,0,p);if(k)save('ink',{id:p.id,note:n.id,s:structuredClone(k.s).map(fresh),...(k.hw?{hw:{...k.hw}}:{})})}
   if(a==='trash'){const [p]=n.pages.splice(i,1);toast(`Đã xoá trang ${i+1}`,()=>{n.pages.splice(Math.min(i,n.pages.length),0,p);save('notes',n);if(N.note===n)renderPage();if($('#gdlg').open)pageGrid()})}
   back();pageGrid();
 }

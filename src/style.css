@@ -253,3 +253,4 @@ nav button{position:relative}#vbadge{position:absolute;top:4px;right:8px;min-wid
 @media(max-width:760px){#mailwrap{padding:14px 14px 90px}#mhead h1{font-size:24px}#gmlist li{flex-wrap:wrap;padding:0 12px 12px}#gmlist a{flex:1 1 100%;padding:11px 6px 0}}
 
 #dgt .btn{margin:2px 0 8px}#dgt .merr{margin:0 0 10px;overflow-wrap:anywhere}
+#hwdlg{width:min(640px,calc(100vw - 24px))}#hwdlg [hidden]{display:none!important}#hwpic{background:#fff;border-radius:18px;padding:8px;max-height:34dvh;overflow:auto;border:1px solid var(--line)}#hwimg{display:block;width:100%;min-height:60px}#hwst{margin:10px 0;font-weight:600}#hwst:empty{display:none}#hwx{width:100%;box-sizing:border-box;border:0;border-radius:18px;background:var(--field);padding:12px 14px;font:inherit;font-size:16px;line-height:1.55;color:var(--ink);resize:vertical;margin-top:10px}#hwst+#hwx{margin-top:0}#hwdlg .acts{flex-wrap:wrap}#hwbtn{white-space:nowrap}
