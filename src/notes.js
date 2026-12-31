@@ -28,7 +28,8 @@ function search(q){
   return {toks,res:res.sort((a,b)=>b.sc-a.sc||b.n.u-a.n.u)};
 }
 function renderSide(){
-  const el=$('#tree'),tab=RD.tab;document.querySelectorAll('#stabs [data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===tab));$('#newnote').hidden=$('#newbook').hidden=tab!=='notes';$('#addbook').hidden=$('#addart').hidden=tab!=='books';$('#addclip').hidden=tab!=='clips';$('#q').placeholder={notes:'Tìm trong mọi sổ',books:'Tìm sách',clips:'Tìm clip'}[tab];
+  const el=$('#tree'),tab=RD.tab;document.querySelectorAll('#stabs [data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===tab));$('#newnote').hidden=$('#newbook').hidden=tab!=='notes';$('#addbook').hidden=$('#addart').hidden=tab!=='books';$('#addclip').hidden=tab!=='clips';$('#newmeet').hidden=tab!=='meet';$('#q').placeholder={notes:'Tìm trong mọi sổ',books:'Tìm sách',clips:'Tìm clip',meet:'Tìm trong mọi cuộc họp'}[tab];$('#q').setAttribute('aria-label',$('#q').placeholder);
+  {const on=tab==='meet'&&document.body.dataset.page==='note',e=$('#meetpage'),was=!e.hidden;$('#notepage').classList.toggle('meet',tab==='meet');e.hidden=!on;if(tab==='meet'){mtSide();if(on&&!was){toolbar();renderMeet()}return}if(was)toolbar();delete el.dataset.mh}
   if(tab!=='notes')return renderDocs(el);const r=search(N.q);
   if(r){
     el.innerHTML=`<p class="count">${r.res.length?`${r.res.length} ghi chú trong mọi sổ`:'Không tìm thấy trong sổ nào. Trang viết tay cần bấm "Đọc chữ" một lần thì mới tìm được.'}</p>`+r.res.slice(0,80).map(x=>`<div class="hit"><b>${mark(plainName(x.n),r.toks)}</b><small>${esc(D.books.get(x.n.book)?.n||'')}</small>${x.hits.map(h=>`<button data-note="${esc(x.n.id)}" data-p="${h.p}" data-k="${esc(h.k||'')}"><i>${h.w}</i> ${mark(h.s,r.toks)}</button>`).join('')}${x.more>0?`<small>và ${x.more} chỗ khác</small>`:''}</div>`).join('')+`<button class="btn hqn" data-hq>${icn('ask')}Hỏi lại về "${esc(N.q.trim().slice(0,40))}"</button>`;return;
@@ -40,7 +41,7 @@ const pg=()=>N.note?.pages[N.page];
 const curView=()=>{const p=pg();return p&&N.views.find(v=>v.id===p.id)};
 const viewOf=e=>N.views.find(v=>v.sheet.contains(e));
 function openNote(id,p=0,key){
-  const n=D.notes.get(id);if(!n||n.del)return;N.board.unsel();if(RD.open&&RD.open.note!==id)closeDoc(true);if(N.note!==n)N.shown=null;N.at=null;N.note=n;N.page=Math.min(p,n.pages.length-1);renderSide();renderPage();meta('lastNote',id);
+  const n=D.notes.get(id);if(!n||n.del)return;if(RD.tab==='meet')RD.tab='notes';N.board.unsel();if(RD.open&&RD.open.note!==id)closeDoc(true);if(N.note!==n)N.shown=null;N.at=null;N.note=n;N.page=Math.min(p,n.pages.length-1);renderSide();renderPage();meta('lastNote',id);
   if(innerWidth<900)$('#notepage').classList.add('focus');
   if(isMind(n)){if(key?.startsWith('m.'))mindGo(key.slice(2));return}
   if(key){const f=curView().fields.querySelector(`[data-k="${CSS.escape(key)}"]`);if(f){f.scrollIntoView({block:'center',inline:'center'});f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),2400)}}
@@ -165,7 +166,7 @@ function initNotes(){
   initInk();
   let qt;$('#q').oninput=e=>{N.q=e.target.value;clearTimeout(qt);qt=setTimeout(renderSide,120)};
   $('#tree').onclick=e=>{
-    const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.doc)return openDoc(d.doc,true);if(d.docmenu)return docMenu(b,D.docs.get(d.docmenu));
+    const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.mo)return openMeet(d.mo);if(d.doc)return openDoc(d.doc,true);if(d.docmenu)return docMenu(b,D.docs.get(d.docmenu));
     if(d.newin){e.preventDefault();return pick('Chọn mẫu giấy',t=>makeNote(d.newin,t),1)}
     if(d.bookmenu){e.preventDefault();const k=D.books.get(d.bookmenu);return ask('Tên sổ',k.n,v=>{k.n=v;save('books',k);renderSide()},()=>{const l=notesOf(k.id);sure(`sổ ${cutName(k.n)}`,l.length?`${l.length} ghi chú trong sổ này cũng bị xoá.`:'Sổ này đang trống.',()=>removeNotes(l,k,`Đã xoá sổ "${k.n}" và ${l.length} ghi chú`))})}
     if('hq' in d)return askFrom(N.q.trim());if(d.note)openNote(d.note,+d.p,d.k);

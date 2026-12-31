@@ -2,7 +2,7 @@
    Mỗi cuộc họp là một bản ghi trong D.days: {id:'m…', c, mt:{t:tên, s:số giây, x:[[giây, lời]], n:ghi thêm, sum:tóm tắt, dec:[quyết định], td:[{t,w:người làm,est,due,ok:đã thêm}]}}.
    Ba cách nghe: 'rec' ghi âm từng đoạn rồi nhờ Gemini chép (bản web), 'dict' phần nghe của Claude (artifact), 'sr' phần nghe của trình duyệt.
    Đoạn ghi âm chỉ nằm trên máy này (kho files, khoá mt_<id>_<giây>) và bị xoá ngay khi chép xong. */
-const MT={on:null,st:'',eng:null,acc:0,from:0,view:null,q:'',part:'',msg:'',busy:new Set,left:new Map,lv:0,top:0,saved:0,edit:false,gen:0};
+const MT={on:null,st:'',eng:null,acc:0,from:0,view:null,part:'',msg:'',busy:new Set,left:new Map,lv:0,top:0,saved:0,edit:false,gen:0};
 const MTSEG=180,SRec=self.SpeechRecognition||self.webkitSpeechRecognition;
 const meets=()=>live('days').filter(r=>r.mt).sort((a,b)=>b.c-a.c),mtOf=id=>{const r=D.days.get(id);return r?.mt&&!r.del?r:null};
 const mclock=s=>{s=Math.floor(s);const h=Math.floor(s/3600),p=n=>String(n).padStart(2,'0');return (h?h+':':'')+p(Math.floor(s/60)%60)+':'+p(s%60)};
@@ -66,7 +66,7 @@ function mtStart(){
 }
 function mtTick(){const e=$('#mclock');if(e)e.textContent=mclock(mtSecs());if(Date.now()-MT.saved>3e4)mtSave()}
 async function mtHalt(){const h=MT.eng;MT.eng=null;clearInterval(MT.tick);if(h)try{await h.stop()}catch(e){console.warn('hop',e)}MT.acc=mtSecs();MT.from=0;MT.part='';mtLock?.release();mtLock=null;mtSave()}
-async function mtPause(msg=''){if(!MT.from||MT.st==='stop')return;MT.st='stop';drawMeet();await mtHalt();MT.st='pause';MT.msg=msg;drawMeet();if(msg&&document.body.dataset.page!=='meet')toast(msg,null,['Mở',()=>show('meet')])}
+async function mtPause(msg=''){if(!MT.from||MT.st==='stop')return;MT.st='stop';drawMeet();await mtHalt();MT.st='pause';MT.msg=msg;drawMeet();if(msg&&$('#meetpage').hidden)toast(msg,null,['Mở',()=>show('meet')])}
 async function mtEnd(){
   if(!MT.on||MT.st==='stop'||MT.st==='open')return;MT.st='stop';drawMeet();await mtHalt();const id=MT.on,r=mtOf(id);MT.on=null;MT.st='';MT.msg='';MT.acc=0;if(!r)return drawMeet();
   MT.view=id;drawMeet();await mtWork(id);const q=mtOf(id);if(q&&q.mt.x.length&&!q.mt.sum&&!MT.left.get(id))mtSum(id);else drawMeet();
@@ -120,27 +120,32 @@ function mtNote(r){
 const mtLines=()=>{const e=$('#mlive'),r=mtOf(MT.on);if(e&&r){e.innerHTML=r.mt.x.slice(-12).map(([s,t])=>`<p><time>${mclock(s)}</time>${esc(t)}</p>`).join('')+'<p id="mpart"></p>';mtPart()}};
 const mtPart=()=>{const e=$('#mpart');if(e){e.textContent=MT.part;e.parentElement.scrollTop=1e6}};
 function drawMeet(){
-  document.body.classList.toggle('hearing',!!MT.from);const w=$('#meetwrap');if($('#meetpage').hidden)return;
+  document.body.classList.toggle('hearing',!!MT.from);const w=$('#meetwrap');if(RD.tab==='meet')mtSide();if($('#meetpage').hidden)return;
   const a=document.activeElement;if(MT.view&&w.contains(a)&&a.matches('textarea,#mname')&&w.dataset.v===MT.view){MT.late=true;return}MT.late=false; // đang gõ thì đợi gõ xong
   const r=MT.on&&mtOf(MT.on),v=MT.view&&mtOf(MT.view);w.dataset.v=v?MT.view:'';
   if(v)return drawOne(w,v);MT.view=null;const f=$('#mform'),keep=f&&{t:f.t.value,lang:f.lang.value,both:f.both?.checked},g=mtEngine(keep?.lang||'vi');let lang='vi';try{lang=localStorage.getItem('hopngu')||'vi'}catch{}
   const open=MT.st==='open',msg=MT.msg?`<p class="mmsg" role="alert">${esc(MT.msg)}</p>`:'';
   const top=r?`<section id="mnow"><header><b>${esc(r.mt.t)}</b><span id="mclock">${mclock(mtSecs())}</span></header>${MT.from&&MT.eng0==='rec'?'<div class="mlvl" aria-hidden="true"><i id="mlv"></i></div>':''}<p class="hint" role="status">${{open:'Đang mở micro…',on:MT.eng0==='rec'?`Đang ghi. Cứ khoảng ${MTSEG/60} phút lời nói sẽ hiện ra một lần.`:'Đang nghe. Giữ trang này mở nhé.',pause:'Đang tạm dừng.',stop:'Đang lưu đoạn cuối…'}[MT.st]||''}</p>${msg}<div id="mlive" tabindex="0" aria-label="Lời đã chép"></div><textarea id="mnote" rows="3" placeholder="Ghi thêm trong lúc họp" aria-label="Ghi thêm trong lúc họp">${esc(r.mt.n||'')}</textarea><div class="mb"><button class="btn" data-m="${MT.from?'pause':'go'}" ${open||MT.st==='stop'?'disabled':''}>${MT.from?'Tạm dừng':'Nghe tiếp'}</button><button class="btn pri" data-m="end" ${open||MT.st==='stop'?'disabled':''}>Kết thúc và tóm tắt</button></div></section>`
    :`<form id="mform" novalidate><input name="t" placeholder="Tên cuộc họp (không bắt buộc)" aria-label="Tên cuộc họp" autocomplete="off"><select name="lang" aria-label="Ngôn ngữ trong cuộc họp"><option value="vi">Tiếng Việt</option><option value="en">Tiếng Anh</option></select><button class="btn pri" ${open||!g?'disabled':''}>${open?'Đang mở micro…':'Bắt đầu nghe'}</button>${g==='rec'&&navigator.mediaDevices.getDisplayMedia&&!/Android|iPhone|iPad/i.test(navigator.userAgent)?'<label class="row"><input type="checkbox" name="both">Họp online bằng tai nghe: lấy cả tiếng trong tab đang họp</label>':''}</form>${msg}<p class="hint">${g==='rec'?'Bạn báo mọi người trước khi ghi nhé. Đoạn ghi âm được gửi cho Gemini của Google để chép lời, rồi xoá khỏi máy. Với gói miễn phí, Google có thể dùng nội dung này để cải thiện sản phẩm, nên đừng ghi cuộc họp có thông tin mật.':g==='dict'?'Bạn báo mọi người trước khi ghi nhé. Lời nói được Claude nghe và chép trực tiếp, không lưu ghi âm. Họp online thì mở loa ngoài để micro nghe được.':g?`Bạn báo mọi người trước khi ghi nhé. Lời nói được phần nghe của trình duyệt chép trực tiếp, không lưu ghi âm. Họp online thì mở loa ngoài.${ART?'':' Đăng nhập ở nút hình đám mây thì app chép kỹ hơn bằng Gemini và tự tóm tắt.'}`:'Trình duyệt này chưa có phần nghe. Bạn mở bằng Chrome nhé.'}</p>`;
-  const many=!!MT.q||meets().length>5,sig=JSON.stringify([MT.on,MT.st,MT.msg,g,!!r,r?.mt.t,many]);if(w.dataset.sig===sig)return mtList();w.dataset.sig=sig; // khung không đổi thì chỉ vẽ lại danh sách, để không cắt ngang lúc đang gõ dấu
+  const sig=JSON.stringify([MT.on,MT.st,MT.msg,g,!!r,r?.mt.t]);if(w.dataset.sig===sig)return;w.dataset.sig=sig; // khung không đổi thì thôi, để không cắt ngang lúc đang gõ dấu
   const nf=a?.id==='mnote',sel=nf?[a.selectionStart,a.selectionEnd]:null;
-  w.innerHTML=`<h1>Cuộc họp</h1>${top}${many?`<input id="mq" type="search" placeholder="Tìm trong mọi cuộc họp" aria-label="Tìm trong mọi cuộc họp" value="${esc(MT.q)}">`:''}<div id="mbox"></div>`;
+  w.innerHTML=`<header class="mh">${mBack()}<h1>${r?'Đang họp':'Cuộc họp mới'}</h1></header>${top}`;
   const nf2=$('#mform');if(nf2){nf2.lang.value=keep?.lang||lang;if(keep){nf2.t.value=keep.t;if(nf2.both)nf2.both.checked=!!keep.both}else if(MT.name)nf2.t.value=MT.name}else MT.name='';
-  mtList();if(r)mtLines();if(sel){const e=$('#mnote');e?.focus();e?.setSelectionRange(...sel)}
+  if(r)mtLines();if(sel){const e=$('#mnote');e?.focus();e?.setSelectionRange(...sel)}
 }
-function mtList(){
-  const all=meets().filter(x=>x.id!==MT.on),q=foldS(MT.q.trim()),l=q?all.filter(x=>q.split(/\s+/).every(t=>foldS(mtPlain(x,true)+' '+x.mt.t).includes(t))):all;
-  $('#mbox').innerHTML=l.length?`<ul id="mlist">${l.slice(0,200).map(x=>{const n=MT.left.get(x.id),s=(x.mt.sum||x.mt.x[0]?.[1]||'').replace(/^- /,'').split('\n')[0];return `<li><button data-mo="${esc(x.id)}"><b>${esc(x.mt.t)}</b><small>${dm(iso(new Date(x.c)))} · ${mclock(x.mt.s)}${n?` · còn ${n} đoạn chưa chép`:''}</small>${s?`<em>${esc(s.slice(0,160))}</em>`:''}</button></li>`}).join('')}</ul>`:`<p class="empty">${MT.q?'Không có cuộc họp nào khớp.':MT.on?'':'Chưa có cuộc họp nào.'}</p>`;
+const mBack=()=>`<button class="ib mback" data-m="back" aria-label="Về danh sách cuộc họp">${icn('left')}</button>`;
+// Danh sách cuộc họp nằm ở cột bên, cùng chỗ với sổ, sách và clip
+function mtSide(){
+  const all=meets(),q=foldS(N.q.trim()),l=q?all.filter(x=>q.split(/\s+/).every(t=>foldS(mtPlain(x,true)+' '+x.mt.t).includes(t))):all;$('#newmeet span').textContent=MT.on?'Đang nghe':'Cuộc họp mới';
+  const h=l.length?`<ul id="mlist">${l.slice(0,200).map(x=>{const on=x.id===MT.on,n=MT.left.get(x.id),s=(x.mt.sum||x.mt.x[0]?.[1]||'').replace(/^- /,'').split('\n')[0];return `<li><button data-mo="${esc(x.id)}"${(on?!MT.view:MT.view===x.id)?' aria-current="true"':''}><b>${esc(x.mt.t)}</b><small>${dm(iso(new Date(x.c)))} · ${on?'đang nghe':mclock(x.mt.s)}${n?` · còn ${n} đoạn chưa chép`:''}</small>${s?`<em>${esc(s.slice(0,120))}</em>`:''}</button></li>`}).join('')}</ul>`:`<p class="empty">${q?'Không có cuộc họp nào khớp.':'Chưa có cuộc họp nào. Bấm "Cuộc họp mới" để bắt đầu nghe.'}</p>`,e=$('#tree');
+  if(e.dataset.mh!==h||!e.querySelector('#mlist,.empty')){e.dataset.mh=h;e.innerHTML=h}
 }
+function openMeet(id){MT.view=id&&id!==MT.on?id:null;MT.edit=false;RD.tab='meet';$('#notepage').classList.toggle('focus',innerWidth<900);renderSide();renderMeet();$('#meetpage').scrollTop=0}
+const meetBack=()=>{MT.view=null;MT.edit=false;$('#notepage').classList.remove('focus');drawMeet()};
 function drawOne(w,r){
   delete w.dataset.sig;
   const m=r.mt,id=r.id,n=MT.left.get(id),busy=MT.busy.has(id),sb=MT.busy.has('s'+id),err=MT.err?.id===id?MT.err.m:'',y=$('#meetpage').scrollTop;
-  w.innerHTML=`<header class="mh"><button class="ib" data-m="back" aria-label="Về danh sách cuộc họp">${icn('left')}</button><input id="mname" value="${esc(m.t)}" aria-label="Tên cuộc họp"><button class="ib" data-m="more" aria-label="Thêm lựa chọn">${icn('more')}</button></header><p class="hint">${dm(iso(new Date(r.c)))} · dài ${mclock(m.s)}</p>
+  w.innerHTML=`<header class="mh">${mBack()}<input id="mname" value="${esc(m.t)}" aria-label="Tên cuộc họp"><button class="ib" data-m="more" aria-label="Thêm lựa chọn">${icn('more')}</button></header><p class="hint">${dm(iso(new Date(r.c)))} · dài ${mclock(m.s)}</p>
   ${n?`<p class="mmsg" role="status">${busy?`Đang chép lời, còn ${n} đoạn. ${esc(MT.why||'')}`:`Còn ${n} đoạn chưa chép. ${esc(MT.why||'')}`}${busy?'':' <button class="btn" data-m="hear">Chép tiếp</button>'}</p>`:''}
   <section><h2>Tóm tắt</h2>${sb?'<p class="hint" role="status">Đang tóm tắt…</p>':err?`<p class="mmsg" role="alert">${esc(err)}</p>`:''}${m.sum?`<div class="msum">${esc(m.sum)}</div>`:sb||n?'':m.x.length?'':'<p class="hint">Không nghe được lời nào.</p>'}${!sb&&m.x.length&&!busy?`<button class="btn ${m.sum?'':'pri'}" data-m="sum">${m.sum?'Tóm tắt lại':'Tóm tắt'}</button>`:''}</section>
   ${m.dec?.length?`<section><h2>Đã chốt</h2><ul class="mdec">${m.dec.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:''}
@@ -150,18 +155,17 @@ function drawOne(w,r){
 }
 function renderMeet(){if($('#meetpage').hidden)return;mtKeys().then(l=>{const n=new Map;for(const [,id] of l)if(id!==MT.on)n.set(id,(n.get(id)||0)+1);if([...n].some(([k,v])=>MT.left.get(k)!==v)){for(const [k,v] of n)MT.left.set(k,v);drawMeet()}}).catch(()=>{});drawMeet()}
 function initMeet(){
-  const w=$('#meetwrap');if(ART)CL.dictReady=capab('dictation').then(d=>{CL.dict=d;if(d)drawMeet()});
+  const w=$('#meetwrap');$('#newmeet').onclick=()=>openMeet();if(ART)CL.dictReady=capab('dictation').then(d=>{CL.dict=d;if(d)drawMeet()});
   w.addEventListener('submit',e=>{e.preventDefault();mtStart()});
   w.addEventListener('change',e=>{if(e.target.name==='lang')drawMeet();if(e.target.id==='mfull'){const r=mtOf(MT.view),l=[];for(const s of e.target.value.split('\n')){const k=s.match(/^\[(?:(\d+):)?(\d+):(\d\d)\]\s?(.*)$/);if(k)l.push([(+k[1]||0)*3600+ +k[2]*60+ +k[3],k[4]]);else if(l.length)l.at(-1)[1]+='\n'+s;else if(s.trim())l.push([0,s])}r.mt.x=l.filter(x=>x[1].trim());save('days',r)}});
-  w.addEventListener('input',e=>{const t=e.target,r=mtOf(MT.view||MT.on);if(t.id==='mq'){MT.q=t.value;return mtList()}if(!r)return;if(t.id==='mnote'){r.mt.n=t.value.slice(0,20000);save('days',r)}else if(t.id==='mname'&&t.value.trim()){r.mt.t=t.value.trim().slice(0,200);save('days',r)}});
+  w.addEventListener('input',e=>{const t=e.target,r=mtOf(MT.view||MT.on);if(!r)return;if(t.id==='mnote'){r.mt.n=t.value.slice(0,20000);save('days',r)}else if(t.id==='mname'&&t.value.trim()){r.mt.t=t.value.trim().slice(0,200);save('days',r)}});
   w.addEventListener('focusout',()=>setTimeout(()=>{if(MT.late)drawMeet()},150));
   w.addEventListener('click',e=>{
-    const o=e.target.closest('[data-mo]')?.dataset.mo;if(o){MT.view=o;MT.edit=false;drawMeet();$('#meetpage').scrollTop=0;return}
-    const b=e.target.closest('[data-m]'),a=b?.dataset.m,r=mtOf(MT.view);if(!a)return;if(a==='pause')return mtPause();if(a==='go')return mtStart();if(a==='end')return mtEnd();if(!r)return;
-    if(a==='back'){MT.view=null;MT.edit=false;return drawMeet()}if(a==='sum')return mtSum(r.id);if(a==='hear')return mtWork(r.id).then(()=>{if(!MT.left.get(r.id)&&!mtOf(r.id)?.mt.sum)mtSum(r.id)});if(a==='edit'){MT.edit=!MT.edit;return drawMeet()}
+    const b=e.target.closest('[data-m]'),a=b?.dataset.m,r=mtOf(MT.view);if(!a)return;if(a==='back')return meetBack();if(a==='pause')return mtPause();if(a==='go')return mtStart();if(a==='end')return mtEnd();if(!r)return;
+    if(a==='sum')return mtSum(r.id);if(a==='hear')return mtWork(r.id).then(()=>{if(!MT.left.get(r.id)&&!mtOf(r.id)?.mt.sum)mtSum(r.id)});if(a==='edit'){MT.edit=!MT.edit;return drawMeet()}
     if(a==='todo'){const l=[...w.querySelectorAll('[data-mt]:checked:not(:disabled)')].map(x=>r.mt.td[+x.dataset.mt]);if(!l.length)return toast('Bạn chọn ít nhất một việc nhé.');const ts=l.map(x=>newTask({t:x.t,est:x.est,due:x.due,note:`Từ cuộc họp "${r.mt.t}"${x.w?`, người làm: ${x.w}`:''}`}));ts.forEach(t=>save('tasks',t));l.forEach(x=>x.ok=1);save('days',r);refresh();drawMeet();
       return toast(`Đã thêm ${ts.length} việc`,()=>{ts.forEach(t=>{t.del=1;save('tasks',t)});const q=mtOf(r.id);l.forEach(x=>delete x.ok);if(q)save('days',q);refresh();drawMeet()})}
-    if(a==='more')menu(b,[['Đưa vào ghi chú',()=>mtNote(r)],['Chép tóm tắt',()=>navigator.clipboard?.writeText(mtPlain(r)||mtText(r)).then(()=>toast('Đã chép.'),()=>toast('Trình duyệt không cho chép.'))],['Tải file chữ',()=>saveFile(r.mt.t.replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)+'.txt',r.mt.t+'\n\n'+mtPlain(r,true),'text/plain')],['Xoá cuộc họp',()=>{const flip=v=>{const q=D.days.get(r.id);if(v)q.del=1;else delete q.del;save('days',q);drawMeet()};sure(cutName(r.mt.t),'Lời chép và tóm tắt của cuộc họp này sẽ mất theo.',()=>{MT.view=null;flip(1);toast(`Đã xoá "${r.mt.t}"`,()=>flip(0))})}]]);
+    if(a==='more')menu(b,[['Đưa vào ghi chú',()=>mtNote(r)],['Chép tóm tắt',()=>navigator.clipboard?.writeText(mtPlain(r)||mtText(r)).then(()=>toast('Đã chép.'),()=>toast('Trình duyệt không cho chép.'))],['Tải file chữ',()=>saveFile(r.mt.t.replace(/[\\/:*?"<>|]+/g,'-').slice(0,80)+'.txt',r.mt.t+'\n\n'+mtPlain(r,true),'text/plain')],['Xoá cuộc họp',()=>{const flip=v=>{const q=D.days.get(r.id);if(v)q.del=1;else delete q.del;save('days',q);drawMeet()};sure(cutName(r.mt.t),'Lời chép và tóm tắt của cuộc họp này sẽ mất theo.',()=>{meetBack();flip(1);toast(`Đã xoá "${r.mt.t}"`,()=>flip(0))})}]]);
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)mtSave();else if(MT.from)wakeOn()});
   addEventListener('beforeunload',e=>{if(MT.from){mtSave();e.preventDefault()}});
