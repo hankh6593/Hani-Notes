@@ -13,9 +13,9 @@ const flCorner=(s,x,y,S)=>{const f=flFold(s,S);return x>s.p[3]-f&&y>s.p[4]-f};
 const flStyle=(s,k)=>({z:k==='a'?Math.max(24,Math.min(40,flW(s)/12)):22,c:'#1b2140',f:'be',...s['s'+k]});
 const flWith=(s,k,l)=>({...s,[k]:l});
 const flFree=s=>s.k!=='l'&&s.k!=='m'; // băng che và giấy lật khác không dán lên giấy lật được
-const inkTexts=l=>(l||[]).flatMap(s=>s.k==='t'&&s.t?[{t:s.t}]:s.k==='l'?[s.ta,s.tb,...[...(s.a||[]),...(s.b||[])].map(q=>q.k==='t'&&q.t)].filter(Boolean).map(t=>({t,l:1})):[]);
+const inkTexts=l=>(l||[]).flatMap(s=>s.k==='t'&&s.t?[{t:s.t}]:s.k==='g'?[{t:'Biểu đồ '+grText(s)}]:s.k==='l'?[s.ta,s.tb,...[...(s.a||[]),...(s.b||[])].map(q=>q.k==='g'?'Biểu đồ '+grText(q):q.k==='t'&&q.t)].filter(Boolean).map(t=>({t,l:1})):[]);
 const flSeen=l=>l.flatMap(s=>s.k!=='l'?[s]:(s[flSide(s)]||[]).map(q=>map(q,1,0,0,s.p[0],s.p[1]))); // mặt đang thấy, tính theo toạ độ trang
-const flPicked=(q,poly)=>{if(q.k==='t'||q.k==='i'||q.k==='l')return inside((q.p[0]+q.p[3])/2,(q.p[1]+q.p[4])/2,poly);let n=0,m=0;for(let i=0;i<q.p.length;i+=3){m++;if(inside(q.p[i],q.p[i+1],poly))n++}return n>=m*.5};
+const flPicked=(q,poly)=>{if(q.k==='t'||isPic(q)||q.k==='l')return inside((q.p[0]+q.p[3])/2,(q.p[1]+q.p[4])/2,poly);let n=0,m=0;for(let i=0;i<q.p.length;i+=3){m++;if(inside(q.p[i],q.p[i+1],poly))n++}return n>=m*.5};
 function flScale(s,k){for(const f of ['a','b']){if(s[f])s[f]=s[f].map(q=>map(q,k,0,0,0,0));s['s'+f]={...flStyle(s,f),z:r1(flStyle(s,f).z*(s['s'+f]?.z?k:1))}}return s}
 function flMin(s){let w=90,h=64;for(const q of [...(s.a||[]),...(s.b||[])]){const [,,c,d]=bounds([q]);w=Math.max(w,c);h=Math.max(h,d)}return [w,h]}
 const flDone=new WeakMap; // tờ giấy → phần tử đã dựng, để khỏi vẽ lại mọi tờ sau mỗi nét
@@ -26,7 +26,7 @@ function flEl(s,B,fresh){
   e.style.cssText=`left:${s.p[0]}px;top:${s.p[1]}px;width:${w}px;height:${h}px`;e.style.setProperty('--c',s.c);e.style.setProperty('--up',90+Math.asin(Math.min(.9,20/h))*57.3+'deg');e.style.perspective=Math.max(1300,h*7)+'px';e.dataset.fl=s.id;for(const k of ['a','b'])e.classList.toggle('has'+k,!!s['t'+k]);
   for(const k of ['b','a']){
     const f=mk('div','fs f'+k,e),l=s[k]||[],y=flStyle(s,k),t=mk('div','ft');
-    for(const q of l)if(q.k==='i'){const x=objEl(q);if(!x.getAttribute('src'))whole=false;f.append(x)}
+    for(const q of l)if(isPic(q)){const x=objEl(q);if(q.k==='i'&&!x.getAttribute('src'))whole=false;f.append(x)}
     if(l.some(q=>!isObj(q))){const c=mk('canvas','',f),r=Math.min(R,Math.sqrt(4e6/(w*h)));c.width=Math.max(1,Math.round(w*r));c.height=Math.max(1,Math.round(h*r));c.style.width=w+'px';c.style.height=h+'px';paint(c.getContext('2d'),l,r)}
     for(const q of l)if(q.k==='t'){const x=objEl(q);x.style.maxWidth=Math.max(60,w-q.p[0])+'px';f.append(x)}
     t.textContent=s['t'+k]||'';t.style.cssText=`color:${y.c};font-size:${y.z}px;font-family:${fontOf(y.f)}`;f.append(t);

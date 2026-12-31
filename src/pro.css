@@ -39,3 +39,4 @@
 /* Trang giấy trong bản tối: dịu bớt cho đỡ chói, mực và màu bút vẫn đúng */
 [data-th=toi] .npage{background:#e9edeb}
 .mrow .mb{flex-wrap:nowrap}.mcell .more::before{display:none}
+[data-th=toi] .ob-g{--gp:#f3f6f5}

@@ -16,9 +16,10 @@ function typedInside(v,poly){ // chữ gõ trong ô và trong ô chữ của tra
   const take=(e)=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),at=[];for(let n;n=w.nextNode();)at.push({n,a:0});const h=wordsInside(at,poly);if(h.length)l.push({y:h[0].y,x:h[0].x,t:h.map((x,i)=>(i?h[i-1].y+4<x.y?'\n':' ':'')+x.t).join('')})};
   for(const e of v.fields.children)if(e.value?.trim()&&touchBox(e.getBoundingClientRect(),q))take(e);
   for(const e of v.page.querySelectorAll('.over>.ob-t,.ob-l:not(.open) .fa>:is(.ft,.ob-t),.ob-l.open .fb>:is(.ft,.ob-t)'))take(e);
+  for(const s of flSeen(v.board.list()))if(s.k==='g'){const r=v.page.getBoundingClientRect(),S=v.board.S,x=r.left+(s.p[0]+s.p[3])/2*S,y=r.top+(s.p[1]+s.p[4])/2*S;if(inside(x,y,poly))l.push({y:r.top+s.p[1]*S,x,t:`Biểu đồ ${grText(s)}`})}
   return l.sort((a,b)=>Math.abs(a.y-b.y)>6?a.y-b.y:a.x-b.x).map(x=>x.t).join('\n').slice(0,4000);
 }
-const inkInside=(l,poly)=>flSeen(l).filter(s=>{if(s.k==='m'||s.k==='t'||isStk(s))return false;if(s.k==='i')return inside((s.p[0]+s.p[3])/2,(s.p[1]+s.p[4])/2,poly);let n=0,m=0;for(let i=0;i<s.p.length;i+=3){m++;if(inside(s.p[i],s.p[i+1],poly))n++}return n>=m*.5});
+const inkInside=(l,poly)=>flSeen(l).filter(s=>{if(s.k==='m'||s.k==='t'||s.k==='g'||isStk(s))return false;if(s.k==='i')return inside((s.p[0]+s.p[3])/2,(s.p[1]+s.p[4])/2,poly);let n=0,m=0;for(let i=0;i<s.p.length;i+=3){m++;if(inside(s.p[i],s.p[i+1],poly))n++}return n>=m*.5});
 async function wandDraw(l){ // nét viết và ảnh trong vòng, cắt sát, nền trắng
   const im=l.filter(s=>s.k==='i'),ink=l.filter(s=>s.k!=='i');if(!im.length)return handDraw(ink);
   const [a,b,c,d]=bounds(l),m=16,w=c-a+m*2,h=d-b+m*2,k=Math.min(3,1568/Math.max(w,h)),e=document.createElement('canvas');e.width=Math.max(1,Math.round(w*k));e.height=Math.max(1,Math.round(h*k));const g=e.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,e.width,e.height);
@@ -114,11 +115,14 @@ function wandAct(a){
 function wandWrite(c,t){ // thành ô chữ ngay dưới chỗ khoanh; chỗ đó đã có chữ thì xuống chỗ trống gần nhất
   const i=N.views.indexOf(c.v);if(i<0)return wandShut();if(i!==N.page)setPage(i);const B=c.b,[a,b0,c0,d]=polyBox(c.poly),mx=(a+c0)/2,my=(b0+d)/2,col=c.v.t.fields.find(f=>f.kind==='area'&&f.w>=260&&mx>f.x&&mx<f.x+f.w&&my>f.y-40&&my<f.y+f.h+40),L=col?col.x+8:24,R=col?col.x+col.w-8:B.w-24,x=r1(Math.max(L,Math.min(a+8,R-Math.min(560,R-L)))),s={k:'t',t,c:'#12805c',z:22,w:0,p:[x,0,0,0,0,0]},e=objEl(s,B);
   e.style.maxWidth=Math.min(760,R-x)+'px';c.v.page.append(e);const w=e.offsetWidth,h=e.offsetHeight;s.t=wrapped(e);e.remove();
-  const no=B.list().filter(q=>!q.hl).map(q=>bounds([q]));for(const f of c.v.fields.children){if(!f.value?.trim())continue;const q=f._f;no.push([q.x,q.y,q.x+q.w,q.y+(q.kind==='area'?heightOf(f,f.value.trimEnd()):q.h)])}
+  const no=takenBoxes(B,c.v);
   let y=d+8;const first=y;for(let k=0;k<400;k++){const o=no.filter(q=>q[0]<x+w&&q[2]>x&&q[1]<y+h&&q[3]-3>y);if(!o.length)break;y=Math.max(y+1,Math.min(...o.map(q=>q[3]))+4)}
   wandShut();if(y+h>B.h-10){addPage();if(!(areas().length?intoArea(t,true):intoBlank(t)))return toast('Trang mới không có chỗ ghi. Bạn bấm Chép rồi dán nhé.');return toast('Trang này hết chỗ nên câu trả lời nằm ở trang mới ngay sau.')}
   s.p=[x,r1(y),0,r1(x+w),r1(y+h),0];B.commit([s],[]);B.draw();toolbar();const sc=$('#scroller'),Y=c.v.sheet.offsetTop+(y+h)*B.S;if(Y>sc.scrollTop+sc.clientHeight-20){N.hold=true;sc.scrollTop=Y-sc.clientHeight*.8;nearViews()}
   toast(y>first+40?'Đã ghi xuống chỗ trống gần nhất. Dùng công cụ khoanh chọn để dời.':'Đã ghi xuống trang.',()=>{const l=B.list();if(l.includes(s)){B.commit([],[s]);B.draw();toolbar()}});
+}
+function takenBoxes(B,v){ // những chỗ đã có nét, vật hoặc chữ gõ trên trang
+  const no=B.list().filter(q=>!q.hl).map(q=>bounds([q]));for(const f of v.fields.children){if(!f.value?.trim())continue;const q=f._f;no.push([q.x,q.y,q.x+q.w,q.y+(q.kind==='area'?heightOf(f,f.value.trimEnd()):q.h)])}return no;
 }
 function wrapped(e){ // chốt chỗ xuống dòng theo bề rộng đã đo, vì ô chữ trên trang được phép rộng tới mép giấy
   const n=e.firstChild,g=document.createRange();if(!n)return '';let o='',y=null;for(const m of n.data.matchAll(/\s+|\S+/g)){if(/\s/.test(m[0])){o+=m[0];if(m[0].includes('\n'))y=null;continue}g.setStart(n,m.index);g.setEnd(n,m.index+1);const r=g.getBoundingClientRect();if(y!=null&&r.top>y+r.height*.6)o=o.replace(/[ \t]+$/,'')+'\n';y=r.top;o+=m[0]}return o;
