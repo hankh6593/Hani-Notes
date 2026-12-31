@@ -53,7 +53,7 @@ const mtErr=e=>e?.name==='NoTabAudio'?'Chưa lấy được tiếng trong máy. 
 /* ---- Bắt đầu, tạm dừng, kết thúc ---- */
 let mtLock=null;const wakeOn=()=>navigator.wakeLock?.request('screen').then(l=>{mtLock?.release();mtLock=l},()=>{});
 function mtStart(){
-  if(MT.st==='open'||MT.from)return;const f=$('#mform'),lang=f?f.lang.value:MT.lang,both=f?!!f.both?.checked:MT.both,resume=MT.on,gen=++MT.gen;let id=resume;MT.lang=lang;MT.both=both;try{localStorage.setItem('hopngu',lang)}catch{}
+  if(MT.st==='open'||MT.from)return;if(GA.st)return toast('App đang ghi âm trong ghi chú. Bạn dừng ở đó trước nhé.');const f=$('#mform'),lang=f?f.lang.value:MT.lang,both=f?!!f.both?.checked:MT.both,resume=MT.on,gen=++MT.gen;let id=resume;MT.lang=lang;MT.both=both;try{localStorage.setItem('hopngu',lang)}catch{}
   const name=f?.t.value.trim()||'',eng=mtEngine(lang),L=lang==='en'?'en':'vi',nid=id||'m'+uid(),h={final:t=>mtAdd(nid,mtSecs(),t,true),part:t=>{MT.part=t;mtPart()},cut:mtPause,on:()=>!!MT.from};if(!eng)return toast('Trình duyệt này chưa có phần nghe. Bạn mở bằng Chrome nhé.');
   if(f)MT.name=name;MT.st='open';MT.msg='';MT.eng0=eng;
   const p=eng==='rec'?hearRec(nid,both):eng==='dict'?hearDict(h,L):hearSr(h,L);

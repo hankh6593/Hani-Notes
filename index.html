@@ -332,6 +332,11 @@ dialog>.dx{position:sticky;top:-10px;float:right;z-index:8;width:44px;height:44p
 #pastno{text-align:center;padding:36px 0;color:var(--mute)}#pastno .bun{width:110px;height:110px}#pastno p{margin:4px 0 14px}#pastbody>.hint{margin:22px 0 0;color:var(--mute);font-size:14px}
 @media(max-width:760px){nav [data-p=past]{display:none}#pastwrap{padding:14px 14px 100px}#pastwrap h1{font-size:24px}#pasthead h2{font-size:21px}#pastdial{padding:6px 0;margin:10px -6px 14px}#pastdial .ib{display:none}}
 [data-kieu=pro] #pastwrap h1{font-size:23px}[data-kieu=pro] #pastdial{border-radius:calc(10px*var(--k))}[data-kieu=pro] #pasthead h2{font-size:21px}@media(max-width:760px){[data-kieu=pro] #pastwrap h1{font-size:20px}}
+#gabtn.rec{background:var(--red);color:#fff}#gabar{display:flex;align-items:center;gap:8px;padding:5px 14px;background:var(--bg);border-top:1px solid var(--line);min-height:52px}#gabar[hidden],#gachip[hidden]{display:none}#gabar .btn,#gabar .pill{flex:none;white-space:nowrap}#gar{flex:1 1 60px;min-width:50px;accent-color:var(--foc);height:40px}#gan{flex:none;font-size:14px;font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}#gabar .gap{background:var(--acc);color:var(--on);border-radius:50%;flex:none}.gatip{flex:1;color:var(--mute);font-size:15px;line-height:1.3}.gaclk{font-variant-numeric:tabular-nums}.gadot{flex:none;width:14px;height:14px;margin:0 6px;border-radius:50%;background:var(--red);box-shadow:0 0 0 calc(var(--lv,0)*9px) color-mix(in srgb,var(--red) 28%,transparent);transition:box-shadow .2s}#gabar .gatap[aria-pressed=true]{background:var(--acc);color:var(--on)}
+#sheets.listen .npage{cursor:pointer}#sheets.listen .npage *{pointer-events:none!important}
+#gachip{position:fixed;left:14px;bottom:20px;z-index:40;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 10px;border-radius:calc(28px*var(--k));background:var(--bg);box-shadow:0 6px 24px #0f3d2e38,0 0 0 1px var(--line);max-width:min(340px,calc(100vw - 90px))}#gachip .ganame{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;min-height:40px;text-decoration:underline;text-underline-offset:3px}#gachip .btn{flex:none}@media(max-width:760px){#gachip{bottom:calc(72px + env(safe-area-inset-bottom))}}
+@media(min-width:761px){#gachip{left:104px}}
+@container(max-width:560px){#gabar{gap:5px;padding-inline:8px}#gabar .gaw,#gabar .gatap{padding-inline:9px;font-size:13px}#gan{font-size:13px}#gabar:has([data-ga=pick]){flex-wrap:wrap}#gabar:has([data-ga=pick]) #gar{flex-basis:calc(100% - 190px)}}@container(max-width:400px){#gabar:not(.rec){flex-wrap:wrap}#gar{flex-basis:calc(100% - 190px)}}
 
 /* ---- Giao diện Chuyên nghiệp: chỉ đổi biến màu, độ bo góc (--k), độ đậm chữ (--w…) và vài chỗ riêng.
    Bo góc và độ đậm trong style.css được build.mjs đổi sang biến, nên phần mới thêm vào app tự ăn theo ---- */
@@ -690,7 +695,7 @@ const OK={
   notes:x=>typeof x.book==='string'&&Array.isArray(x.pages)&&x.pages.length>0&&x.pages.every(p=>p&&typeof p.id==='string'&&typeof p.tpl==='string'&&p.f&&typeof p.f==='object'&&(p.mm==null||okMind(p.mm))),
   plans:x=>typeof x.n==='string'&&Array.isArray(x.bks)&&x.bks.length>0&&x.bks.every(b=>b&&typeof b.id==='string'&&typeof b.n==='string')&&(!x.lb||typeof x.lb==='object'),
   docs:x=>typeof x.t==='string'&&['pdf','epub','clip'].includes(x.type),
-  days:x=>okKn(x)&&(x.lg==null||typeof x.lg==='object'&&/^\d{4}-\d\d-\d\d$/.test(x.lg.d)&&['n','b'].every(k=>x.lg[k]&&typeof x.lg[k]==='object'&&Object.values(x.lg[k]).every(Array.isArray))&&okL(x.lg.w,v=>typeof v==='string'))&&['foc','top','keep','goals'].every(k=>x[k]==null||Array.isArray(x[k]))&&(x.foc||[]).every(f=>f&&Number.isFinite(f.m)&&typeof f.id==='string')&&(x.goals||[]).every(g=>g&&typeof g.t==='string')&&(x.note==null||typeof x.note==='string')&&(x.imp==null||typeof x.imp==='object'&&typeof x.imp.t==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.imp.date)&&['sit','act','res','num','fb','link','plan','k'].every(k=>x.imp[k]==null||typeof x.imp[k]==='string'))&&(x.lk==null||typeof x.lk==='object'&&/^https?:\/\//i.test(x.lk.u)&&typeof x.lk.t==='string'&&['k','n'].every(k=>x.lk[k]==null||typeof x.lk[k]==='string'))&&(x.cap==null||typeof x.cap==='object'&&typeof x.cap.x==='string'&&Number.isFinite(x.c)&&(x.cap.img==null||Array.isArray(x.cap.img)&&x.cap.img.every(i=>typeof i==='string'))&&(x.cap.ink==null||Array.isArray(x.cap.ink.s)&&x.cap.ink.s.every(s=>s&&Array.isArray(s.p)&&s.p.every(Number.isFinite))))&&(x.rp==null||typeof x.rp==='object'&&(x.rp.f==='d'||x.rp.f==='w'&&Array.isArray(x.rp.wd)&&x.rp.wd.length>0&&x.rp.wd.every(n=>Number.isInteger(n)&&n>=0&&n<7)||x.rp.f==='m'&&Number.isInteger(x.rp.md)&&x.rp.md>0&&x.rp.md<32)&&typeof x.rp.from==='string'&&okDate(x.rp.from)&&okDate(x.rp.end)&&Number.isFinite(x.rp.v)&&(x.rp.dd==null||Number.isInteger(x.rp.dd))&&typeof x.rp.k?.t==='string'&&Number.isFinite(x.rp.k.est))&&(x.mt==null||typeof x.mt==='object'&&typeof x.mt.t==='string'&&Number.isFinite(x.c)&&Number.isFinite(x.mt.s)&&Array.isArray(x.mt.x)&&x.mt.x.every(l=>Array.isArray(l)&&Number.isFinite(l[0])&&typeof l[1]==='string')&&['n','sum'].every(k=>x.mt[k]==null||typeof x.mt[k]==='string')&&(x.mt.dec==null||Array.isArray(x.mt.dec)&&x.mt.dec.every(v=>typeof v==='string'))&&(x.mt.td==null||Array.isArray(x.mt.td)&&x.mt.td.every(v=>v&&typeof v.t==='string'&&Number.isFinite(v.est)&&okDate(v.due))))&&(x.vo==null||typeof x.vo==='object'&&typeof x.vo.w==='string'&&Number.isFinite(x.c)&&['p','k','lv','src','tp'].every(k=>x.vo[k]==null||typeof x.vo[k]==='string')&&['m','ex','fam','syn','ant','col','phr','idi','gra'].every(k=>x.vo[k]==null||Array.isArray(x.vo[k])&&x.vo[k].every(v=>v&&typeof v==='object'&&typeof v[k==='m'?'v':k==='ex'?'e':'w']==='string'&&Object.values(v).every(t=>typeof t==='string')))&&(x.vo.dv==null||Array.isArray(x.vo.dv)&&x.vo.dv.every(v=>typeof v==='string'))&&(x.vo.pr==null||typeof x.vo.pr==='object'&&Object.values(x.vo.pr).every(p=>p&&['r','iv','ef','due','l'].every(k=>Number.isFinite(p[k])))))&&(x.cfg==null||Number.isFinite(x.cfg.ws)&&Number.isFinite(x.cfg.we)),
+  days:x=>okKn(x)&&(x.lg==null||typeof x.lg==='object'&&/^\d{4}-\d\d-\d\d$/.test(x.lg.d)&&['n','b'].every(k=>x.lg[k]&&typeof x.lg[k]==='object'&&Object.values(x.lg[k]).every(Array.isArray))&&okL(x.lg.w,v=>typeof v==='string'))&&['foc','top','keep','goals'].every(k=>x[k]==null||Array.isArray(x[k]))&&(x.foc||[]).every(f=>f&&Number.isFinite(f.m)&&typeof f.id==='string')&&(x.goals||[]).every(g=>g&&typeof g.t==='string')&&(x.note==null||typeof x.note==='string')&&(x.imp==null||typeof x.imp==='object'&&typeof x.imp.t==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.imp.date)&&['sit','act','res','num','fb','link','plan','k'].every(k=>x.imp[k]==null||typeof x.imp[k]==='string'))&&(x.lk==null||typeof x.lk==='object'&&/^https?:\/\//i.test(x.lk.u)&&typeof x.lk.t==='string'&&['k','n'].every(k=>x.lk[k]==null||typeof x.lk[k]==='string'))&&(x.cap==null||typeof x.cap==='object'&&typeof x.cap.x==='string'&&Number.isFinite(x.c)&&(x.cap.img==null||Array.isArray(x.cap.img)&&x.cap.img.every(i=>typeof i==='string'))&&(x.cap.ink==null||Array.isArray(x.cap.ink.s)&&x.cap.ink.s.every(s=>s&&Array.isArray(s.p)&&s.p.every(Number.isFinite))))&&(x.rp==null||typeof x.rp==='object'&&(x.rp.f==='d'||x.rp.f==='w'&&Array.isArray(x.rp.wd)&&x.rp.wd.length>0&&x.rp.wd.every(n=>Number.isInteger(n)&&n>=0&&n<7)||x.rp.f==='m'&&Number.isInteger(x.rp.md)&&x.rp.md>0&&x.rp.md<32)&&typeof x.rp.from==='string'&&okDate(x.rp.from)&&okDate(x.rp.end)&&Number.isFinite(x.rp.v)&&(x.rp.dd==null||Number.isInteger(x.rp.dd))&&typeof x.rp.k?.t==='string'&&Number.isFinite(x.rp.k.est))&&(x.mt==null||typeof x.mt==='object'&&typeof x.mt.t==='string'&&Number.isFinite(x.c)&&Number.isFinite(x.mt.s)&&Array.isArray(x.mt.x)&&x.mt.x.every(l=>Array.isArray(l)&&Number.isFinite(l[0])&&typeof l[1]==='string')&&['n','sum'].every(k=>x.mt[k]==null||typeof x.mt[k]==='string')&&(x.mt.dec==null||Array.isArray(x.mt.dec)&&x.mt.dec.every(v=>typeof v==='string'))&&(x.mt.td==null||Array.isArray(x.mt.td)&&x.mt.td.every(v=>v&&typeof v.t==='string'&&Number.isFinite(v.est)&&okDate(v.due))))&&(x.vo==null||typeof x.vo==='object'&&typeof x.vo.w==='string'&&Number.isFinite(x.c)&&['p','k','lv','src','tp'].every(k=>x.vo[k]==null||typeof x.vo[k]==='string')&&['m','ex','fam','syn','ant','col','phr','idi','gra'].every(k=>x.vo[k]==null||Array.isArray(x.vo[k])&&x.vo[k].every(v=>v&&typeof v==='object'&&typeof v[k==='m'?'v':k==='ex'?'e':'w']==='string'&&Object.values(v).every(t=>typeof t==='string')))&&(x.vo.dv==null||Array.isArray(x.vo.dv)&&x.vo.dv.every(v=>typeof v==='string'))&&(x.vo.pr==null||typeof x.vo.pr==='object'&&Object.values(x.vo.pr).every(p=>p&&['r','iv','ef','due','l'].every(k=>Number.isFinite(p[k])))))&&(x.au==null||typeof x.au==='object'&&typeof x.au.n==='string'&&typeof x.au.ty==='string'&&Number.isFinite(x.c)&&Number.isFinite(x.au.s)&&okL(x.au.g,g=>okL(g,Number.isFinite)))&&(x.cfg==null||Number.isFinite(x.cfg.ws)&&Number.isFinite(x.cfg.we)),
   ink:x=>Array.isArray(x.s)&&x.s.every(s=>s&&Array.isArray(s.p))&&(x.hw==null||typeof x.hw.t==='string')};
 function restoreJSON(text){
   const o=JSON.parse(text);if(o?.app!=='lich-va-ghi-chu')throw Error('Đây không phải file sao lưu của app này.');
@@ -890,6 +895,7 @@ function initCal(){
 // Bảng vẽ dùng chung cho trang ghi chú và trang sách. Mỗi trang là một bản ghi "ink": {id,note,s:[đối tượng]}.
 // Đối tượng nào cũng có p:[x,y,lực bút,...]:
 //   nét bút {c,w,p,k?,ln?} với k: thiếu = bút máy, 'b' = bút bi, 'c' = thư pháp; ln = các đoạn thẳng (hình khối)
+//   nét viết trong lúc ghi âm có thêm a:[id bản ghi, giây] (audio.js)
 //   dạ quang {c,w,p,hl:1}; ô chữ {k:'t',t,c,z,f?,w:0,p} với f là mã phông; ảnh {k:'i',src,w:0,p}; băng che {k:'m',id,c,w,p}
 // Ảnh nằm ở bản ghi ink riêng {id:'img_…',note,s:[],d:'data:image/…'} để không làm nặng trang.
 const T=Object.assign({tool:'pen',pi:0,hi:0,pens:[{k:'f',c:'#1b2140',w:2.4},{k:'b',c:'#2f5fd0',w:2.2},{k:'b',c:'#d42f2f',w:2.2},{k:'c',c:'#12805c',w:5}],
@@ -991,7 +997,7 @@ function Board(o){
     },
     draw(){
       if(!B.w||!seen())return;const l=B.list(),skip=new Set(B.sel?.old||[]);if(B.sel&&!B.sel.old.every(s=>l.includes(s))){B.sel=null;skip.clear();queueMicrotask(toolbar)}
-      paint(wipe(base),l.filter(s=>!skip.has(s)),R);under.textContent=over.textContent='';
+      gaPaint(wipe(base),l.filter(s=>!skip.has(s)),R);under.textContent=over.textContent='';
       for(const s of [...l.filter(s=>!skip.has(s)&&s!==ed?.s),...(B.sel?.now||[])])if(isObj(s))(s.k==='i'?under:over).append(objEl(s,B));
       if(ed)over.append(ed.el);B.drawSel();
     },
@@ -1038,7 +1044,7 @@ function Board(o){
       if(T.penOnly||touches.size>1){base.setPointerCapture(e.pointerId);return}
     }else if(e.button!==0&&!side(e))return;
     if(st)return;base.setPointerCapture(e.pointerId);
-    const [x,y]=pt(e),b={id:e.pointerId,touch:e.pointerType==='touch',p:[],x,y,cx:e.clientX,cy:e.clientY};if(e.pointerType==='pen'&&!e.pressure&&!er)b.air=e.timeStamp;
+    const [x,y]=pt(e),b={id:e.pointerId,touch:e.pointerType==='touch',p:[],x,y,cx:e.clientX,cy:e.clientY,au:gaStamp()};if(e.pointerType==='pen'&&!e.pressure&&!er)b.air=e.timeStamp;
     if(!er&&B.sel){const [a,c,d,f]=bounds(B.sel.now),g=22/S;if(Math.hypot(x-d-6,y-f-6)<g*1.3){st={...b,t:'move',size:true,from:B.sel.now,o:[a,c],d0:Math.max(8,Math.hypot(d-a,f-c))};return}if(x>a-g/2&&x<d+g/2&&y>c-g/2&&y<f+g/2){st={...b,t:'move',from:B.sel.now};return}B.unsel()}
     if(er){B.unsel();st={...b,t:'er',gone:[],add:new Set};if(e.pointerType!=='pen'||e.pressure)rub(e);return}
     if(T.tool==='text'){st={...b,t:'text',skip:editing};return}
@@ -1079,15 +1085,15 @@ function Board(o){
       B.select(B.list().filter(q=>{if(q.k==='t'||q.k==='i'){return inside((q.p[0]+q.p[3])/2,(q.p[1]+q.p[4])/2,poly)}let n=0,m=0;for(let i=0;i<q.p.length;i+=3){m++;if(inside(q.p[i],q.p[i+1],poly))n++}return n>=m*.5}));return}
     if(s.t==='tape'){if(tap){const h=B.list().findLast(q=>q.k==='m'&&hits(q,s.x,s.y,0));if(h)flip(h)}else if(s.p.length>3)B.commit([{k:'m',id:uid(),c:s.c,w:s.w,p:s.p}],[]);B.draw();toolbar();return}
     if(s.p.length){let p=s.p;if(!s.snap&&s.t==='pen'&&!(s.hl&&T.straight)&&s.end&&!tap)p.push(r1(s.end[0]),r1(s.end[1]),p[p.length-1]);if(s.auto&&!s.snap){const q=toShape(p);if(q){p=q;s.ln=1}}
-      const k={c:s.c,w:s.w,p};if(s.hl)k.hl=1;else if(s.ln)k.ln=1;else if(s.k)k.k=s.k;if(s.t!=='fig'||!tap){B.commit([k],[]);o.drew?.(k)}}
+      const k={c:s.c,w:s.w,p,...s.au};if(s.hl)k.hl=1;else if(s.ln)k.ln=1;else if(s.k)k.k=s.k;if(s.t!=='fig'||!tap){B.commit([k],[]);o.drew?.(k)}}
     B.draw();toolbar();
   }
   function coast(){let {x,y}=v,t=performance.now();const step=n=>{const d=Math.min(40,n-t);t=n;sc.scrollLeft-=x*d;sc.scrollTop-=y*d;const k=Math.exp(-d/320);x*=k;y*=k;if(Math.hypot(x,y)>.03)glide=requestAnimationFrame(step)};glide=requestAnimationFrame(step)} // nhấc tay thì trang trôi thêm một chút
   function edit(s,x,y){
     const el=objEl(s||{k:'t',t:'',c:T.textC,z:T.textZ,f:T.textF,p:[r1(x),r1(Math.max(0,y-T.textZ*.7)),0,0,0,0]},B);el.classList.add('edit');el.contentEditable='plaintext-only';if(el.contentEditable!=='plaintext-only')el.contentEditable='true';el.spellcheck=false;
-    let fin=false;const done=()=>{if(fin)return;fin=true;const t=el.innerText.replace(/\n$/,''),w=el.offsetWidth,h=el.offsetHeight;ed=null;el.remove();
+    const au=s?s.a&&{a:s.a}:gaStamp();let fin=false;const done=()=>{if(fin)return;fin=true;const t=el.innerText.replace(/\n$/,''),w=el.offsetWidth,h=el.offsetHeight;ed=null;el.remove();
       const l=el.offsetLeft,p=s?s.p:[parseFloat(el.style.left),parseFloat(el.style.top)],z=parseFloat(el.style.fontSize),c=el._c||s?.c||T.textC,f=el._f||s?.f||(s?'be':T.textF);
-      if(t.trim()&&(t!==s?.t||z!==s.z||c!==s.c||f!==(s.f||'be')))B.commit([{k:'t',t,c,z,...(f==='be'?{}:{f}),w:0,p:[p[0],p[1],0,r1(p[0]+w),r1(p[1]+h),0]}],s?[s]:[]);else if(!t.trim()&&s)B.commit([],[s]);B.draw();toolbar()};
+      if(t.trim()&&(t!==s?.t||z!==s.z||c!==s.c||f!==(s.f||'be')))B.commit([{k:'t',t,c,z,...(f==='be'?{}:{f}),...au,w:0,p:[p[0],p[1],0,r1(p[0]+w),r1(p[1]+h),0]}],s?[s]:[]);else if(!t.trim()&&s)B.commit([],[s]);B.draw();toolbar()};
     ed={el,s,done};el.onblur=()=>setTimeout(()=>{if(!document.activeElement?.closest?.('#inkbar,#pop'))done()},0);el.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')done()};el.onpointerdown=e=>e.stopPropagation();
     B.draw();el.focus();const r=document.createRange();r.selectNodeContents(el);r.collapse(false);getSelection().removeAllRanges();getSelection().addRange(r);toolbar();
   }
@@ -1605,17 +1611,17 @@ function fillView(v,all){ // đưa dữ liệu vào ô, giữ nguyên con trỏ 
 }
 function noteNames(){const n=N.note;if(document.activeElement!==$('#nname'))$('#nname').value=n.name||'';$('#nname').placeholder=plainName(n);if(document.activeElement!==$('#kw'))$('#kw').value=n.kw||''}
 function renderMind(){ // ghi chú mindmap có khung riêng, không có trang giấy
-  noteNames();for(const v of N.views){if(act===v.board)act=null;v.sheet.remove()}N.views=[];N.page=0;N.shown=N.note.id;N.at=pg().id;mindOpen(N.note);toolbar();wandLeft();
+  noteNames();for(const v of N.views){if(act===v.board)act=null;v.sheet.remove()}N.views=[];N.page=0;N.shown=N.note.id;N.at=pg().id;mindOpen(N.note);toolbar();wandLeft();gaBar();
 }
 function renderPage(){
-  N.board.unsel();const has=!!N.note;layoutSplit();if(isMind(N.note))return renderMind();mindOpen(null);if(!has){N.shown=N.at=null;if(WD.cur?.kind==='note')wandShut();return toolbar()}
+  N.board.unsel();const has=!!N.note;layoutSplit();if(isMind(N.note))return renderMind();mindOpen(null);if(!has){N.shown=N.at=null;if(WD.cur?.kind==='note')wandShut();gaBar();return toolbar()}
   const n=N.note,box=$('#sheets'),old=new Map(N.shown===n.id?N.views.map(v=>[v.id,v]):[]),was=N.views;
   noteNames();
   N.views=n.pages.map(p=>{const v=old.get(p.id);return v?.tpl===p.tpl?v:makeView(p)});
   for(const v of was)if(!N.views.includes(v)){if(act===v.board)act=null;v.sheet.remove()}
   N.views.forEach((v,i)=>{if(box.children[i]!==v.sheet)box.insertBefore(v.sheet,box.children[i]||null);fillView(v)});
   const jump=N.at!==pg().id;N.shown=n.id;fitPage();if(jump){N.hold=true;$('#scroller').scrollTop=N.page?curView().sheet.offsetTop-12:0;nearViews()}
-  setPage(N.page);setMode(N.mode);wandLeft();
+  setPage(N.page);setMode(N.mode);wandLeft();gaBar();
 }
 function setPage(i){ // trang đang dùng: thêm trang, xoá trang, đoạn trích và hoàn tác áp dụng cho trang này
   N.page=i;N.at=pg().id;const n=N.note.pages.length;$('#pages').textContent=`${i+1} / ${n}`;$('#ptpl').textContent=template(pg().tpl).n;$('#pdel').disabled=n<2;handBtn();
@@ -2717,7 +2723,7 @@ const mtErr=e=>e?.name==='NoTabAudio'?'Chưa lấy được tiếng trong máy. 
 /* ---- Bắt đầu, tạm dừng, kết thúc ---- */
 let mtLock=null;const wakeOn=()=>navigator.wakeLock?.request('screen').then(l=>{mtLock?.release();mtLock=l},()=>{});
 function mtStart(){
-  if(MT.st==='open'||MT.from)return;const f=$('#mform'),lang=f?f.lang.value:MT.lang,both=f?!!f.both?.checked:MT.both,resume=MT.on,gen=++MT.gen;let id=resume;MT.lang=lang;MT.both=both;try{localStorage.setItem('hopngu',lang)}catch{}
+  if(MT.st==='open'||MT.from)return;if(GA.st)return toast('App đang ghi âm trong ghi chú. Bạn dừng ở đó trước nhé.');const f=$('#mform'),lang=f?f.lang.value:MT.lang,both=f?!!f.both?.checked:MT.both,resume=MT.on,gen=++MT.gen;let id=resume;MT.lang=lang;MT.both=both;try{localStorage.setItem('hopngu',lang)}catch{}
   const name=f?.t.value.trim()||'',eng=mtEngine(lang),L=lang==='en'?'en':'vi',nid=id||'m'+uid(),h={final:t=>mtAdd(nid,mtSecs(),t,true),part:t=>{MT.part=t;mtPart()},cut:mtPause,on:()=>!!MT.from};if(!eng)return toast('Trình duyệt này chưa có phần nghe. Bạn mở bằng Chrome nhé.');
   if(f)MT.name=name;MT.st='open';MT.msg='';MT.eng0=eng;
   const p=eng==='rec'?hearRec(nid,both):eng==='dict'?hearDict(h,L):hearSr(h,L);
@@ -2833,6 +2839,129 @@ function initMeet(){
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)mtSave();else if(MT.from)wakeOn()});
   addEventListener('beforeunload',e=>{if(MT.from){mtSave();e.preventDefault()}});
+}
+
+/* ---- Ghi âm theo nét bút: vừa viết vừa ghi, sau này chạm vào nét nào thì nghe lại lúc viết nét đó ----
+   Mỗi lần ghi là một bản ghi trong D.days: {id:'a…', c, au:{n:id ghi chú, s:số giây, ty:kiểu file, g:[[giây bắt đầu, số byte, độ dài]], cl:số khúc đã lên tài khoản, cs:'n' Neon | 'f' Firestore}}.
+   Tiếng được cắt thành từng khúc GASEG giây (app tắt ngang thì chỉ mất khúc cuối), nằm ở kho files, khoá au_<id>_<khúc>; trên tài khoản mỗi khúc là một mảnh của file_<id>.
+   Nét viết trong lúc ghi có thêm a:[id bản ghi, giây], xem gaStamp trong ink.js. */
+const GA={on:null,st:'',t0:0,gen:0,listen:false,sel:null,pl:null,src:'',rate:1,mem:new Map,job:Promise.resolve(),up:false,halt:null,el:null,drag:false};
+const GASEG=80,GACAP=150e6,GALEAD=2; // GALEAD: nghe sớm hơn nét bút 2 giây, vì người ta thường nghe xong mới viết
+const gaOf=id=>{const r=D.days.get(id);return r?.au&&!r.del?r:null},gaLen=r=>r.au.s||0,gaSec=()=>(performance.now()-GA.t0)/1000;
+const gaList=n=>live('days').filter(r=>r.au?.n===n&&r.au.g.length&&r.id!==GA.on).sort((a,b)=>b.c-a.c);
+const gaStamp=()=>GA.st==='on'?{a:[GA.on,r1(gaSec())]}:{};
+const gaCur=()=>{if(!N.note)return null;const l=gaList(N.note.id),r=gaOf(GA.sel);return r&&r.id!==GA.on&&(l.includes(r)||GA.pl?.id===r.id)?r:l[0]||null};
+const gaKey=(id,k)=>`au_${id}_${k}`,gaMine=async(id,k)=>GA.mem.get(gaKey(id,k))||(db2?await fileDb('readonly',o=>o.get(gaKey(id,k))):null)||null;
+const gaWhen=r=>{const d=new Date(r.c);return `${dm(iso(d))} ${hm(d.getHours()*60+d.getMinutes())}`};
+async function gaPut(id,k,b){try{await fileDb('readwrite',o=>o.put(b,gaKey(id,k)))}catch(e){console.warn('ghi am',e);GA.mem.set(gaKey(id,k),b)}}
+/* ---- Ghi ---- */
+async function gaStart(){
+  const n=N.note;if(GA.st||!n||isMind(n))return;if(MT.from||MT.st==='open')return toast('App đang nghe cuộc họp ở mục Họp. Bạn kết thúc bên đó trước nhé.');
+  if(!self.MediaRecorder||!navigator.mediaDevices?.getUserMedia)return toast('Trình duyệt này chưa ghi âm được. Bạn mở bằng Chrome nhé.');
+  gaHalt();gaListen(false);GA.st='open';gaBar();let mic,ctx;
+  try{mic=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:true,autoGainControl:true}});
+    const type=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t)),id='a'+uid(),ty=(type||'audio/webm').split(';')[0];let cur=null;
+    const begin=()=>{const at=gaSec(),l=[],m=new MediaRecorder(mic,{...(type?{mimeType:type}:{}),audioBitsPerSecond:24000});m.ondataavailable=e=>{if(e.data.size)l.push(e.data)};
+      const end=new Promise(ok=>m.onstop=()=>ok(gaSec()-at));m.start();
+      GA.job=GA.job.then(()=>end).then(async d=>{const r=D.days.get(id),b=new Blob(l,{type:ty});if(!r||!b.size||d<.3)return;await gaPut(id,r.au.g.length,b);r.au.g.push([r1(at),b.size,r1(d)]);r.au.s=r1(at+d);save('days',r)}).catch(e=>console.warn('ghi am',e));return {m,at}};
+    GA.t0=performance.now();cur=begin();GA.on=id;GA.st='on';GA.note=n.id;save('days',{id,c:Date.now(),au:{n:n.id,s:0,ty,g:[]}});
+    const next=()=>{const o=cur;cur=begin();if(o.m.state!=='inactive')o.m.stop()},hid=()=>{if(document.hidden){if(gaSec()-cur.at>3)next()}else wake()};
+    let lock=null,over=false;const wake=()=>navigator.wakeLock?.request('screen').then(l=>{if(over)l.release();else{lock?.release();lock=l}},()=>{});wake();document.addEventListener('visibilitychange',hid);
+    let an=null,buf;try{ctx=new AudioContext;an=ctx.createAnalyser();an.fftSize=1024;buf=new Float32Array(1024);ctx.createMediaStreamSource(mic).connect(an);ctx.resume()}catch{an=null}
+    const tick=setInterval(()=>{if(gaSec()-cur.at>=GASEG)next();let v=0;if(an){an.getFloatTimeDomainData(buf);for(const x of buf)v+=x*x;v=Math.min(1,Math.sqrt(v/1024)*7)}for(const e of document.querySelectorAll('.gadot'))e.style.setProperty('--lv',v.toFixed(2));for(const e of document.querySelectorAll('.gaclk'))e.textContent=mclock(gaSec())},200);
+    GA.halt=async()=>{over=true;clearInterval(tick);document.removeEventListener('visibilitychange',hid);if(cur.m.state!=='inactive')cur.m.stop();await GA.job;mic.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});lock?.release()};
+    for(const t of mic.getTracks())t.onended=()=>{if(GA.on===id&&GA.st==='on')gaStop('Micro vừa bị ngắt nên app đã dừng ghi. Phần đã ghi vẫn còn.')};
+    let told=1;try{told=localStorage.getItem('ghiam');localStorage.setItem('ghiam',1)}catch{}if(!told)toast('Đang ghi âm. Bạn báo mọi người biết, và giữ app mở nhé.');
+  }catch(e){console.warn('ghi am',e?.name||e);mic?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});GA.st='';GA.on=null;toast(mtErr(e))}
+  gaBar();
+}
+async function gaStop(msg){
+  if(GA.st!=='on')return;const id=GA.on;GA.st='stop';gaBar();try{await GA.halt()}catch(e){console.warn('ghi am',e)}GA.halt=null;GA.on=null;GA.st='';const r=D.days.get(id);
+  if(!r?.au.g.length){if(r){r.del=1;save('days',r)}toast('Không ghi được tiếng nào. Bạn kiểm tra micro rồi thử lại nhé.')}
+  else{GA.sel=id;toast(msg||`Đã lưu ${mclock(gaLen(r))} ghi âm. Bật "Chạm để nghe" rồi chạm vào nét chữ.`)}
+  gaBar();gaUpSoon();
+}
+/* ---- Nghe lại ---- */
+async function gaGet(r,k){
+  const had=await gaMine(r.id,k);if(had)return had;const a=r.au;if(!(a.cl>k))throw {far:1};if(!Y.user||!navigator.onLine)throw {off:1};
+  let b;if(a.cs==='n'){const x=await NT.partGet('file_'+r.id,k);b=x[0]&&unb64(x[0].d)}else b=await FB.getPart?.(Y.user.uid,`file_${r.id}_${k}`);
+  if(!b)throw {off:1};b=new Blob([b],{type:a.ty});await gaPut(r.id,k,b);return b;
+}
+const gaMeta=e=>new Promise((ok,no)=>{e.onloadedmetadata=()=>ok();e.onerror=()=>no(e.error||Error('audio'))});
+async function gaPlay(id,t){
+  const r=gaOf(id);if(!r?.au.g.length||GA.st)return;const g=r.au.g,k=Math.max(0,g.findLastIndex(x=>x[0]<=t)),gen=++GA.gen,e=GA.el||=gaEl(),key=gaKey(id,k);t=Math.max(g[k][0],Math.min(t,gaLen(r)));
+  GA.sel=id;GA.pl={id,k,t,on:true,wait:true,note:N.note?.id};gaBar();gaDim();
+  try{
+    if(GA.src!==key){e.pause();const b=await gaGet(r,k);if(gen!==GA.gen)return;URL.revokeObjectURL(e.src);GA.src=key;const m=gaMeta(e);e.src=URL.createObjectURL(b);await m;if(gen!==GA.gen)return}
+    e.playbackRate=GA.rate;e.currentTime=Math.max(0,t-g[k][0]);await e.play();if(gen!==GA.gen)return;GA.pl.wait=false;gaBar();
+  }catch(x){if(gen!==GA.gen||x?.name==='AbortError')return;console.warn('nghe lai',x);if(x?.name!=='NotAllowedError')GA.src='';GA.pl.on=GA.pl.wait=false;gaBar();
+    toast(x?.far?'Đoạn này còn nằm trên máy đã ghi, chưa lên tài khoản. Bạn mở app trên máy đó một lúc nhé.':x?.off?'Đang mất mạng nên chưa tải được đoạn ghi âm này.':x?.name==='NotAllowedError'?'Đã tải xong. Bạn bấm nút nghe lần nữa nhé.':'Chưa nghe được đoạn này.')}
+}
+function gaEl(){
+  const e=new Audio;e.preload='auto';e.onended=()=>{const p=GA.pl,r=p&&gaOf(p.id);if(!r||!p.on)return;const n=r.au.g[p.k+1];if(n)return gaPlay(p.id,n[0]);p.on=false;p.t=gaLen(r);gaBar();gaDim()};
+  setInterval(()=>{const p=GA.pl;if(!p?.on||p.wait||e.paused)return;const r=gaOf(p.id);if(!r)return gaHalt();p.t=Math.min(gaLen(r),r.au.g[p.k][0]+e.currentTime);gaTime();gaDim()},120);return e;
+}
+function gaPause(){const p=GA.pl;if(!p)return;GA.gen++;p.on=p.wait=false;GA.el?.pause();gaBar();gaDim()}
+function gaHalt(){if(!GA.pl)return;GA.gen++;GA.pl=null;GA.el?.pause();gaDim()}
+// Lúc nghe, nét chưa tới lượt thì mờ đi rồi rõ dần theo tiếng. Trả về hàm cho biết nét nào chưa tới
+function gaLate(){const p=GA.pl,r=p&&(p.on||GA.listen)&&gaOf(p.id);if(!r||p.t>=gaLen(r))return null;const t=p.t+GALEAD+.2;return s=>s.a?.[0]===p.id&&s.a[1]>t}
+function gaDim(){const f=gaLate();for(const v of N.views){if(!v.on||v.board.busy())continue;const n=f?v.board.list().filter(f).length:0;if(n!==(v.late||0)){v.late=n;v.board.draw()}}}
+function gaPaint(g,l,R){ // thay cho paint(): vẽ nét chưa tới lượt thật nhạt
+  const f=gaLate(),late=f?l.filter(f):[];if(!late.length)return paint(g,l,R);
+  paint(g,late,R);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-in';g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,0,g.canvas.width,g.canvas.height);g.globalCompositeOperation='source-over';paint(g,l.filter(s=>!f(s)),R);
+}
+function gaListen(v){if(GA.listen===v)return;GA.listen=v;$('#sheets').classList.toggle('listen',v);if(v)N.board.unsel();gaBar();gaDim()}
+const gaDist=(s,x,y)=>{const p=s.p;if(isObj(s)&&s.k!=='m')return Math.hypot(Math.max(p[0]-x,0,x-p[3]),Math.max(p[1]-y,0,y-p[4]));let d=1e9;for(let i=0;i<p.length;i+=3){const j=i+3<p.length?i+3:i;d=Math.min(d,segD(x,y,p[i],p[i+1],p[j],p[j+1]))}return Math.max(0,d-(s.w||0)/2)};
+function gaTap(e){
+  if(!GA.listen)return;e.preventDefault();e.stopPropagation();const v=viewOf(e.target);if(!v)return;const r=v.page.getBoundingClientRect(),S=v.board.S,x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;
+  let best=null,d=26/S,old=false;for(const s of v.board.list()){const q=gaDist(s,x,y);if(q>=d)continue;if(s.a&&(gaOf(s.a[0])||!best)){best=s;d=q}else if(!s.a)old=true}
+  if(!best)return old&&toast('Nét này viết lúc không ghi âm.');if(!gaOf(best.a[0]))return toast('Đoạn ghi âm của nét này không còn nữa.');gaPlay(best.a[0],Math.max(0,best.a[1]-GALEAD));
+}
+/* ---- Đưa lên tài khoản, dọn dẹp ---- */
+let gaT;const gaUpSoon=(ms=1500)=>{clearTimeout(gaT);gaT=setTimeout(gaUp,ms)};
+async function gaPurge(r){ // xoá hẳn tiếng của một bản ghi đã xoá
+  const n=neo();if(r.au.cl){if(!Y.ready||!Y.user)return;if(r.au.cs==='n'){if(!n)return;await NT.partDel('file_'+r.id)}else{if(!FB.delPart)return;for(let k=0;k<r.au.cl;k++)await FB.delPart(Y.user.uid,`file_${r.id}_${k}`)}}
+  for(const k of GA.mem.keys())if(k.startsWith(`au_${r.id}_`))GA.mem.delete(k);if(db2)await fileDb('readwrite',o=>o.delete(IDBKeyRange.bound(`au_${r.id}_`,`au_${r.id}_\uffff`)));
+  const x=D.days.get(r.id);if(x?.del&&(x.au.cl||x.au.g.length)){x.au.cl=0;x.au.g=[];save('days',x)}
+}
+async function gaUp(){
+  if(GA.up)return;GA.up=true;const u=Y.user,n=neo(),all=[...D.days.values()].filter(r=>r.au&&r.id!==GA.on);
+  try{
+    for(const r of all){const o=D.notes.get(r.au.n);if(!r.del&&o?.del&&Date.now()-o.u>7*864e5){r.del=1;save('days',r)}else if(r.del&&Date.now()-r.u>6e4&&(r.au.g.length||r.au.cl))await gaPurge(r)} // ghi chú xoá đã một tuần thì bỏ tiếng của nó
+    if(!Y.ready||!u||!navigator.onLine)return;let sum=all.reduce((a,r)=>a+(r.del||!r.au.cl?0:r.au.g.reduce((b,g)=>b+g[1],0)),0);
+    for(const r of all.sort((a,b)=>a.c-b.c)){const a=r.au,cs=n?'n':'f',N1=a.g.length,size=a.g.reduce((b,g)=>b+g[1],0);if(r.del||!N1||a.cl>=N1&&(a.cs===cs||cs==='f'))continue;if(!a.cl&&sum+size>GACAP)continue;if(!await gaMine(r.id,0))continue;
+      let k=0;for(;k<N1;k++){const b=await gaMine(r.id,k);if(!b||Y.user!==u||neo()!==n||D.days.get(r.id)?.del)break;const d=new Uint8Array(await b.arrayBuffer());if(n)await NT.partPut('file_'+r.id,k,b64(d));else await FB.putPart(u.uid,`file_${r.id}_${k}`,d)}
+      const x=D.days.get(r.id);if(k===N1&&x){if(!a.cl)sum+=size;x.au.cl=N1;x.au.cs=cs;save('days',x);if(x.del)await gaPurge(x)}}
+    GA.bad=0;
+  }catch(e){console.warn('ghi am len',e);if(/size limit|disk full|53100/i.test(`${e?.message} ${e?.code}`))toast('Kho Neon đã đầy nên đoạn ghi âm này chỉ nằm trên máy này.');else if((GA.bad=(GA.bad||0)+1)<6)gaUpSoon(6e4*GA.bad)}finally{GA.up=false}
+}
+function gaDel(r){sure(`đoạn ghi âm ${gaWhen(r)}`,'Nét viết vẫn còn, chỉ không nghe lại được nữa.',()=>{gaHalt();gaListen(false);const x=D.days.get(r.id);x.del=1;save('days',x);gaBar();toast('Đã xoá đoạn ghi âm.',()=>{const y=D.days.get(r.id);delete y.del;save('days',y);gaBar()});setTimeout(()=>{const y=D.days.get(r.id);if(y?.del)gaPurge(y).catch(e=>console.warn('ghi am',e))},9000)})}
+/* ---- Thanh ghi và nghe, nằm ngay dưới tên ghi chú ---- */
+const gaSvg=p=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${p}" fill="currentColor" stroke="none"/></svg>`,GAPLAY='M8 5v14l11-7z',GASTOP='M7 5h4v14H7zM13 5h4v14h-4z';
+function gaTime(){const r=gaCur(),b=$('#gabar');if(!r||GA.drag||!b.querySelector('#gar'))return;const t=GA.pl?.id===r.id?GA.pl.t:0;b.querySelector('#gar').value=t;b.querySelector('#gan').textContent=`${mclock(t)} / ${mclock(gaLen(r))}`}
+function gaBar(){
+  const page=document.body.dataset.page==='note'&&RD.tab!=='meet',n=page?N.note:null,b=$('#gabar'),chip=$('#gachip'),rn=GA.on&&D.notes.get(GA.note);if(!b)return;
+  if(GA.st==='on'&&(!rn||rn.del))return void gaStop('Ghi chú đã bị xoá nên app dừng ghi âm.');if(GA.pl&&GA.pl.note!==n?.id)gaHalt();
+  const rec=!!GA.st,here=rec&&n&&(GA.st==='open'||GA.note===n.id),r=n&&!isMind(n)&&!rec?gaCur():null,many=n?gaList(n.id).length:0;if(GA.listen&&!r)return gaListen(false);
+  const m=$('#gabtn');m.hidden=!n||isMind(n);m.disabled=GA.st==='open'||GA.st==='stop';m.classList.toggle('rec',GA.st==='on');m.title=GA.st==='on'?'Dừng ghi âm':'Ghi âm trong lúc viết';m.setAttribute('aria-label',m.title);
+  chip.hidden=!(GA.st==='on'&&!here);if(!chip.hidden)chip.querySelector('.ganame').textContent=plainName(rn);
+  const p=GA.pl?.id===r?.id?GA.pl:null,h=here?`<i class="gadot"></i><b class="gaclk">${mclock(GA.st==='on'?gaSec():0)}</b><span class="gatip" role="status">${{open:'Đang mở micro…',on:'Đang ghi âm. Bạn cứ viết, app nhớ từng nét.',stop:'Đang lưu…'}[GA.st]}</span><button class="btn" data-ga="stop" ${GA.st==='on'?'':'disabled'}>Dừng</button>`
+    :r?`<button class="ib gap" data-ga="play" aria-label="${p?.on?'Tạm dừng':'Nghe lại'}" title="${p?.on?'Tạm dừng':'Nghe lại'}">${gaSvg(p?.on?GASTOP:GAPLAY)}</button><input type="range" id="gar" min="0" max="${gaLen(r)}" step="0.1" value="0" aria-label="Kéo tới chỗ muốn nghe"><span id="gan"></span><button class="pill gaw" data-ga="rate" aria-label="Tốc độ nghe">${String(GA.rate).replace('.',',')}×</button>${many>1?`<button class="pill gaw" data-ga="pick" aria-haspopup="true" aria-label="Chọn đoạn ghi âm">${gaWhen(r)}</button>`:''}<button class="pill gatap" data-ga="tap" aria-pressed="${GA.listen}">Chạm để nghe</button><button class="ib" data-ga="del" title="Xoá đoạn ghi âm" aria-label="Xoá đoạn ghi âm"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>`:'';
+  b.hidden=!h;b.classList.toggle('rec',!!here);if(b._h!==h){const f=b.contains(document.activeElement)&&document.activeElement.dataset.ga;b._h=h;b.innerHTML=h;if(f)b.querySelector(`[data-ga="${f}"]`)?.focus()}gaTime();
+}
+function initGa(){
+  $('#opensrc').insertAdjacentHTML('beforebegin','<button class="ib" id="gabtn" hidden><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>');$('#editor .head').insertAdjacentHTML('afterend','<div id="gabar" role="group" aria-label="Ghi âm" hidden></div>');
+  document.body.insertAdjacentHTML('beforeend','<div id="gachip" role="group" aria-label="Đang ghi âm" hidden><i class="gadot"></i><b class="gaclk"></b><button class="ganame" title="Về ghi chú đang ghi"></button><button class="btn">Dừng</button></div>');
+  $('#gabtn').onclick=()=>GA.st==='on'?gaStop():gaStart();$('#gachip .btn').onclick=()=>gaStop();$('#gachip .ganame').onclick=()=>{const id=GA.note;RD.tab='notes';show('note');openNote(id)};
+  const b=$('#gabar');b.onclick=e=>{const t=e.target.closest('[data-ga]'),a=t?.dataset.ga,r=gaCur();if(a==='stop')return gaStop();if(!a||!r)return;const p=GA.pl?.id===r.id?GA.pl:null;
+    if(a==='play'){if(p?.on)gaPause();else gaPlay(r.id,p&&p.t<gaLen(r)-.3?p.t:0)}
+    else if(a==='rate'){const l=[1,1.25,1.5,2,.75];GA.rate=l[(l.indexOf(GA.rate)+1)%l.length];if(GA.el)GA.el.playbackRate=GA.rate;gaBar()}
+    else if(a==='tap')gaListen(!GA.listen);else if(a==='del')gaDel(r);
+    else if(a==='pick')menu(t,gaList(N.note.id).slice(0,30).map(x=>[`${x===r?'✓ ':''}${gaWhen(x)} · dài ${mclock(gaLen(x))}`,()=>{gaHalt();GA.sel=x.id;gaBar()}]))};
+  b.addEventListener('input',e=>{if(e.target.id!=='gar')return;GA.drag=true;const r=gaCur();$('#gan').textContent=`${mclock(+e.target.value)} / ${mclock(gaLen(r))}`});
+  b.addEventListener('change',e=>{if(e.target.id!=='gar')return;GA.drag=false;const r=gaCur(),t=+e.target.value;if(GA.pl?.on)gaPlay(r.id,t);else{GA.sel=r.id;GA.pl={id:r.id,k:0,t,on:false,note:N.note.id};gaTime();gaDim()}});
+  $('#sheets').addEventListener('click',gaTap,true);for(const e of [...document.querySelectorAll('[data-mode]'),$('#inkbar')])e.addEventListener('click',()=>gaListen(false),true); // cầm bút hoặc gõ tiếp thì thôi chế độ chạm để nghe
+  addEventListener('beforeunload',e=>{if(GA.on)e.preventDefault()});addEventListener('online',()=>gaUpSoon());gaUpSoon(8000);
 }
 
 /* ---- Nói hoặc chụp ảnh thành việc: nhờ AI tách thành từng việc, người dùng xem và sửa rồi mới lưu ---- */
@@ -5011,7 +5140,7 @@ async function receive(u,l,live){
   }
   await flush();if(Y.user!==u)return;if(got.length)onRemote(got);
   if(!queue.size){Y.cur=cur;await saveSeen()}
-  if(live){if(!Y.ready)rpSoon();Y.ready=true;upSoon();if(ART){$('#nretry').hidden=true;$('#suser').textContent='Dữ liệu tự lưu vào Neon của bạn. Mở trang này trên máy nào cũng thấy.';guests();kbShare()}else if(Y.neon)$('#suser').textContent=neonText()}pushSoon(0);
+  if(live){if(!Y.ready)rpSoon();Y.ready=true;upSoon();gaUpSoon(3000);if(ART){$('#nretry').hidden=true;$('#suser').textContent='Dữ liệu tự lưu vào Neon của bạn. Mở trang này trên máy nào cũng thấy.';guests();kbShare()}else if(Y.neon)$('#suser').textContent=neonText()}pushSoon(0);
 }
 function merge(s,x,r){ // trả true nếu dữ liệu trên máy này thay đổi
   const k=r.key,l=D[s].get(x.id),base=Y.seen[k];Y.seen[k]=x.u;
@@ -5050,7 +5179,7 @@ async function pushAll(){
 }
 addEventListener('online',()=>{if(neo())NB.retry?.();pushSoon(500)});
 
-function show(p){if(p==='meet'){RD.tab='meet';p='note';$('#notepage').classList.toggle('focus',innerWidth<900)} /* Họp là một mục trong Ghi chú */act?.unsel();wandOff();wandShut();closePop();$('#toast').hidden=true;$('#calpage').hidden=p!=='cal';$('#notepage').hidden=p!=='note';$('#planpage').hidden=p!=='plan';$('#daypage').hidden=p!=='day';$('#imppage').hidden=p!=='imp';$('#linkpage').hidden=p!=='link';$('#mailpage').hidden=p!=='mail';$('#meetpage').hidden=true;$('#vocpage').hidden=p!=='voc';$('#askpage').hidden=p!=='ask';$('#skypage').hidden=p!=='sky';$('#pastpage').hidden=p!=='past';document.body.dataset.page=p;document.querySelectorAll('nav [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));moreShut();if(p==='day')renderDay();else if(p==='imp')renderImp();else if(p==='link')renderLinks();else if(p==='mail')renderMail();else if(p==='voc')renderVoc();else if(p==='ask')renderAsk();else if(p==='sky')renderSky();else if(p==='past')renderPast();else if(p==='cal')renderCal();else if(p==='plan')renderPlans();else{renderSide();renderPage()}meta('tab',p==='note'&&RD.tab==='meet'?'meet':p)}
+function show(p){if(p==='meet'){RD.tab='meet';p='note';$('#notepage').classList.toggle('focus',innerWidth<900)} /* Họp là một mục trong Ghi chú */act?.unsel();wandOff();wandShut();closePop();$('#toast').hidden=true;$('#calpage').hidden=p!=='cal';$('#notepage').hidden=p!=='note';$('#planpage').hidden=p!=='plan';$('#daypage').hidden=p!=='day';$('#imppage').hidden=p!=='imp';$('#linkpage').hidden=p!=='link';$('#mailpage').hidden=p!=='mail';$('#meetpage').hidden=true;$('#vocpage').hidden=p!=='voc';$('#askpage').hidden=p!=='ask';$('#skypage').hidden=p!=='sky';$('#pastpage').hidden=p!=='past';document.body.dataset.page=p;document.querySelectorAll('nav [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));moreShut();if(p==='day')renderDay();else if(p==='imp')renderImp();else if(p==='link')renderLinks();else if(p==='mail')renderMail();else if(p==='voc')renderVoc();else if(p==='ask')renderAsk();else if(p==='sky')renderSky();else if(p==='past')renderPast();else if(p==='cal')renderCal();else if(p==='plan')renderPlans();else{renderSide();renderPage()}gaBar();meta('tab',p==='note'&&RD.tab==='meet'?'meet':p)}
 // Lưu một file về máy. Trong artifact, trang phải nhờ Claude lưu giúp; trả về false nếu người dùng không lưu
 async function saveFile(name,data,type){
   if(ART){const d=await CL.saver;if(!d){toast('Ở đây không tải file được. Bạn mở trang này bằng trình duyệt trên máy tính nhé.');return false}
@@ -5074,7 +5203,7 @@ let saveState='saved';
 function showStatus(){const e=$('#status'),t=syncText();e.textContent=saveState==='saved'?t||'Đã lưu':{saving:'Đang lưu…',error:'Chưa lưu được!'}[saveState];e.classList.toggle('bad',saveState==='error'||Y.state==='denied');$('#sstate').textContent=t;$('#nmore').classList.toggle('need',e.classList.contains('bad'))}
 onStatus=s=>{saveState=s;showStatus()};onSaved=()=>pushSoon();
 onRemote=got=>{ // dữ liệu đổi từ tab khác hoặc máy khác
-  if(got.some(g=>['tasks','plans','days'].includes(g[0]))){renderDay();renderImp();drawMail();capChanged();drawMeet();vocChanged();if(Y.ready&&got.some(g=>D[g[0]].get(g[1])?.rp))rpSoon()}
+  if(got.some(g=>['tasks','plans','days'].includes(g[0]))){renderDay();renderImp();drawMail();capChanged();drawMeet();gaBar();vocChanged();if(Y.ready&&got.some(g=>D[g[0]].get(g[1])?.rp))rpSoon()}
   if(got.some(g=>['days','docs','notes','tasks'].includes(g[0])))renderLinks();
   if(got.some(g=>g[0]==='tasks'||g[0]==='plans')){if(!drag&&!$('#calpage').hidden)renderCal();if(!pd)renderPlans()}
   skyChanged();for(const [s,id] of got)pastSeen(s,D[s].get(id));pastChanged();
@@ -5097,7 +5226,7 @@ if(!ART&&(location.protocol==='https:'||location.hostname==='localhost')){ // b�
   try{await openStore()}catch(e){console.error(e);onStatus('error');$('#nostore').hidden=false}
   await Promise.all([400,600,700].map(w=>document.fonts.load(w+' 16px "Be Vietnam Pro"','Aạ'))).catch(()=>{});
   if((db||ART)&&!D.books.size)['Ghi chú chung','Từ vựng','Ngữ pháp','Requirement'].forEach((n,i)=>save('books',{id:'book'+i,n,c:i+1,u:0},true)); // id cố định để hai máy không tạo sổ trùng
-  initCal();initNotes();initMind();initHand();initPlans();initRead();initSnap();initWand();initShort();initPlanner();initDay();initImp();initLinks();initMail();initMeet();initRepeat();initSay();initVoc();initKn();initAsk();initSky();initPast();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});if(last&&D.notes.get(last)&&!D.notes.get(last).del)N.note=D.notes.get(last);
+  initCal();initNotes();initMind();initHand();initPlans();initRead();initSnap();initWand();initShort();initPlanner();initDay();initImp();initLinks();initMail();initMeet();initGa();initRepeat();initSay();initVoc();initKn();initAsk();initSky();initPast();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});if(last&&D.notes.get(last)&&!D.notes.get(last).del)N.note=D.notes.get(last);
   document.querySelectorAll('nav [data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
   initMore();
   $('#bopen').onclick=()=>{backupInfo();$('#bdlg').showModal()};$('#bclose').onclick=()=>$('#bdlg').close();

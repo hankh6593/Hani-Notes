@@ -68,17 +68,17 @@ function fillView(v,all){ // đưa dữ liệu vào ô, giữ nguyên con trỏ 
 }
 function noteNames(){const n=N.note;if(document.activeElement!==$('#nname'))$('#nname').value=n.name||'';$('#nname').placeholder=plainName(n);if(document.activeElement!==$('#kw'))$('#kw').value=n.kw||''}
 function renderMind(){ // ghi chú mindmap có khung riêng, không có trang giấy
-  noteNames();for(const v of N.views){if(act===v.board)act=null;v.sheet.remove()}N.views=[];N.page=0;N.shown=N.note.id;N.at=pg().id;mindOpen(N.note);toolbar();wandLeft();
+  noteNames();for(const v of N.views){if(act===v.board)act=null;v.sheet.remove()}N.views=[];N.page=0;N.shown=N.note.id;N.at=pg().id;mindOpen(N.note);toolbar();wandLeft();gaBar();
 }
 function renderPage(){
-  N.board.unsel();const has=!!N.note;layoutSplit();if(isMind(N.note))return renderMind();mindOpen(null);if(!has){N.shown=N.at=null;if(WD.cur?.kind==='note')wandShut();return toolbar()}
+  N.board.unsel();const has=!!N.note;layoutSplit();if(isMind(N.note))return renderMind();mindOpen(null);if(!has){N.shown=N.at=null;if(WD.cur?.kind==='note')wandShut();gaBar();return toolbar()}
   const n=N.note,box=$('#sheets'),old=new Map(N.shown===n.id?N.views.map(v=>[v.id,v]):[]),was=N.views;
   noteNames();
   N.views=n.pages.map(p=>{const v=old.get(p.id);return v?.tpl===p.tpl?v:makeView(p)});
   for(const v of was)if(!N.views.includes(v)){if(act===v.board)act=null;v.sheet.remove()}
   N.views.forEach((v,i)=>{if(box.children[i]!==v.sheet)box.insertBefore(v.sheet,box.children[i]||null);fillView(v)});
   const jump=N.at!==pg().id;N.shown=n.id;fitPage();if(jump){N.hold=true;$('#scroller').scrollTop=N.page?curView().sheet.offsetTop-12:0;nearViews()}
-  setPage(N.page);setMode(N.mode);wandLeft();
+  setPage(N.page);setMode(N.mode);wandLeft();gaBar();
 }
 function setPage(i){ // trang đang dùng: thêm trang, xoá trang, đoạn trích và hoàn tác áp dụng cho trang này
   N.page=i;N.at=pg().id;const n=N.note.pages.length;$('#pages').textContent=`${i+1} / ${n}`;$('#ptpl').textContent=template(pg().tpl).n;$('#pdel').disabled=n<2;handBtn();
