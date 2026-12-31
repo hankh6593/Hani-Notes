@@ -54,7 +54,7 @@ const okKn=x=>(x.kb==null||['w','gram','book','ex'].includes(x.kb.k)&&okL(x.kb.l
   &&(x.kn==null||typeof x.kn.t==='string'&&okS(x.kn.g)&&okS(x.kn.x)&&Number.isFinite(x.c));
 const OK={
   tasks:x=>typeof x.t==='string'&&okDate(x.date)&&okDate(x.due)&&(x.start==null||Number.isFinite(x.start))&&Number.isFinite(x.est)&&(x.subs==null||Array.isArray(x.subs)&&x.subs.every(s=>s&&typeof s.t==='string'))&&(x.lb==null||Array.isArray(x.lb)&&x.lb.every(Number.isInteger))&&okDate(x.from)&&['tags','dl'].every(k=>x[k]==null||Array.isArray(x[k])&&x[k].every(v=>typeof v==='string'))&&(x.rem==null||Number.isFinite(x.rem))&&(x.rid==null||typeof x.rid==='string'&&(x.rd===''||okDate(x.rd))),
-  books:x=>typeof x.n==='string',
+  books:x=>typeof x.n==='string'&&(x.o==null||Number.isFinite(x.o))&&okCv(x.cv),
   notes:x=>typeof x.book==='string'&&Array.isArray(x.pages)&&x.pages.length>0&&x.pages.every(p=>p&&typeof p.id==='string'&&typeof p.tpl==='string'&&p.f&&typeof p.f==='object'&&(p.mm==null||okMind(p.mm))),
   plans:x=>typeof x.n==='string'&&Array.isArray(x.bks)&&x.bks.length>0&&x.bks.every(b=>b&&typeof b.id==='string'&&typeof b.n==='string')&&(!x.lb||typeof x.lb==='object'),
   docs:x=>typeof x.t==='string'&&['pdf','epub','clip'].includes(x.type),
