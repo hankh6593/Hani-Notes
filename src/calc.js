@@ -48,14 +48,14 @@ function ctToNote(x){if(!N.note)return;noteLine(`${ctShow(x.e)} = ${ctFmt(x.v)}`
 function ctFold(on){if(CT.fold===on)return;CT.fold=on;$('#row').classList.toggle('ctfold',on);$('#ctout').title=on?'Mở lại bàn phím số':''}
 /* ---- Bật, tắt khung bên trái ---- */
 function openCalc(){
-  if(RD.open)closeDoc();if(RD.tab==='meet')RD.tab='notes';SH.on=false;CT.on=true;ctSave();ctFold(false);$('#notepage').classList.add('focus');renderSide();layoutSplit();ctDraw(true);toolbar();fitPage();if(!COARSE)$('#calc').focus({preventScroll:true});
+  if(RD.open)closeDoc();peekClose(true);if(RD.tab==='meet')RD.tab='notes';SH.on=false;CT.on=true;ctSave();ctFold(false);$('#notepage').classList.add('focus');renderSide();layoutSplit();ctDraw(true);toolbar();fitPage();if(!COARSE)$('#calc').focus({preventScroll:true});
 }
 function closeCalc(){CT.on=false;ctSave();ctFold(false);$('#notepage').classList.toggle('focus',!!N.note);renderSide();layoutSplit();toolbar();fitPage()}
 // Nút "Mở kế bên" trên đầu ghi chú: chọn sách, clip, máy tính, hoặc không mở gì
 function sideMenu(at){
   const n=N.note,own=srcOf(n),cut=s=>s.length>34?s.slice(0,34).trim()+'…':s,name=d=>(d.type==='clip'?'Clip: ':'Sách: ')+cut(d.t),go=d=>()=>{if(d.note!==n.id||d.plain){d.note=n.id;delete d.plain;save('docs',d)}openDoc(d.id)};
-  const l=[...new Set([own,...live('docs').sort((a,b)=>(b.t2||b.c||0)-(a.t2||a.c||0))].filter(Boolean))].filter(d=>d!==RD.open).slice(0,4),list=t=>()=>{if(RD.open)closeDoc();if(CT.on)closeCalc();RD.tab=t;$('#notepage').classList.remove('focus');renderSide()};
-  menu(at,[...(CT.on?[]:[['Máy tính',openCalc]]),...l.map(d=>[name(d),go(d)]),['Chọn sách khác',list('books')],['Chọn clip khác',list('clips')],...(split()?[['Không mở gì',()=>CT.on?closeCalc():closeDoc()]]:[])]);
+  const l=[...new Set([own,...live('docs').sort((a,b)=>(b.t2||b.c||0)-(a.t2||a.c||0))].filter(Boolean))].filter(d=>d!==RD.open).slice(0,4),list=t=>()=>{if(RD.open)closeDoc();if(CT.on)closeCalc();peekClose();RD.tab=t;$('#notepage').classList.remove('focus');renderSide()};
+  menu(at,[['Ghi chú khác',peekPick],...(CT.on?[]:[['Máy tính',openCalc]]),...l.map(d=>[name(d),go(d)]),['Chọn sách khác',list('books')],['Chọn clip khác',list('clips')],...(split()?[['Không mở gì',()=>PK.id?peekClose():CT.on?closeCalc():closeDoc()]]:[])]);
 }
 function initCalc(){
   const K=[['AC','AC','Xoá hết','f'],['()','( )','Ngoặc','f'],['%','%','Phần trăm','f'],['/','÷','Chia','o'],['7'],['8'],['9'],['*','×','Nhân','o'],['4'],['5'],['6'],['-','−','Trừ','o'],['1'],['2'],['3'],['+','+','Cộng','o'],['0'],['000','000','Ba số không'],[',',',','Dấu phẩy'],['=','=','Bằng','q']];
