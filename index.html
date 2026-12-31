@@ -3650,7 +3650,7 @@ async function askOpen(c){
   if(c.k==='book'){const d=D.docs.get(c.id);if(!d||d.del)return gone();show('note');if(RD.open!==d)await openDoc(d.id,false,true);if(RD.open===d&&(RD.doc||RD.ep))goTo(c.i,{q:c.q,at:c.at,find:c.find});return}
   if(c.g==='task'){const t=D.tasks.get(c.id);return !t||t.del?gone():editTask(t)}
   const r=D.days.get(c.id);if(!r||r.del)return gone();
-  if(c.g==='cap')return openCap({edit:r});if(c.g==='imp')return editImp(r);if(c.g==='link')return window.open(r.lk.u,'_blank','noopener');
+  if(c.g==='cap')return openCap({edit:r});if(c.g==='imp')return editImp(r);
   if(c.g==='kn'){KN.sec='other';KN.q='';KN.g=null;KN.ed=null;KN.open.add(r.id);return show('voc')}
 }
 /* ---- Màn hình ---- */
@@ -3664,7 +3664,7 @@ function askMark(s,toks){ // như mark() nhưng chỉ tô nguyên từ
 }
 function askSrc(c,t,k,i,n){
   const toks=askWords(t.q).words.map(w=>w.f),kd=HKS.find(x=>x[0]===c.k),ic={task:'cal',cap:'note',day:'day',imp:'cup',link:'link',kn:'abc'}[c.g]||kd[2];
-  return `<li id="hs${k}-${i}"><details><summary>${n?`<i class="hn">${n}</i>`:''}${icn(ic)}<span><b>${esc(c.t)}</b><small>${esc(c.w)} · ${esc(c.d)}</small><em>${askMark(c.x.replace(/\n/g,' '),toks)}</em></span></summary><div class="hx">${esc(c.x)}</div></details>${c.g==='day'?'':`<button class="btn" data-ho="${k}.${i}" aria-label="Mở ${esc(c.t.slice(0,80))}">Mở</button>`}</li>`;
+  return `<li id="hs${k}-${i}"><details><summary>${n?`<i class="hn">${n}</i>`:''}${icn(ic)}<span><b>${esc(c.t)}</b><small>${esc(c.w)} · ${esc(c.d)}</small><em>${askMark(c.x.replace(/\n/g,' '),toks)}</em></span></summary><div class="hx">${esc(c.x)}</div></details>${c.g==='day'?'':c.g==='link'?`<a class="btn" href="${esc(D.days.get(c.id)?.lk?.u||'')}" target="_blank" rel="noopener noreferrer">Mở</a>`:`<button class="btn" data-ho="${k}.${i}" aria-label="Mở ${esc(c.t.slice(0,80))}">Mở</button>`}</li>`;
 }
 const askList=t=>[...t.cite,...(t.ans?[...t.sent]:t.src).filter(c=>!t.cite.includes(c))]; // có câu trả lời thì kể đủ mọi đoạn đã gửi cho AI
 function askDraw(){
