@@ -6724,7 +6724,7 @@ function sdPaper(p,host){ // giống trang trên màn hình ở cỡ 1:1. Trả 
   const t=template(p.tpl),mk=(c,to)=>{const e=document.createElement('div');e.className=c;to.append(e);return e},page=mk('npage',host),v={p,t,bg:mk('bg',page),fields:mk('fields',page)};
   page.style.cssText=`width:${t.w}px;height:${t.h}px;overflow:hidden`;buildView(v);const l=D.ink.get(p.id)?.s||[],B={w:t.w,h:t.h},under=mk('obs under',page);
   const c=document.createElement('canvas');c.width=t.w*2;c.height=t.h*2;c.style.cssText=`width:${t.w}px;height:${t.h}px`;paint(c.getContext('2d'),l,2);page.append(c);
-  const top=mk('obs over',page);for(const s of l)if(isObj(s))(s.k==='i'?under:top).append(s.k==='l'?sdFlap(s):objEl(s,B));page.classList.toggle('hasfl',l.some(s=>s.k==='l'));
+  const top=mk('obs over',page);for(const s of l)if(isObj(s))(isPic(s)?under:top).append(s.k==='l'?sdFlap(s):objEl(s,B));page.classList.toggle('hasfl',l.some(s=>s.k==='l'));
   const over=[...v.fields.children].some(e=>e._f?.kind==='area'&&usedH(e)>e._f.h+4);for(const e of v.fields.children)e.style.overflow='hidden';
   return {el:page,w:t.w,h:t.h,over};
 }
