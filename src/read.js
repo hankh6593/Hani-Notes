@@ -97,7 +97,7 @@ function layoutSplit(){const w=$('#row'),on=split();w.classList.toggle('split',o
 const srcOf=n=>n&&(live('docs').find(d=>d.note===n.id)||live('docs').find(d=>d.id===n.src)); // n.src: sách hoặc clip mở cùng lần gần nhất
 async function openDoc(id,choose){
   const d=D.docs.get(id);if(!d||d.del)return;closeDoc(true);RD.open=d;RD.mode='read';RD.text=d.view==='text'||d.type==='epub';d.t2=Date.now();save('docs',d);meta('src',id);$('#notepage').classList.add('focus');
-  $('#rribbon').hidden=$('#rwords').hidden=true;$('#rname').textContent=d.t;$('#rscroll').innerHTML='<p class="rmsg">Đang mở…</p>';for(const e of ['rmode','rtext','rtoc','rmark','raa','rfoot'])$('#'+e).hidden=d.type==='clip'||(d.type==='epub'&&(e==='rmode'||e==='rtext'));$('#rtime').hidden=$('#rwin').hidden=d.type!=='clip';
+  $('#rribbon').hidden=$('#rwords').hidden=true;$('#rname').textContent=d.t;$('#rscroll').innerHTML='<p class="rmsg">Đang mở…</p>';for(const e of ['rmode','rtext','rcam','rtoc','rmark','raa','rfoot'])$('#'+e).hidden=d.type==='clip'||(d.type==='epub'&&(e==='rmode'||e==='rtext'||e==='rcam'));$('#rtime').hidden=$('#rwin').hidden=d.type!=='clip';
   const n=!d.plain&&d.note&&D.notes.get(d.note);if(n&&!n.del){if(N.note!==n){N.note=n;N.page=Math.max(0,n.pages.length-1)}}else N.note=null;N.at=null;renderSide();renderPage();layoutSplit();setSrcBtns();nameBook(true);
   if(choose||!N.note&&!d.plain)noteFor(d);
   if(d.type==='clip')return showClip(d);
@@ -112,7 +112,7 @@ async function openDoc(id,choose){
   }catch(e){console.error('open',e);if(live2())$('#rscroll').innerHTML=`<p class="rmsg">${esc(e?.message==='offline'?'Chưa tải được sách từ tài khoản. Bạn kiểm tra mạng, đăng nhập rồi mở lại.':openErr(e))}</p>`}
 }
 function closeDoc(quiet){
-  if(!RD.open)return;flushShort();RD.board.unsel();flushHl();clearPick();$('#rpanel').hidden=true;RD.gen++;RD.task?.cancel();RD.doc?.loadingTask.destroy();RD.urls.forEach(URL.revokeObjectURL);if(window.CSS?.highlights)CSS.highlights.clear();
+  if(!RD.open)return;snapEnd(true);flushShort();RD.board.unsel();flushHl();clearPick();$('#rpanel').hidden=true;RD.gen++;RD.task?.cancel();RD.doc?.loadingTask.destroy();RD.urls.forEach(URL.revokeObjectURL);if(window.CSS?.highlights)CSS.highlights.clear();
   Object.assign(RD,{open:null,doc:null,ep:null,p:null,tc:null,task:null,urls:[],pw:0,yt:null});$('#rscroll').textContent='';if(!quiet){meta('src','');layoutSplit();$('#notepage').classList.toggle('focus',innerWidth<900&&!!N.note);renderSide();toolbar();fitPage()}
 }
 // Mở sách hoặc clip: chọn ghi chú có sẵn, hoặc tạo ghi chú mới
@@ -134,7 +134,7 @@ function setSrcBtns(){const d=RD.open;document.querySelectorAll('[data-rm]').for
 /* ---- Hiện trang ---- */
 const frac=()=>{const s=$('#rscroll');return s.scrollHeight>s.clientHeight?s.scrollTop/(s.scrollHeight-s.clientHeight):0};
 async function goTo(i,o={}){
-  const d=RD.open;if(!d)return;flushShort();i=Math.max(1,Math.min(RD.n,i));flushHl();clearPick();RD.board.unsel();const g=++RD.gen,ok=()=>RD.gen===g&&RD.open===d,s=$('#rscroll');RD.i=i;$('#rrange').value=i;if(document.activeElement!==$('#rnum'))$('#rnum').value=i;RD.lock=true;
+  const d=RD.open;if(!d)return;snapEnd(true);flushShort();i=Math.max(1,Math.min(RD.n,i));flushHl();clearPick();RD.board.unsel();const g=++RD.gen,ok=()=>RD.gen===g&&RD.open===d,s=$('#rscroll');RD.i=i;$('#rrange').value=i;if(document.activeElement!==$('#rnum'))$('#rnum').value=i;RD.lock=true;
   try{if(RD.ep)await drawChapter(ok);else if(RD.text)await drawText(ok);else await drawPdf(ok)}catch(e){if(!ok()||e?.name==='RenderingCancelledException')return;console.error('draw',e);s.innerHTML='<p class="rmsg">Không hiện được trang này. Bạn thử trang khác nhé.</p>'}
   if(!ok())return;s.scrollTop=0;setSrcBtns();toolbar();paintMarks();const top=e=>s.scrollTop+=e.getBoundingClientRect().top-s.getBoundingClientRect().top-60;
   if(o.q){const m=textMap(),f=m&&spot(m,o.q,o.at),r=f&&m.range(...f);if(r)top(r)}else if(o.frag){const e=[...s.querySelectorAll('[data-id]')].find(x=>x.dataset.id===o.frag);if(e)top(e)}
