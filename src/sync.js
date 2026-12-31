@@ -62,7 +62,7 @@ function merge(s,x,r){ // trả true nếu dữ liệu trên máy này thay đ�
   if(x.u>l.u){save(s,x,true);return true}return both;
 }
 function keepCopy(lose,win){ // giữ lại bản thua nếu có chữ khác, để không mất gì
-  const w=new Map(win.pages.map(p=>[p.id,p.f])),art=n=>n.pages.flatMap(p=>p.mm||[]).flatMap(x=>[x.k&&JSON.stringify(x.k),x.g].filter(Boolean)),has=new Set(art(win));
+  const w=new Map(win.pages.map(p=>[p.id,p.f])),art=n=>n.pages.flatMap(p=>p.mm||[]).flatMap(x=>[x.k&&JSON.stringify(x.k),x.g,x.l&&x.i+x.l,x.to&&x.i+JSON.stringify(x.to)].filter(Boolean)),has=new Set(art(win));
   if(art(lose).every(a=>has.has(a))&&lose.pages.every(p=>Object.entries(p.f).every(([k,v])=>!v||w.get(p.id)?.[k]===v)))return;
   const c=structuredClone(lose);c.id=uid();c.name=plainName(lose)+' (bản trùng)';
   for(const p of c.pages){const old=p.id;p.id=uid();const ink=D.ink.get(old);if(ink)save('ink',{id:p.id,note:c.id,s:structuredClone(ink.s),...(ink.hw?{hw:{...ink.hw}}:{})})}

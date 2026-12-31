@@ -33,7 +33,7 @@ async function askClaudePlan(oneDay){
 
 /* ---- Ghi chú ---- */
 function noteText(n){ // chữ đã gõ trên từng trang, theo thứ tự đọc
-  if(isMind(n)){const t=mindOutline(n);return t.includes('\n')?`[Mindmap, dòng lùi vào là nhánh con]\n${t}`.slice(0,60000):''}
+  if(isMind(n)){const t=mindOutline(n);return t.includes('\n')?`[${mindName(n.pages[0].tpl)}, dòng lùi vào là ý con]\n${t}`.slice(0,60000):''}
   return n.pages.map((p,i)=>{const l=[];let y=null;for(const f of template(p.tpl).fields.filter(f=>typeof p.f[f.k]==='string'&&p.f[f.k].trim()).sort((a,b)=>Math.abs(a.y-b.y)>4?a.y-b.y:a.x-b.x)){const v=p.f[f.k].trim();if(y!=null&&f.kind==='cell'&&Math.abs(f.y-y)<=4)l[l.length-1]+=' | '+v;else l.push(v);y=f.kind==='cell'?f.y:null}
     for(const s of D.ink.get(p.id)?.s||[])if(s.k==='t'&&s.t)l.push(s.t);return l.length?`[Trang ${i+1}, mẫu ${template(p.tpl).n}]\n${l.join('\n')}`:''}).filter(Boolean).join('\n\n').slice(0,60000);
 }
@@ -43,7 +43,7 @@ async function handImages(n){ // vẽ lại nét bút trên nền trắng để 
 }
 const areaTpl=()=>{const ok=id=>template(id).fields.some(f=>f.kind==='area');return [pg()?.tpl,...PICK].find(id=>id&&id!=='req'&&ok(id))};
 function addToNote(text){ // thêm vào cuối ghi chú, hết trang thì sang trang mới
-  if(isMind(N.note)){$('#cldlg').close();let i;mindDo(()=>{i=mindLines('r',text)});if(i)mindShow(i);return toast('Đã thêm vào mindmap')}const n=N.note,tpl=areaTpl(),made=[];if(!n||!tpl)return;$('#cldlg').close();N.board.unsel();let left=text.split('\n');
+  if(isMind(N.note)){$('#cldlg').close();let i;mindDo(()=>{i=mindLines('r',text)});if(i)mindShow(i);return toast('Đã thêm vào ghi chú này')}const n=N.note,tpl=areaTpl(),made=[];if(!n||!tpl)return;$('#cldlg').close();N.board.unsel();let left=text.split('\n');
   while(left.length&&made.length<20){const p={id:uid(),tpl,f:{}};n.pages.push(p);made.push(p.id);N.page=n.pages.length-1;renderPage();nearViews();const f=areas()[0],e=elOf(f.k);if(!e)break;let k=left.length;while(k>1&&heightOf(e,left.slice(0,k).join('\n'))>f.h)k--;p.f[f.k]=left.slice(0,k).join('\n');e.value=p.f[f.k];left=left.slice(k)}
   save('notes',n);renderPage();toast(`Đã thêm ${made.length} trang vào cuối ghi chú`,()=>{n.pages=n.pages.filter(p=>!made.includes(p.id));N.page=Math.min(N.page,n.pages.length-1);save('notes',n);if(N.note===n)renderPage()});
 }
