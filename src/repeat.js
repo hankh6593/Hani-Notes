@@ -50,7 +50,7 @@ function rpDraw(){
   const f=rpF(),v=f.rp.value,d=f.date.value||f.due.value||today();if(v==='w'&&!f._wd.size)f._wd.add(day(d).getDay());
   $('#rpwd').hidden=v!=='w';$('#rpwd').innerHTML=[1,2,3,4,5,6,0].map(i=>`<button type="button" data-wd="${i}" aria-pressed="${f._wd.has(i)}">${DOW[i]}</button>`).join('');$('#rpendl').hidden=!v;
   const ch=f._rule&&rpKey(f)!==f._rp0;$('#rpscope').hidden=!f._rule||ch;const md=day(d).getDate();
-  $('#rphint').textContent=f._rule&&!v?'Lưu lại thì việc này thôi lặp. Các lượt sau được bỏ khỏi lịch, lượt đã làm vẫn còn.':ch?'Cách lặp mới áp dụng từ lượt này trở đi.':v==='m'?`Lặp vào ngày ${f._rule?.rp.f==='m'&&f.date.value===f._d0?f._rule.rp.md:md} hằng tháng.${md>28?' Tháng nào ngắn hơn thì lấy ngày cuối tháng.':''}`:v&&!f._rule&&!f.date.value?'Bắt đầu từ hôm nay. Bạn chọn Ngày làm nếu muốn bắt đầu từ ngày khác.':'';$('#rphint').hidden=!$('#rphint').textContent;
+  $('#rphint').textContent=f._rule&&!v?'Lưu lại thì việc này thôi lặp. Các lượt sau được bỏ khỏi lịch, lượt đã làm vẫn còn.':ch?'Cách lặp mới áp dụng từ lượt này trở đi.':v==='m'?`Lặp vào ngày ${f._rule?.rp.f==='m'&&f.date.value===f._d0?f._rule.rp.md:md} hằng tháng.${md>28?' Tháng nào ngắn hơn thì lấy ngày cuối tháng.':''}`:v&&!f._rule&&!f.date.value?'Bắt đầu từ hôm nay. Bạn chọn Ngày làm nếu muốn bắt đầu từ ngày khác.':'';$('#rphint').hidden=!$('#rphint').textContent;taskSum();
 }
 function rpRead(date){ // đọc cách lặp từ hộp sửa
   const f=rpF(),v=f.rp.value,r=f._rule?.rp,d=date||today();if(!v)return null;
