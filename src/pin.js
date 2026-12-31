@@ -141,7 +141,7 @@ function pnTidy(){ // xếp thành các cột, giữ thứ tự từ trên xuố
   const ride=new Map(solo.map(r=>[r.id,pnRide([r.id])]));pnDo(ids,()=>{const did=new Set(solo.map(r=>r.id));for(const r of solo.sort((p,q)=>Math.round((B.get(p.id)[1]-B.get(q.id)[1])/90)||B.get(p.id)[0]-B.get(q.id)[0])){const q=B.get(r.id),i=col.indexOf(Math.min(...col)),dx=b[0]+i*cw-q[0],dy=col[i]-q[1];col[i]+=q[3]-q[1]+22;pnSet(r.id,{x:r.pi.x+dx,y:r.pi.y+dy});for(const id of ride.get(r.id))if(!did.has(id)){did.add(id);const o=pnRec(id).pi;pnSet(id,{x:o.x+dx,y:o.y+dy})}}});pnShowAll(ids);
 }
 function pnOpen(id){
-  const p=pnRec(id)?.pi;if(!p)return;if(p.k==='t')return pnEdit(id);if(p.k==='i')return pnFit([id]);if(p.k==='l'){const u=linkUrl(p.u);if(u)window.open(u,'_blank','noopener,noreferrer');return}
+  const p=pnRec(id)?.pi;if(!p)return;if(p.k==='t')return pnEdit(id);if(p.k==='i')return pnFit([id]);if(p.k==='l'){const u=linkUrl(p.u);if(u){const e=document.createElement('a');e.href=u;e.target='_blank';e.rel='noopener noreferrer';document.body.append(e);e.click();e.remove()}return}
   if(p.k==='n'){const n=D.notes.get(p.n);if(!n||n.del)return toast('Ghi chú này không còn nữa.');show('note');return openNote(n.id)}
   if(p.k==='q'){const d=D.docs.get(p.d);if(!d||d.del)return toast('Sách này không còn trong app, đoạn trích vẫn giữ ở đây.');askOpen({k:'book',id:p.d,i:p.i,q:p.t,at:p.at})}
 }
