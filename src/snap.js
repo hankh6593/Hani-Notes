@@ -34,6 +34,7 @@ async function snapGo(a){
 }
 function picToNote(r){
   const d=RD.open;if(!d)return;if(d.plain){RD.wait=()=>picToNote(r);return setPlain(d,false)}if(!N.note){RD.wait=()=>picToNote(r);return noteFor(d)}
+  if(isMind(N.note)){const id='img_'+uid();save('ink',{id,note:N.note.id,s:[],d:r.d});mindQuote('Hình'+r.ref,{g:id});return toast('Đã đưa hình sang mindmap.')}
   {const i=N.views.findIndex(v=>v.id===RD.last?.page);if(i>=0&&i!==N.page&&shareOf(N.views[i])>80)setPage(i)}
   N.board.unsel();nearViews();nameBook();const cap='• Hình'+r.ref;
   const put=force=>{

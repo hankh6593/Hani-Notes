@@ -43,12 +43,13 @@ function cutText(s,size=HCUT){
   if(cur)out.push(cur);return out;
 }
 function pageText(p){ // chữ gõ trên một trang, theo thứ tự đọc; các ô cùng hàng nằm trên một dòng
+  if(p.tpl==='mind')return mindOutline({pages:[p]});
   const l=[];let y=null;for(const f of template(p.tpl).fields.filter(f=>typeof p.f[f.k]==='string'&&p.f[f.k].trim()).sort((a,b)=>Math.abs(a.y-b.y)>4?a.y-b.y:a.x-b.x)){const v=p.f[f.k].trim();if(y!=null&&f.kind==='cell'&&Math.abs(f.y-y)<=4)l[l.length-1]+=' | '+v;else l.push(v);y=f.kind==='cell'?f.y:null}
   for(const s of D.ink.get(p.id)?.s||[])if(s.k==='t'&&s.t)l.push(s.t);return l.join('\n');
 }
 function askNotes(){
   const out=[];for(const n of live('notes')){const t=plainName(n),b=D.books.get(n.book)?.n||'',base={k:'note',id:n.id,t,a:n.c,z:Math.max(n.c,n.u||0),d:`tạo ${vdate(n.c)}${iso(new Date(n.u||n.c))!==iso(new Date(n.c))?`, sửa ${vdate(n.u)}`:''}`};
-    n.pages.forEach((p,i)=>{const w=`${b?`Sổ ${b}, `:''}trang ${i+1}`,x=[n.kw&&!i?'Từ khoá: '+n.kw:'',pageText(p)].filter(Boolean).join('\n');for(const x1 of cutText(x))out.push({...base,w,x:x1,p:i});const h=handOf(p);for(const x1 of cutText(h))out.push({...base,w:w+', viết tay',x:x1,p:i})})}
+    n.pages.forEach((p,i)=>{const w=`${b?`Sổ ${b}, `:''}${p.tpl==='mind'?'mindmap':`trang ${i+1}`}`,x=[n.kw&&!i?'Từ khoá: '+n.kw:'',pageText(p)].filter(Boolean).join('\n');for(const x1 of cutText(x))out.push({...base,w,x:x1,p:i});const h=handOf(p);for(const x1 of cutText(h))out.push({...base,w:w+', viết tay',x:x1,p:i})})}
   return out;
 }
 function askMeets(){

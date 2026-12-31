@@ -231,7 +231,7 @@ const btn=(t,a,c='')=>`<button class="pill ${c}" data-o="${a}">${t}</button>`;
 let barKey='';
 function toolbar(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===N.mode));
-  const nd=N.mode==='draw'&&!!N.note&&!!$('#editor').offsetParent,bd=typeof RD!=='undefined'&&RD.mode==='draw'&&RD.open?.type==='pdf'&&document.body.dataset.page==='note'&&!RD.text;
+  const nd=N.mode==='draw'&&!!N.note&&!isMind(N.note)&&!!$('#editor').offsetParent,bd=typeof RD!=='undefined'&&RD.mode==='draw'&&RD.open?.type==='pdf'&&document.body.dataset.page==='note'&&!RD.text;
   $('#inkbar').hidden=!(nd||bd);if(!nd&&act?.o.note)act=bd?RD.board:null;if(!bd&&typeof RD!=='undefined'&&act===RD.board)act=nd?N.board:null;if(!act)act=nd?N.board:bd?RD.board:null;
   document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===T.tool));$('#penonly').checked=T.penOnly;
   const h=act?.o.id()?act.hist():{u:[],r:[]};$('#undo').disabled=!h.u.length;$('#redo').disabled=!h.r.length;

@@ -189,6 +189,9 @@ const TPL={
   sect(b,884,78,696,'RISKS','Rủi ro · Ảnh hưởng · Cách xử lý');b.lined('risk',884,78,696,9,40);
   sect(b,884,476,696,'NEXT STEPS','Action items');b.t(888,478,'VIỆC CẦN LÀM',11);b.t(1424,478,'NGƯỜI LÀM',11);b.t(1514,478,'HẠN',11);
   b.table('n',884,496,696,[['do',.77],['who',.13],['due',.1]],12,40.2,{up:20})}},
+ mind:{n:'Mindmap',w:1000,h:700,b(b){ // hình mẫu lúc chọn; ghi chú mindmap có khung riêng ở mind.js
+  const L=[['#d3f3e6','#3fae8c',1,150],['#fff0c2','#d9a521',1,350],['#dcecff','#5b97dd',1,550],['#ffe0e8','#e0708f',0,220],['#e9e1fd','#8f74d6',0,480]];
+  b.h.push(`<svg viewBox="0 0 1000 700" width="1000" height="700" style="position:absolute;left:0;top:0"><g fill="none" stroke-width="9" stroke-linecap="round">${L.map(([,c,r,y])=>`<path stroke="${c}" d="M500 350C${r?620:380} 350 ${r?590:410} ${y} ${r?690:310} ${y}"/>`).join('')}</g>${L.map(([f,c,r,y])=>`<rect x="${r?690:90}" y="${y-42}" width="220" height="84" rx="36" fill="${f}" stroke="${c}" stroke-width="6"/><rect x="${r?740:140}" y="${y-7}" width="120" height="14" rx="7" fill="${c}"/>`).join('')}<rect x="365" y="280" width="270" height="140" rx="60" fill="#86e0c4" stroke="#2b5649" stroke-width="7"/><rect x="425" y="340" width="150" height="20" rx="10" fill="#2b5649"/></svg>`)}},
  blank:{n:'Trang trắng',w:1600,h:1000,b(b){b.area('text',24,20,1552,24,40)}},
 };
 const REQ=['rq1','rf1','rq2','rf2','rq3','rf3','rq4','rf4'];

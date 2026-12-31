@@ -247,6 +247,7 @@ const refOf=page=>{const d=RD.open,t=d.t.length>60?d.t.slice(0,60).replace(/\s+\
 const autoSend=t=>{if(RD.open&&!RD.open.plain&&!RD.noauto)sendQuote(t)}; // chỉ đọc, hoặc đã tắt tự chép thì phần tô chỉ nằm trong sách
 function sendQuote(t,ref=true,x){
   const d=RD.open;if(!d)return;if(d.plain){RD.wait=()=>sendQuote(t,ref,x);return setPlain(d,false)}if(!N.note){RD.wait=()=>sendQuote(t,ref,x);return noteFor(d)}
+  if(isMind(N.note))return mindQuote(ref&&d.type!=='clip'?t+refOf(1):t.replace(/^• /,''));
   {const i=N.views.findIndex(v=>v.id===RD.last?.page);if(i>=0&&i!==N.page&&shareOf(N.views[i])>80)setPage(i)} // dòng vừa ghi còn trên màn hình thì chép tiếp ở đó
   N.board.unsel();nearViews();nameBook();const tb=!areas().length&&template(pg().tpl).fields.some(f=>f.t!=null),q=ref&&d.type!=='clip'&&!tb?`• ${t}${refOf(1)}`:t,put=f=>areas().length?intoArea(q,f):tb?intoTable(x?x.w:t,x):intoBlank(q);
   if(!put()){const n=N.note,i=n.pages.findIndex((p,k)=>k>N.page&&p.tpl===pg().tpl&&!Object.keys(p.f).some(k=>k!=='title'&&k!=='date')&&!D.ink.get(p.id)?.s.length); // sang trang sau
