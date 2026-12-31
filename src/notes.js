@@ -19,7 +19,7 @@ function search(q){
   const toks=[...new Set(foldS(q).split(/\s+/).filter(Boolean))];if(!toks.length)return null;const res=[];
   for(const n of live('notes')){
     const src=[{s:plainName(n),w:'Tên ghi chú',p:0,top:3},{s:n.kw||'',w:'Từ khoá',p:0,top:2}];
-    n.pages.forEach((p,i)=>{for(const k in p.f)if(typeof p.f[k]==='string')src.push({s:p.f[k],w:k.startsWith('m.')?DK[p.tpl]?.n||'Ý trong mindmap':'Trang '+(i+1),p:i,k,top:0});if(p.tpl==='flow')for(const x of p.mm||[])for(const l of [x.l,...(x.to||[]).map(t=>t[1])])if(l&&!['Có','Không'].includes(l))src.push({s:l,w:'Chữ trên mũi tên',p:i,k:'m.'+x.i,top:0});for(const s of D.ink.get(p.id)?.s||[])if(s.k==='t'&&s.t)src.push({s:s.t,w:'Trang '+(i+1),p:i,top:0});const h=handOf(p);if(h)src.push({s:h,w:`Viết tay, trang ${i+1}`,p:i,top:0})});
+    n.pages.forEach((p,i)=>{for(const k in p.f)if(typeof p.f[k]==='string')src.push({s:p.f[k],w:k.startsWith('m.')?DK[p.tpl]?.n||'Ý trong mindmap':'Trang '+(i+1),p:i,k,top:0});if(p.tpl==='flow')for(const x of p.mm||[])for(const l of [x.l,...(x.to||[]).map(t=>t[1])])if(l&&!['Có','Không'].includes(l))src.push({s:l,w:'Chữ trên mũi tên',p:i,k:'m.'+x.i,top:0});for(const x of inkTexts(D.ink.get(p.id)?.s))src.push({s:x.t,w:(x.l?'Giấy lật, trang ':'Trang ')+(i+1),p:i,top:0});const h=handOf(p);if(h)src.push({s:h,w:`Viết tay, trang ${i+1}`,p:i,top:0})});
     for(const x of src)x.f=foldS(x.s);
     if(!toks.every(t=>src.some(x=>x.f.includes(t))))continue;
     const hits=src.filter(x=>toks.some(t=>x.f.includes(t)));for(const x of hits)x.sc=x.top+toks.filter(t=>x.f.includes(t)).length*4;
@@ -132,7 +132,7 @@ function pageGrid(){
 function drawPaper(box,p){ // hình thu nhỏ của một trang: box là .paper nằm trong khung .th
   const t=template(p.tpl),k=box.parentElement.clientWidth/t.w,l=D.ink.get(p.id)?.s||[];box.style.transform=`scale(${k})`;
     for(const f of t.fields){const v=p.f[f.k];if(typeof v!=='string'||!v)continue;const x=document.createElement('div');x.className='gt tf '+f.kind;x.append(...lineEls(toLines(v,p.fs?.[f.k],f.kind==='cell'),f));x.style.cssText=`left:${f.x+6}px;top:${f.y}px;width:${f.w-8}px;height:${f.h}px;line-height:${f.rh||f.h}px;font-size:${Math.min(22,(f.rh||f.h)*.58)}px`;box.append(x)}
-    l.filter(s=>s.k==='i').forEach(s=>box.append(objEl(s)));const c=document.createElement('canvas');c.width=t.w*k*2;c.height=t.h*k*2;c.style.width=t.w+'px';c.style.height=t.h+'px';box.append(c);paint(c.getContext('2d'),l,k*2);l.filter(s=>s.k==='t'||s.k==='m').forEach(s=>{const e=objEl(s);e.onclick=null;box.append(e)});
+    l.filter(s=>s.k==='i').forEach(s=>box.append(objEl(s)));const c=document.createElement('canvas');c.width=t.w*k*2;c.height=t.h*k*2;c.style.width=t.w+'px';c.style.height=t.h+'px';box.append(c);paint(c.getContext('2d'),l,k*2);l.filter(s=>s.k==='t'||s.k==='m'||s.k==='l').forEach(s=>{const e=objEl(s);e.onclick=null;box.append(e)});
 }
 function addPage(){ // thêm một trang cùng mẫu ngay sau trang đang dùng
   const o=pg(),f={};for(const k of ['title','date','project','version'])if(o.f[k])f[k]=o.f[k];N.note.pages.splice(N.page+1,0,{id:uid(),tpl:o.tpl,f});N.page++;save('notes',N.note);renderPage();

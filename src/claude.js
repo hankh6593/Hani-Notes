@@ -35,7 +35,7 @@ async function askClaudePlan(oneDay){
 function noteText(n){ // chữ đã gõ trên từng trang, theo thứ tự đọc
   if(isMind(n)){const t=mindOutline(n);return t.includes('\n')?`[${mindName(n.pages[0].tpl)}, dòng lùi vào là ý con]\n${t}`.slice(0,60000):''}
   return n.pages.map((p,i)=>{const l=[];let y=null;for(const f of template(p.tpl).fields.filter(f=>typeof p.f[f.k]==='string'&&p.f[f.k].trim()).sort((a,b)=>Math.abs(a.y-b.y)>4?a.y-b.y:a.x-b.x)){const v=p.f[f.k].trim();if(y!=null&&f.kind==='cell'&&Math.abs(f.y-y)<=4)l[l.length-1]+=' | '+v;else l.push(v);y=f.kind==='cell'?f.y:null}
-    for(const s of D.ink.get(p.id)?.s||[])if(s.k==='t'&&s.t)l.push(s.t);return l.length?`[Trang ${i+1}, mẫu ${template(p.tpl).n}]\n${l.join('\n')}`:''}).filter(Boolean).join('\n\n').slice(0,60000);
+    for(const x of inkTexts(D.ink.get(p.id)?.s))l.push(x.t);return l.length?`[Trang ${i+1}, mẫu ${template(p.tpl).n}]\n${l.join('\n')}`:''}).filter(Boolean).join('\n\n').slice(0,60000);
 }
 async function handImages(n){ // vẽ lại nét bút trên nền trắng để Claude đọc
   const max=Math.min(8,CL.lim?.images?.maxCount||0),out=[];for(const p of handPages(n).slice(0,max)){const t=template(p.tpl),k=1200/Math.max(t.w,t.h),c=document.createElement('canvas');c.width=Math.round(t.w*k);c.height=Math.round(t.h*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);paint(x,drawnOn(p),k);out.push(await new Promise(r=>c.toBlob(r,'image/png')))}

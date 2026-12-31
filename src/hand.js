@@ -1,7 +1,7 @@
 /* ---- Đọc chữ viết tay để tìm lại được ----
    Chỉ đọc trang người dùng bấm. Kết quả nằm ở bản ghi ink của trang: hw={t: chữ, g: dấu của nét lúc đọc}. Người dùng sửa được. */
 const HW={id:'',i:0,run:0,ctl:null,busy:false,g:null,was:'',old:null,msg:''};
-const drawnOn=p=>(D.ink.get(p.id)?.s||[]).filter(s=>!['t','m','i'].includes(s.k)&&!s.hl);
+const drawnOn=p=>(D.ink.get(p.id)?.s||[]).filter(s=>!isObj(s)&&!s.hl);
 const handPages=n=>n.pages.filter(p=>drawnOn(p).length);
 const handSig=l=>l.length+':'+l.reduce((a,s)=>a+s.p.length,0);
 const handOf=p=>{const r=D.ink.get(p.id),t=r&&!r.del&&r.hw?.t;return typeof t==='string'&&drawnOn(p).length?t:''};

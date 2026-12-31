@@ -19,7 +19,7 @@ function foundLinks(){
   const take=(s,src,t='')=>{for(const m of String(s||'').matchAll(/https?:\/\/[^\s<>"'|]+/gi)){const u=linkUrl(m[0].replace(/[).,;:!?\]]+$/,'')),k=u&&linkKey(u);if(u&&linkHost(u)!=='mail.google.com'&&!have.has(k)&&!no.has(k)&&!out.has(k))out.set(k,{u,src,t})}};
   for(const d of live('docs'))if(d.type==='clip')take(d.url,'Clip',d.t);
   for(const t of live('tasks'))take(t.t+'\n'+(t.note||''),`Việc: ${t.t}`);
-  for(const n of live('notes')){const s=`Ghi chú: ${plainName(n)}`;for(const p of n.pages)for(const k in p.f)if(typeof p.f[k]==='string')take(p.f[k],s);for(const p of n.pages)for(const x of D.ink.get(p.id)?.s||[])if(x.k==='t')take(x.t,s)}
+  for(const n of live('notes')){const s=`Ghi chú: ${plainName(n)}`;for(const p of n.pages)for(const k in p.f)if(typeof p.f[k]==='string')take(p.f[k],s);for(const p of n.pages)for(const x of inkTexts(D.ink.get(p.id)?.s))take(x.t,s)}
   for(const r of imps())take(r.imp.link,`Thành tích: ${r.imp.t}`);
   return [...out.values()];
 }
