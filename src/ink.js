@@ -247,12 +247,17 @@ function toolbar(){
 let inkPane=null,inkOpts=false;
 function optsOpen(v){if(inkOpts!==v){inkOpts=v;placeInk()}}
 function placeInk(pane=inkPane){
-  const b=$('#inkbar'),w=$('#work');inkPane=pane;if(b.hidden||!w.clientWidth)return;b.classList.toggle('roomy',w.clientWidth>=600);b.classList.toggle('mini',!!T.fold);b.classList.toggle('open',inkOpts||!!act?.sel);
+  const b=$('#inkbar'),w=$('#work');inkPane=pane;if(b.hidden||!w.clientWidth)return;const V=!!T.vert;b.classList.toggle('vert',V);b.classList.toggle('roomy',V?w.clientHeight>=620:w.clientWidth>=600);b.style.setProperty('--ih',w.clientHeight-8+'px');{const t=$('#inkturn'),l=V?'Xoay ngang thanh bút':'Xoay dọc thanh bút';if(t.title!==l){t.title=l;t.setAttribute('aria-label',l)}}b.classList.toggle('mini',!!T.fold);b.classList.toggle('open',inkOpts||!!act?.sel);
   const W=w.clientWidth-b.offsetWidth-8,H=w.clientHeight-b.offsetHeight-8,q=w.getBoundingClientRect(),r=(pane?.offsetParent?pane:w).getBoundingClientRect();let x,y;
-  if(T.bx!=null){x=4+T.bx*W;y=4+T.by*H}else{x=T.fold?r.right-q.left-b.offsetWidth-10:r.left-q.left+(r.width-b.offsetWidth)/2;y=r.bottom-q.top-b.offsetHeight-10}
-  x=Math.max(4,Math.min(4+W,x));y=Math.max(4,Math.min(4+H,y));b.style.left=x+'px';b.style.top=y+'px';b.classList.toggle('up',y>w.clientHeight/2);
-  const o=$('#opts');b.style.setProperty('--ow',w.clientWidth-8+'px');o.style.left=Math.max(4-x,Math.min(w.clientWidth-4-x-o.offsetWidth,(b.offsetWidth-o.offsetWidth)/2))+'px';
+  if(T.bx!=null){x=4+T.bx*W;y=4+T.by*H}else if(V){x=r.left-q.left+10;y=r.top-q.top+(r.height-b.offsetHeight)/2}else{x=T.fold?r.right-q.left-b.offsetWidth-10:r.left-q.left+(r.width-b.offsetWidth)/2;y=r.bottom-q.top-b.offsetHeight-10}
+  x=Math.max(4,Math.min(4+W,x));y=Math.max(4,Math.min(4+H,y));
+  if(T.bx==null){const z=$('#qbtn').getBoundingClientRect(),l=q.left+x,t=q.top+y;if(z.width&&l<z.right&&l+b.offsetWidth>z.left&&t<z.bottom&&t+b.offsetHeight>z.top)y=Math.max(4,z.top-q.top-b.offsetHeight-8)} // chưa kéo thì tránh nút ghi nhanh
+  b.style.left=x+'px';b.style.top=y+'px';b.classList.toggle('up',y>w.clientHeight/2);
+  const o=$('#opts');if(V){ // thanh dọc: phần chọn màu, cỡ nét nằm bên cạnh, phía còn trống
+    const L=x+b.offsetWidth/2<w.clientWidth/2;b.style.setProperty('--ow',Math.max(120,(L?w.clientWidth-x-b.offsetWidth:x)-12)+'px');o.style.left=L?b.offsetWidth+6+'px':-o.offsetWidth-6+'px';o.style.top=Math.max(4-y,Math.min(w.clientHeight-4-y-o.offsetHeight,0))+'px';return}
+  o.style.top='';b.style.setProperty('--ow',w.clientWidth-8+'px');o.style.left=Math.max(4-x,Math.min(w.clientWidth-4-x-o.offsetWidth,(b.offsetWidth-o.offsetWidth)/2))+'px';
 }
+function turnInk(){T.vert=!T.vert;T.bx=T.by=null;closePop();saveT();placeInk()}
 function foldInk(v){T.fold=v;inkOpts=false;closePop();saveT();placeInk()}
 function dragInk(){
   const b=$('#inkbar'),w=$('#work');let d=null,moved=false;
@@ -260,7 +265,7 @@ function dragInk(){
   addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;closePop();const W=w.clientWidth-b.offsetWidth-8,H=w.clientHeight-b.offsetHeight-8,f=(v,m)=>m>0?Math.max(0,Math.min(1,(v-4)/m)):0;T.bx=f(d.l+dx,W);T.by=f(d.t+dy,H);placeInk()});
   const end=e=>{if(d&&e.pointerId===d.id){d=null;if(moved)saveT()}};addEventListener('pointerup',end);addEventListener('pointercancel',end);
   b.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}else if(T.fold){e.stopPropagation();foldInk(false)}},true);
-  $('#inkfold').onclick=()=>foldInk(true);$('#inkmore').onclick=e=>menu(e.currentTarget,[...($('#redo').disabled||$('#redo').offsetWidth?[]:[['Làm lại',()=>act?.undo(1)]]),...($('#addimg').offsetWidth?[]:[['Chèn ảnh',()=>$('#imgf').click()]]),[T.penOnly?'✓ Chỉ nhận bút':'Chỉ nhận bút',()=>{T.penOnly=!T.penOnly;T.penAsked=true;saveT();toolbar()}]]);
+  $('#inkfold').onclick=()=>foldInk(true);$('#inkturn').onclick=turnInk;$('#inkmore').onclick=e=>menu(e.currentTarget,[...($('#redo').disabled||$('#redo').offsetWidth?[]:[['Làm lại',()=>act?.undo(1)]]),...($('#addimg').offsetWidth?[]:[['Chèn ảnh',()=>$('#imgf').click()]]),[T.penOnly?'✓ Chỉ nhận bút':'Chỉ nhận bút',()=>{T.penOnly=!T.penOnly;T.penAsked=true;saveT();toolbar()}],...($('#inkfold').offsetWidth?[]:[['Thu nhỏ thanh',()=>foldInk(true)]])]);
   const o=new ResizeObserver(()=>placeInk());o.observe(w);o.observe(b);o.observe($('#src'));o.observe($('#scroller'));
 }
 const popY=(e,r)=>e.style.top=(r.bottom+8+e.offsetHeight<innerHeight-8?r.bottom+8:Math.max(8,r.top-e.offsetHeight-8))+'px'; // sát đáy thì mở lên trên
