@@ -13,7 +13,9 @@ const js=['templates.js','store.js','calendar.js','ink.js','hand.js','rich.js','
 const nm=path.resolve(process.argv[3]),test=process.argv.includes('--test'),web=path.resolve(process.argv[4]&&!process.argv[4].startsWith('--')?process.argv[4]:path.join(dir,'..'));
 const cf=path.join(dir,'firebase-config.json'),cfg=art?null:test?{apiKey:'demo',projectId:'demo-lich',authDomain:'localhost',appId:'1:1:web:1',recaptcha:'thu',emulator:true,neon:process.env.NEON_TEST}:fs.existsSync(cf)?JSON.parse(fs.readFileSync(cf,'utf8')):null;
 const neon=art?JSON.parse(process.env.NEON||'{}'):null; // {project,database}: không để trong repo
-const page=c=>r('index.html').replace('/*CSS*/',()=>css+r('style.css')).replace('/*JS*/',()=>'"use strict";{\nconst ART='+art+(art?',NEON='+JSON.stringify(neon):'')+',FIREBASE='+JSON.stringify(c).replaceAll('<','\\u003c')+';\n'+js+'\n}');
+// Bo góc từ 9px và độ đậm chữ thành biến để giao diện Chuyên nghiệp (pro.css) chỉnh được cả app một lúc; ở giao diện Dễ thương giá trị không đổi
+const skin=c=>c.replace(/border-radius:([^;}]+)/g,(m,v)=>v.includes('(')?m:'border-radius:'+v.replace(/([\d.]+)px/g,(x,n)=>+n<9?x:`calc(${n}px*var(--k))`)).replace(/font-weight:([6-9])00/g,'font-weight:var(--w$1)').replace(/font:([78])00 /g,'font:var(--w$1) ');
+const page=c=>r('index.html').replace('/*CSS*/',()=>css+skin(r('style.css'))+r('pro.css')).replace('/*JS*/',()=>'"use strict";{\nconst ART='+art+(art?',NEON='+JSON.stringify(neon):'')+',FIREBASE='+JSON.stringify(c).replaceAll('<','\\u003c')+';\n'+js+'\n}');
 
 const META='<meta name="claude:search" content="Ứng dụng lịch, việc cần làm và ghi chú bằng tiếng Việt, màu xanh mint. Có trang Hôm nay, lịch kéo thả, bảng dự án, sổ ghi chú gõ và viết tay, đọc PDF và EPUB, thành tích, link, ghi nhanh và nghe cuộc họp. Claude trong trang giúp xếp lịch, dịch từ, tóm tắt ghi chú. Productivity planner, calendar, to-do, notebook.">';
 fs.mkdirSync(web+'/lib',{recursive:true});fs.writeFileSync(web+'/index.html',art?page(cfg).replace('</title>','</title>'+META):page(cfg));

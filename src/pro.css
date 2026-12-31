@@ -1,0 +1,41 @@
+
+/* ---- Giao diện Chuyên nghiệp: chỉ đổi biến màu, độ bo góc (--k), độ đậm chữ (--w…) và vài chỗ riêng.
+   Bo góc và độ đậm trong style.css được build.mjs đổi sang biến, nên phần mới thêm vào app tự ăn theo ---- */
+:root{--k:1;--w9:900;--w8:800;--w7:700;--w6:600;--ok:#c9f3df;--okt:#10402f;--no:#ffe3ea;--not:#5a1730;--tip:#fff0b8;--tipt:#4a3b06}
+:root[data-kieu=pro]{--font:"Be Vietnam Pro";--k:.38;--w9:700;--w8:600;--w7:600;--w6:400;--r:6px;--sh:0 0 0 1px var(--line)}
+:root[data-th=sang]{--bg:#fff;--side:#f5f7f6;--card:#fff;--ink:#1a2421;--mute:#586661;--line:#dde4e1;--hover:#e5ebe8;--acc:#17624f;--on:#fff;--foc:#17624f;--sel:#fff;--field:#f1f4f3;--desk:#e8ecea;--now:#17624f;--red:#b3261e;--urg:#fbe2de;--urgi:#84190f;--done:#eef1f0;--e0:#f7ead0;--e1:#d8ebe2;--e2:#e5e2f4;--e3:#dae7f4;--ei:#24302c;--bo:#24312d;--bl:#c9d3cf;--ok:#d8ebe2;--okt:#123f31;--no:#fbe2de;--not:#84190f;--tip:#f7efd9;--tipt:#443607}
+:root[data-th=toi]{color-scheme:dark;--bg:#141817;--side:#1a1f1d;--card:#2a312e;--ink:#e5ebe8;--mute:#9caaa4;--line:#2e3633;--hover:#323a37;--acc:#5fc3a4;--on:#0b2019;--foc:#5fc3a4;--sel:#3b4541;--field:#1f2523;--desk:#101312;--now:#5fc3a4;--red:#ff8f85;--urg:#54241f;--urgi:#ffd5cf;--done:#1f2523;--e0:#4b3c1c;--e1:#1f4538;--e2:#393460;--e3:#1f3f5b;--ei:#eef3f1;--bo:#3a4541;--bl:#5b6863;--ok:#1f4538;--okt:#d3f3e6;--no:#54241f;--not:#ffd5cf;--tip:#3d3419;--tipt:#f3e6bd}
+[data-kieu=pro] body{font-weight:400;font-size:15px}[data-kieu=pro] .bun{display:none}
+[data-kieu=pro] :is(h1,h2,.bar h1){letter-spacing:-.015em}[data-kieu=pro] :is(#dhello,#impwrap,#linkwrap,#vocwrap,#mhead,#askwrap,#meetwrap,#skhead,.kh,.bar) h1{font-size:23px}
+/* Menu */
+[data-kieu=pro] nav{border-right:1px solid var(--line)}[data-kieu=pro] nav button{color:var(--mute)}[data-kieu=pro] nav [aria-pressed=true],[data-kieu=pro] #nmore.on{background:var(--hover)!important;color:var(--foc)}
+/* Việc và lịch */
+[data-kieu=pro] .hi{height:auto;margin-bottom:0;padding:0 8px}[data-kieu=pro] #hitext{font-size:17px}[data-kieu=pro] :is(.body span,.ev strong,.nitem span,.pt strong,#dline strong,#dtop strong,.tlr>button){font-weight:600}
+[data-kieu=pro] .task.done,[data-kieu=pro] #daypage .newc{box-shadow:none}[data-kieu=pro] .heads .today b{color:var(--on)}[data-kieu=pro] .mcell.today>button:first-child{color:var(--on)}
+[data-kieu=pro] .ev .ck:not(.on){background:none}[data-kieu=pro] .cover::after{border-color:#ffffff59}
+/* Ô nhập có viền mảnh để thấy rõ chỗ gõ */
+[data-kieu=pro] dialog :is(input:not([type=checkbox],[type=file],[type=radio]),textarea,select),[data-kieu=pro] :is(#impq,#lq,#vq,#dref textarea,#pgsrc){box-shadow:inset 0 0 0 1px var(--line)}
+/* Hôm nay */
+[data-kieu=pro] #dhead{background:none;border-radius:0;padding:4px 0 20px;border-bottom:1px solid var(--line)}[data-kieu=pro] :is(.pbar,#dhead .ens button){background:var(--field)}[data-kieu=pro] .pbar{height:6px}[data-kieu=pro] .dprog>b{font-size:32px}
+[data-kieu=pro] #dask,[data-kieu=pro] #focus.rest{background:var(--tip);color:var(--tipt)}[data-kieu=pro] #dask .btn:not(.pri),[data-kieu=pro] #focus .seg{background:var(--card);color:var(--ink)}
+[data-kieu=pro] .st.s1{background:var(--e3);color:var(--ei)}
+/* Màu báo đúng, sai, gợi ý */
+[data-kieu=pro] :is(.vfb.ok,.gset .ok,#vocwrap .btn.ok,#vocwrap .ppr .btn.ok,#vocwrap .rgq .btn.ok,#vocwrap .pxw .ok input){background:var(--ok);color:var(--okt)}[data-kieu=pro] :is(.vfb:not(.ok),#vocwrap .btn.no,#vocwrap .ppr .btn.no,#vocwrap .rgq .btn.no,#vocwrap .pxw .no input){background:var(--no);color:var(--not)}[data-kieu=pro] .gset .part{background:var(--tip);color:var(--tipt)}
+[data-kieu=pro] :is(#vbadge,.ktabs i){background:#b3261e;color:#fff}
+/* Mindmap: nhánh nhỏ nằm trên nền của app nên chữ theo màu nền */
+[data-kieu=pro] :is(.mn.d3,.mz){color:var(--ink)}[data-kieu=pro] .mn.d0{border-color:var(--acc)}
+/* Bầu trời */
+[data-kieu=pro] #skmoon{display:none}[data-kieu=pro] #skypage{background:radial-gradient(120% 100% at 30% 15%,#22302d,#151c1b 60%,#0f1413)}
+/* Bản tối */
+[data-th=toi] :is(b.hot){color:#e8b45c}[data-th=toi] b.go{color:#8fbdf0}[data-th=toi] #deok{color:#2a0a06}[data-th=toi] :is(.star,.cup).on{color:#e6b93c}
+[data-th=toi] dialog::backdrop{background:#000a}[data-th=toi] :is(dialog,#pop,#rtpop,#nsheet){box-shadow:0 24px 70px #000a,0 0 0 1px var(--line)}
+[data-th=toi] .lbs i{opacity:.9}[data-th=toi] #toast{box-shadow:0 10px 30px #000a,0 0 0 1px var(--mute)}
+/* Chọn giao diện trong phần cài đặt */
+#looks{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}#looks legend{font-size:14px;font-weight:var(--w8);padding:0 0 6px}#looks button{display:grid;gap:9px;padding:10px 10px 12px;border-radius:calc(20px*var(--k));background:var(--field);font-weight:var(--w8);text-align:left}#looks [aria-pressed=true],#shade [aria-pressed=true]{box-shadow:0 0 0 2.5px var(--foc)}
+#looks i{display:block;height:74px;position:relative;overflow:hidden}#looks .c{border-radius:14px;background:linear-gradient(90deg,#dcf6ec 26%,#fcfffe 0)}#looks .p{border-radius:5px;background:linear-gradient(90deg,#f5f7f6 13%,#fff 0 50%,#1a1f1d 0 63%,#141817 0);box-shadow:inset 0 0 0 1px #8883}#looks .c .ic{position:absolute;left:50%;top:9px;width:56px;height:56px;--bo:#2b5649;--bl:#ffc2cb}
+#looks .p::before,#looks .p::after{content:"";position:absolute;top:18px;width:27%;height:9px;border-radius:2px;background:#17624f;box-shadow:0 15px #e5ebe8,0 30px #e5ebe8}#looks .p::before{left:18%}#looks .p::after{left:68%;background:#5fc3a4;box-shadow:0 15px #323a37,0 30px #323a37}
+#shade{border:0;padding:0;margin:0;display:flex;gap:8px;flex-wrap:wrap}#shade legend{font-size:14px;font-weight:var(--w8);padding:0 0 6px}#shade button{min-height:44px;padding:0 16px;border-radius:calc(22px*var(--k));background:var(--field);font-weight:var(--w8)}
+@media(max-width:760px){[data-kieu=pro] nav{border-right:0;border-top:1px solid var(--line)}[data-kieu=pro] :is(#dhello,#impwrap,#linkwrap,#vocwrap,#mhead,#askwrap,#meetwrap,#skhead,.kh,.bar) h1{font-size:20px}[data-kieu=pro] #dhead{padding:2px 2px 14px}[data-kieu=pro] .hi>div{padding-bottom:4px}}
+/* Trang giấy trong bản tối: dịu bớt cho đỡ chói, mực và màu bút vẫn đúng */
+[data-th=toi] .npage{background:#e9edeb}
+.mrow .mb{flex-wrap:nowrap}.mcell .more::before{display:none}
