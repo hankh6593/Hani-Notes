@@ -2,7 +2,7 @@
 // file nằm ở kho "files" trên máy và (nếu đã đăng nhập) chia mảnh trong Firestore để máy khác đọc được.
 const RD={open:null,mode:'read',text:false,board:null,i:1,n:1,gen:0,size:18,bg:'app',tab:'notes',hl:0,ratio:.5,urls:[],lines:new Map,hy:new Set,toc:[],last:null};
 try{Object.assign(RD,JSON.parse(localStorage.getItem('doc')||'{}'))}catch{}
-const saveRD=()=>{try{localStorage.setItem('doc',JSON.stringify({size:RD.size,bg:RD.bg,ratio:RD.ratio,hl:RD.hl,lay:RD.lay,noauto:RD.noauto}))}catch{}};
+const saveRD=()=>{try{localStorage.setItem('doc',JSON.stringify({size:RD.size,bg:RD.bg,ratio:RD.ratio,hl:RD.hl,lay:RD.lay,cw:RD.cw,noauto:RD.noauto}))}catch{}};
 const HLC=['#ffd84d','#8fe3b0','#ffb0c8','#9fd0ff'],COARSE=matchMedia('(pointer:coarse)').matches;
 const docs=t=>live('docs').filter(d=>t==='clip'?d.type==='clip':d.type!=='clip').sort((a,b)=>(b.t2||b.c)-(a.t2||a.c));
 const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<1e7?1:0).replace('.',',')+' MB';
@@ -130,7 +130,7 @@ function newNoteFor(d){
   pick('Chọn mẫu giấy ghi chú',t=>{const clip=d.type==='clip',id=clip?'bookclip':'booksach',b=D.books.get(id);if(!b||b.del){const k=b||{id,n:clip?'Ghi chú clip':'Ghi chú sách',c:Date.now()};delete k.del;save('books',k)}
     const n=makeNote(id,t,1);n.name=d.t;for(const p of n.pages)if(!d.auto&&template(p.tpl).fields.some(f=>f.k==='title'))p.f.title=d.t;N.zoom=1;useNote(d,n,0)},1,true);
 }
-function setSrcBtns(){const d=RD.open;document.querySelectorAll('[data-rm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rm===RD.mode));$('#rtext').setAttribute('aria-pressed',RD.text);$('#rtext').classList.toggle('on',RD.text);$('#rmode').hidden=!d||d.type!=='pdf'||RD.text;$('#rscroll').dataset.bg=RD.bg;$('#rscroll').style.setProperty('--rs',RD.size+'px');$('#rscroll').classList.toggle('reading',RD.mode==='read'||RD.text);$('#rscroll').classList.toggle('coarse',COARSE);RD.page.classList.toggle('draw',RD.mode==='draw')}
+function setSrcBtns(){const d=RD.open;document.querySelectorAll('[data-rm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rm===RD.mode));$('#rtext').setAttribute('aria-pressed',RD.text);$('#rtext').classList.toggle('on',RD.text);$('#rmode').hidden=!d||d.type!=='pdf'||RD.text;$('#rscroll').dataset.bg=RD.bg;$('#rscroll').style.setProperty('--rs',RD.size+'px');colWidth();$('#rscroll').classList.toggle('reading',RD.mode==='read'||RD.text);$('#rscroll').classList.toggle('coarse',COARSE);RD.page.classList.toggle('draw',RD.mode==='draw')}
 /* ---- Hiện trang ---- */
 const frac=()=>{const s=$('#rscroll');return s.scrollHeight>s.clientHeight?s.scrollTop/(s.scrollHeight-s.clientHeight):0};
 async function goTo(i,o={}){
@@ -286,7 +286,10 @@ function initPicking(){
   s.addEventListener('scroll',()=>{if(!mode&&Math.abs(s.scrollTop-RD.barAt)>4)$('#rbar').hidden=true;keepPos()});
 }
 function textSize(n,f=frac()){RD.size=Math.round(Math.min(44,Math.max(13,n)));const s=$('#rscroll');s.style.setProperty('--rs',RD.size+'px');s.scrollTop=f*(s.scrollHeight-s.clientHeight)}
-function look(at){const t=RD.text,auto=N.note?[[RD.noauto?'Tự chép phần tô sang ghi chú: đang tắt':'Tự chép phần tô sang ghi chú: đang bật',()=>{RD.noauto=!RD.noauto;saveRD();toast(RD.noauto?'Từ giờ phần tô chỉ nằm trong sách. Muốn chép thì bấm Sang trang ghi chú.':'Từ giờ phần tô tự chép sang ghi chú.')}]]:[];menu(at,t?[['Chữ to hơn',()=>{textSize(RD.size+2);saveRD();look(at)}],['Chữ nhỏ hơn',()=>{textSize(RD.size-2);saveRD();look(at)}],...[['app','Nền trắng'],['sepia','Nền giấy ngà'],['mint','Nền mint'],['night','Nền tối']].map(([k,n])=>[n,()=>{RD.bg=k;saveRD();setSrcBtns()},RD.bg===k?'cur':'']),...auto]:[['Phóng to',()=>{RD.board.zoomTo(Math.min(4,RD.board.zoom+.25));look(at)}],['Thu nhỏ',()=>{RD.board.zoomTo(Math.max(1,RD.board.zoom-.25));look(at)}],['Vừa khung',()=>RD.board.zoomTo(1)],...auto])}
+// Bề rộng cột chữ khi đọc dạng chữ
+const CW={m:['Cột chữ vừa','700px'],l:['Cột chữ rộng','1100px'],f:['Cột chữ hết khung','none']},colWidth=()=>$('#rscroll').style.setProperty('--rw',(CW[RD.cw]||CW.l)[1]);
+function setCol(k){const s=$('#rscroll'),f=frac();RD.cw=k;saveRD();colWidth();s.scrollTop=f*(s.scrollHeight-s.clientHeight)}
+function look(at){const t=RD.text,auto=N.note?[[RD.noauto?'Tự chép phần tô sang ghi chú: đang tắt':'Tự chép phần tô sang ghi chú: đang bật',()=>{RD.noauto=!RD.noauto;saveRD();toast(RD.noauto?'Từ giờ phần tô chỉ nằm trong sách. Muốn chép thì bấm Sang trang ghi chú.':'Từ giờ phần tô tự chép sang ghi chú.')}]]:[];menu(at,t?[['Chữ to hơn',()=>{textSize(RD.size+2);saveRD();look(at)}],['Chữ nhỏ hơn',()=>{textSize(RD.size-2);saveRD();look(at)}],...($('#rscroll').clientWidth>740?Object.entries(CW).map(([k,[n]])=>[n,()=>setCol(k),(RD.cw||'l')===k?'cur':'']):[]),...[['app','Nền trắng'],['sepia','Nền giấy ngà'],['mint','Nền mint'],['night','Nền tối']].map(([k,n])=>[n,()=>{RD.bg=k;saveRD();setSrcBtns()},RD.bg===k?'cur':'']),...auto]:[['Phóng to',()=>{RD.board.zoomTo(Math.min(4,RD.board.zoom+.25));look(at)}],['Thu nhỏ',()=>{RD.board.zoomTo(Math.max(1,RD.board.zoom-.25));look(at)}],['Vừa khung',()=>RD.board.zoomTo(1)],...auto])}
 /* ---- Clip ---- */
 function showClip(d){
   const c=clipOf(d.url),s=$('#rscroll');if(!c){s.innerHTML='<p class="rmsg">Địa chỉ clip này không đúng.</p>';return}RD.sec=null;
@@ -325,7 +328,7 @@ function initRead(){
   RD.board=Board({sc:$('#rscroll'),sheet:RD.sheet,page:pgE,dims:()=>RD.open?.type==='pdf'&&!RD.text&&RD.pw?{w:RD.pw,h:RD.ph,max:1.5}:null,id:()=>RD.open&&RD.open.id+'_'+RD.i,owner:()=>RD.open.id,on:()=>RD.mode==='draw',fitted:refit,drew});
   $('#stabs').onclick=e=>{const t=e.target.dataset.st;if(t){RD.tab=t;renderSide()}};$('#addbook').onclick=()=>$('#bookf').click();$('#bookf').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addBooks(f)};$('#addclip').onclick=addClip;initPaste();$('#cclose').onclick=()=>$('#cdlg').close();
   $('#cform').onsubmit=e=>{e.preventDefault();const f=e.target,c=clipOf(f.url.value.trim());$('#cerr').hidden=!!c;if(!c)return;$('#cdlg').close();const n=f.t.value.trim(),d={id:uid(),type:'clip',url:c.url,t:n||`Clip ${c.name}`,c:Date.now(),note:null,marks:[]};if(!n)d.auto=1;save('docs',d);RD.tab='clips';openDoc(d.id)};
-  $('#rclose').onclick=()=>closeDoc();$('#rmode').onclick=e=>{const m=e.target.dataset.rm;if(!m)return;if(m==='read')RD.board.unsel();RD.mode=m;clearPick();act=m==='draw'?RD.board:null;setSrcBtns();toolbar()};
+  $('#rclose').onclick=()=>closeDoc();$('#rmode').onclick=e=>{const m=e.target.dataset.rm;if(!m)return;if(m==='read')RD.board.unsel();RD.mode=m;clearPick();act=m==='draw'?RD.board:null;setSrcBtns();toolbar();if(m==='draw'&&!T.fold)optsOpen(true)};
   $('#rtext').onclick=()=>{RD.text=!RD.text;RD.mode='read';RD.open.view=RD.text?'text':'page';save('docs',RD.open);goTo(RD.i)};$('#rtoc').onclick=()=>$('#rpanel').hidden?panel():$('#rpanel').hidden=true;$('#raa').onclick=e=>look(e.currentTarget);$('#rtime').onclick=stamp;$('#rflip').onclick=()=>{RD.lay=isTall()?'lr':'tb';saveRD();layoutSplit()};
   $('#rwin').onclick=()=>window.open(RD.open.url,'hani-clip',`popup,left=0,top=0,width=${Math.round(screen.availWidth/2)},height=${screen.availHeight}`);
   $('#rmark').onclick=markPage;

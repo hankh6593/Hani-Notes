@@ -217,7 +217,7 @@ async function addImage(B,file){
 }
 
 /* ---- Thanh công cụ ---- */
-const SW=['#1b2140','#5f6b7a','#d42f2f','#e8762c','#e0a100','#12805c','#1f9fb0','#2f5fd0','#7656c4','#d43f70','#8a5a3c','#f08aa8'],HSW=['#ffd84d','#ffbe7a','#ffb0c8','#d9b8ff','#9fd0ff','#8fe3b0','#c9ec6a','#d5dbe3'],TSW=['#8fdcc0','#ffb0c8','#c9b8f5','#ffd98a'];
+const SW=['#1b2140','#5f6b7a','#d42f2f','#e8762c','#e0a100','#12805c','#1f9fb0','#2f5fd0','#7656c4','#d43f70','#8a5a3c','#f08aa8'],SWQ=['#1b2140','#d42f2f','#e8762c','#12805c','#2f5fd0','#7656c4'],HSW=['#ffd84d','#ffbe7a','#ffb0c8','#d9b8ff','#9fd0ff','#8fe3b0','#c9ec6a','#d5dbe3'],TSW=['#8fdcc0','#ffb0c8','#c9b8f5','#ffd98a'];
 const ico=(i,t,a,on)=>`<button class="ib${on?' on':''}" data-o="${a}" title="${t}" aria-label="${t}"${on!==undefined?` aria-pressed="${!!on}"`:''}><svg class="ic" aria-hidden="true"><use href="#i-${i}"/></svg></button>`;
 const penSvg=(q,hl)=>`<svg viewBox="0 0 26 44" aria-hidden="true"><g stroke="var(--bo)" stroke-width="1.6" stroke-linejoin="round">${hl?`<path d="M9 13 11 5.500 17 3.500V13z" fill="${q.c}"/><path d="M6.500 13h13v31h-13z" fill="#fff"/><path d="M6.500 22h13v22h-13z" fill="${q.c}"/>`
   :q.k==='b'?`<path d="M8 15 13 3l5 12z" fill="${q.c}"/><path d="M7 15h12v29H7z" fill="#fff"/><path d="M7 21h12v5H7z" fill="${q.c}"/>`:q.k==='c'?`<path d="M9.500 14 9 4.500 17 3v11z" fill="${q.c}"/><path d="M7 14h12v30H7z" fill="#fff"/><path d="M7 27h12v17H7z" fill="${q.c}"/>`
@@ -234,7 +234,7 @@ function toolbar(){
   const h=act?.o.id()?act.hist():{u:[],r:[]};$('#undo').disabled=!h.u.length;$('#redo').disabled=!h.r.length;
   const t=T.tool,sel=act?.sel;let x='';
   if(sel)x=dots(['#1b2140','#d42f2f','#2f5fd0','#12805c'],'','selc')+btn('Nhân đôi','dup')+btn('Chép','copy')+btn('Xoá','del','bad');
-  else if(t==='pen'||t==='hl'){const hl=t==='hl',l=hl?T.hls:T.pens,i=hl?T.hi:T.pi;x=`<span class="pens">${l.map((q,j)=>`<button data-o="pen" data-v="${j}" aria-pressed="${i===j}" aria-label="${hl?'Dạ quang':'Bút'} ${j+1}" title="Bấm lần nữa để đổi màu và cỡ nét">${penSvg(q,hl)}</button>`).join('')}</span>${ico('plus',hl?'Thêm dạ quang':'Thêm bút','newpen')}${hl?ico('straight','Luôn kẻ thẳng','straight',T.straight):''}`}
+  else if(t==='pen'||t==='hl'){const hl=t==='hl',l=hl?T.hls:T.pens,i=hl?T.hi:T.pi;x=`<span class="pens">${l.map((q,j)=>`<button data-o="pen" data-v="${j}" aria-pressed="${i===j}" aria-label="${hl?'Dạ quang':'Bút'} ${j+1}" title="Bấm lần nữa để đổi cỡ nét và kiểu bút">${penSvg(q,hl)}</button>`).join('')}</span>${dots(hl?HSW.slice(0,6):SWQ,l[i].c,'penc')}${ico('plus',hl?'Thêm dạ quang':'Thêm bút','newpen')}${hl?ico('straight','Luôn kẻ thẳng','straight',T.straight):''}`}
   else if(t==='eraser')x=seg([[false,'Cả nét'],[true,'Từng phần']],T.erPart,'erpart')+seg([[6,'Nhỏ'],[11,'Vừa'],[24,'To']],T.erW,'erw')+btn('Xoá hết trang','clear','bad');
   else if(t==='lasso')x=T.clip?btn('Dán','paste'):'<span class="tip">Khoanh quanh nét muốn chọn, hoặc chạm vào nó</span>';
   else if(t==='shape')x=seg([['auto','Tự nhận hình','auto'],['line','Đường thẳng','straight'],['arrow','Mũi tên','arrow'],['rect','Hình chữ nhật','rect'],['ell','Hình tròn','ell']],T.shape,'shape')+dots(['#1b2140','#d42f2f','#2f5fd0','#12805c'],T.pens[T.pi].c,'penc');
@@ -280,7 +280,7 @@ function doOpt(b){
   switch(a){
     case 'pen':{const k=T.tool==='hl'?'hi':'pi';if(T[k]===+v){if($('#pop').hidden)penPop(b);else closePop();return}closePop();T[k]=+v;break}
     case 'newpen':{const hl=T.tool==='hl',l=hl?T.hls:T.pens;if(l.length>=10)return toast('Thanh đã có 10 bút. Bạn bỏ bớt một cây rồi thêm nhé.');l.push({...l[hl?T.hi:T.pi]});T[hl?'hi':'pi']=l.length-1;saveT();toolbar();return penPop($('#opts .pens').lastElementChild)}
-    case 'straight':T.straight=!T.straight;break;case 'erpart':T.erPart=v==='true';break;case 'erw':T.erW=+v;break;case 'shape':T.shape=v;break;case 'penc':T.pens[T.pi].c=v;break;
+    case 'straight':T.straight=!T.straight;break;case 'erpart':T.erPart=v==='true';break;case 'erw':T.erW=+v;break;case 'shape':T.shape=v;break;case 'penc':(T.tool==='hl'?T.hls[T.hi]:T.pens[T.pi]).c=v;break;
     case 'tapec':T.tapeC=v;break;case 'tapew':T.tapeW=+v;break;
     case 'tapes':{const l=B.list().filter(s=>s.k==='m'),o=l.some(s=>!OPEN.has(s.id));l.forEach(s=>o?OPEN.add(s.id):OPEN.delete(s.id));B.draw();break}
     case 'textc':T.textC=v;B?.style(v);break;case 'tz-':case 'tz+':T.textZ=Math.max(12,Math.min(90,T.textZ+(a==='tz+'?4:-4)));B?.style(0,T.textZ);break;

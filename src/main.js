@@ -1,12 +1,24 @@
-function show(p){act?.unsel();closePop();$('#toast').hidden=true;$('#calpage').hidden=p!=='cal';$('#notepage').hidden=p!=='note';$('#planpage').hidden=p!=='plan';$('#daypage').hidden=p!=='day';$('#imppage').hidden=p!=='imp';$('#linkpage').hidden=p!=='link';$('#meetpage').hidden=p!=='meet';$('#vocpage').hidden=p!=='voc';document.body.dataset.page=p;document.querySelectorAll('nav [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));if(p==='day')renderDay();else if(p==='imp')renderImp();else if(p==='link')renderLinks();else if(p==='meet')renderMeet();else if(p==='voc')renderVoc();else if(p==='cal')renderCal();else if(p==='plan')renderPlans();else{renderSide();renderPage()}meta('tab',p)}
+function show(p){act?.unsel();closePop();$('#toast').hidden=true;$('#calpage').hidden=p!=='cal';$('#notepage').hidden=p!=='note';$('#planpage').hidden=p!=='plan';$('#daypage').hidden=p!=='day';$('#imppage').hidden=p!=='imp';$('#linkpage').hidden=p!=='link';$('#meetpage').hidden=p!=='meet';$('#vocpage').hidden=p!=='voc';document.body.dataset.page=p;document.querySelectorAll('nav [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));moreShut();if(p==='day')renderDay();else if(p==='imp')renderImp();else if(p==='link')renderLinks();else if(p==='meet')renderMeet();else if(p==='voc')renderVoc();else if(p==='cal')renderCal();else if(p==='plan')renderPlans();else{renderSide();renderPage()}meta('tab',p)}
 // Lưu một file về máy. Trong artifact, trang phải nhờ Claude lưu giúp; trả về false nếu người dùng không lưu
 async function saveFile(name,data,type){
   if(ART){const d=await CL.saver;if(!d){toast('Ở đây không tải file được. Bạn mở trang này bằng trình duyệt trên máy tính nhé.');return false}
     try{await d.save({filename:name,data:new Blob([data],{type})});return true}catch(e){if(e?.code!=='declined')toast(e?.code==='rate_limited'?'Đang có một file chờ lưu. Bạn thử lại sau một chút nhé.':'Chưa lưu được file. Bạn thử lại nhé.');return false}}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true;
 }
+// Menu trên điện thoại: bốn trang chính nằm dưới đáy, các trang còn lại nằm trong tấm "Thêm"
+const MORE=['plan','imp','link','meet'];
+function moreShut(){$('#nsheet').hidden=true;const b=$('#nmore');b.setAttribute('aria-expanded',false);b.classList.toggle('on',MORE.includes(document.body.dataset.page))}
+function initMore(){
+  const e=$('#nsheet'),b=$('#nmore'),src=k=>k==='sync'?$('#bopen'):document.querySelector(`nav [data-p=${k}]`);
+  b.onclick=()=>{if(!e.hidden)return moreShut();closePop();
+    e.innerHTML=[...MORE,'sync'].map(k=>`<button data-to="${k}"${document.body.dataset.page===k?' aria-current="page"':''}>${src(k).querySelector('svg').outerHTML}<span>${k==='sync'?'Tài khoản':esc(src(k).textContent.trim())}</span>${k==='sync'?`<small>${esc($('#status').textContent)}</small>`:''}</button>`).join('');
+    e.hidden=false;b.setAttribute('aria-expanded',true);e.querySelector('button').focus({preventScroll:true})};
+  e.onclick=v=>{const t=v.target.closest('[data-to]');if(t){moreShut();src(t.dataset.to).click()}};
+  addEventListener('pointerdown',v=>{if(!e.hidden&&!v.target.closest('#nsheet,#nmore'))moreShut()},true);
+  addEventListener('keydown',v=>{if(v.key==='Escape'&&!e.hidden){moreShut();b.focus()}});
+}
 let saveState='saved';
-function showStatus(){const e=$('#status'),t=syncText();e.textContent=saveState==='saved'?t||'Đã lưu':{saving:'Đang lưu…',error:'Chưa lưu được!'}[saveState];e.classList.toggle('bad',saveState==='error'||Y.state==='denied');$('#sstate').textContent=t}
+function showStatus(){const e=$('#status'),t=syncText();e.textContent=saveState==='saved'?t||'Đã lưu':{saving:'Đang lưu…',error:'Chưa lưu được!'}[saveState];e.classList.toggle('bad',saveState==='error'||Y.state==='denied');$('#sstate').textContent=t;$('#nmore').classList.toggle('need',e.classList.contains('bad'))}
 onStatus=s=>{saveState=s;showStatus()};onSaved=()=>pushSoon();
 onRemote=got=>{ // dữ liệu đổi từ tab khác hoặc máy khác
   if(got.some(g=>['tasks','plans','days'].includes(g[0]))){renderDay();renderImp();capChanged();drawMeet();vocChanged();if(Y.ready&&got.some(g=>D[g[0]].get(g[1])?.rp))rpSoon()}
@@ -33,6 +45,7 @@ if(!ART&&(location.protocol==='https:'||location.hostname==='localhost')){ // b�
   if((db||ART)&&!D.books.size)['Ghi chú chung','Từ vựng','Ngữ pháp','Requirement'].forEach((n,i)=>save('books',{id:'book'+i,n,c:i+1,u:0},true)); // id cố định để hai máy không tạo sổ trùng
   initCal();initNotes();initPlans();initRead();initShort();initPlanner();initDay();initImp();initLinks();initMeet();initRepeat();initSay();initVoc();initKn();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});if(last&&D.notes.get(last)&&!D.notes.get(last).del)N.note=D.notes.get(last);
   document.querySelectorAll('nav [data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
+  initMore();
   $('#bopen').onclick=()=>{backupInfo();$('#bdlg').showModal()};$('#bclose').onclick=()=>$('#bdlg').close();
   $('#bsave').onclick=async()=>{if(!await saveFile(`lich-ghi-chu-${today()}.json`,backupJSON(),'application/json'))return;await meta('backup',Date.now());backupInfo()};
   $('#bload').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const r=restoreJSON(await f.text());await flush();if(N.note){N.note=D.notes.get(N.note.id);if(N.note.del)N.note=null;else N.page=Math.min(N.page,N.note.pages.length-1)}HIST.clear();$('#bdlg').close();show(document.body.dataset.page);toast(`Đã gộp ${r.n} mục từ file sao lưu${r.bad?`, bỏ qua ${r.bad} mục hỏng`:''}.`)}catch(x){toast('Không đọc được file: '+(x instanceof SyntaxError?'file bị hỏng.':x.message))}};
