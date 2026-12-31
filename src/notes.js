@@ -31,7 +31,7 @@ function renderSide(){
   const el=$('#tree'),tab=RD.tab;document.querySelectorAll('#stabs [data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===tab));$('#newnote').hidden=$('#newbook').hidden=tab!=='notes';$('#addbook').hidden=$('#addart').hidden=tab!=='books';$('#addclip').hidden=tab!=='clips';$('#q').placeholder={notes:'Tìm trong mọi sổ',books:'Tìm sách',clips:'Tìm clip'}[tab];
   if(tab!=='notes')return renderDocs(el);const r=search(N.q);
   if(r){
-    el.innerHTML=`<p class="count">${r.res.length?`${r.res.length} ghi chú trong mọi sổ`:'Không tìm thấy trong sổ nào. Trang viết tay cần bấm "Đọc chữ" một lần thì mới tìm được.'}</p>`+r.res.slice(0,80).map(x=>`<div class="hit"><b>${mark(plainName(x.n),r.toks)}</b><small>${esc(D.books.get(x.n.book)?.n||'')}</small>${x.hits.map(h=>`<button data-note="${esc(x.n.id)}" data-p="${h.p}" data-k="${esc(h.k||'')}"><i>${h.w}</i> ${mark(h.s,r.toks)}</button>`).join('')}${x.more>0?`<small>và ${x.more} chỗ khác</small>`:''}</div>`).join('');return;
+    el.innerHTML=`<p class="count">${r.res.length?`${r.res.length} ghi chú trong mọi sổ`:'Không tìm thấy trong sổ nào. Trang viết tay cần bấm "Đọc chữ" một lần thì mới tìm được.'}</p>`+r.res.slice(0,80).map(x=>`<div class="hit"><b>${mark(plainName(x.n),r.toks)}</b><small>${esc(D.books.get(x.n.book)?.n||'')}</small>${x.hits.map(h=>`<button data-note="${esc(x.n.id)}" data-p="${h.p}" data-k="${esc(h.k||'')}"><i>${h.w}</i> ${mark(h.s,r.toks)}</button>`).join('')}${x.more>0?`<small>và ${x.more} chỗ khác</small>`:''}</div>`).join('')+`<button class="btn hqn" data-hq>${icn('ask')}Hỏi lại về "${esc(N.q.trim().slice(0,40))}"</button>`;return;
   }
   el.innerHTML=books().map(b=>{const l=notesOf(b.id);return `<details open data-book="${esc(b.id)}"><summary class="${hue(b)}"><i class="cover"></i><span>${esc(b.n)}</span><small>${l.length}</small><button data-newin="${esc(b.id)}" aria-label="Thêm ghi chú vào ${esc(b.n)}" title="Thêm ghi chú">+</button><button data-bookmenu="${esc(b.id)}" aria-label="Sửa sổ ${esc(b.n)}" title="Đổi tên hoặc xoá sổ">⋯</button></summary>${l.map(n=>`<button class="nitem" ${n===N.note?'aria-current="true"':''} data-note="${esc(n.id)}" data-p="0"><span>${esc(plainName(n))}</span><small>${dm(iso(new Date(n.c)))}</small></button>`).join('')||'<p class="empty">Chưa có ghi chú.</p>'}</details>`}).join('');
 }
@@ -160,7 +160,7 @@ function initNotes(){
     const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.doc)return openDoc(d.doc,true);if(d.docmenu)return docMenu(b,D.docs.get(d.docmenu));
     if(d.newin){e.preventDefault();return pick('Chọn mẫu giấy',t=>makeNote(d.newin,t),1)}
     if(d.bookmenu){e.preventDefault();const k=D.books.get(d.bookmenu);return ask('Tên sổ',k.n,v=>{k.n=v;save('books',k);renderSide()},()=>{const l=notesOf(k.id);removeNotes(l,k,`Đã xoá sổ "${k.n}" và ${l.length} ghi chú`)})}
-    if(d.note)openNote(d.note,+d.p,d.k);
+    if('hq' in d)return askFrom(N.q.trim());if(d.note)openNote(d.note,+d.p,d.k);
   };
   $('#newbook').onclick=()=>ask('Sổ mới','',v=>{save('books',{id:uid(),n:v,c:Date.now()});renderSide()});
   $('#newnote').onclick=()=>{const b=N.note?.book||books()[0]?.id;if(!b)return toast('Bạn cần tạo một sổ trước.');pick(`Ghi chú mới trong "${D.books.get(b).n}"`,t=>makeNote(b,t),1)};

@@ -42,8 +42,9 @@ async function openEpub(file){
     box.querySelectorAll('[id],[name]').forEach(e=>{e.setAttribute('data-id',attr(e,'id')||attr(e,'name'));e.removeAttribute('id');e.removeAttribute('name')});
     for(const g of box.querySelectorAll('img')){const src=srcs[+attr(g,'data-k')]||'',b=/^[a-z][a-z0-9+.-]*:/i.test(src)?null:await image(joinPath(dirOf(p),src));if(b){const u=URL.createObjectURL(b);urls.push(u);g.src=u}else g.remove()}
     return box}
+  async function words(i){const b=htmlOf(await text(spine[i])).body,Q='p,li,h1,h2,h3,h4,h5,h6,td,th,dd,dt,pre,figcaption,blockquote,div';b.querySelectorAll('script,style,svg').forEach(e=>e.remove());const l=[...b.querySelectorAll(Q)].filter(e=>!e.querySelector(Q));return (l.length?l:[b]).map(e=>tidy(e.textContent)).filter(Boolean).join('\n')} // chỉ lấy chữ, để tìm (ask.js)
   const cid=attr(tagsOf(opf,'meta').find(m=>attr(m,'name')==='cover'),'content'),cov=list.find(i=>/cover-image/.test(i.props))||(cid&&items[cid]);
-  return {title:one('title'),author:one('creator'),toc:toc.filter(x=>x.ch>=0&&x.t),n:spine.length,chapter,cover:cov?await image(cov.path).catch(()=>null):null};
+  return {title:one('title'),author:one('creator'),toc:toc.filter(x=>x.ch>=0&&x.t),n:spine.length,chapter,words,cover:cov?await image(cov.path).catch(()=>null):null};
 }
 /* ---- Thêm sách, thêm clip ---- */
 async function bookId(f){let a=0x811c9dc5,b=0x1234567;for(const x of new Uint8Array(await new Blob([f.slice(0,65536),f.slice(Math.max(0,f.size-65536))]).arrayBuffer())){a=Math.imul(a^x,16777619);b=Math.imul(b^x,2654435761)+1|0}return 'b'+(a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0')+f.size.toString(16)}
@@ -86,7 +87,7 @@ function renderDocs(el){
 }
 function docMenu(at,d){
   const book=d.type!=='clip',ups=book&&!d.cloud&&RD.have?.has(d.id)&&Y.user;menu(at,[['Đổi tên',()=>ask(book?'Tên sách':'Tên clip',d.t,v=>{d.t=v;save('docs',d);renderSide();if(RD.open===d)$('#rname').textContent=v})],...(ups?[[`Lưu để đọc ở máy khác (${mb(d.size)})`,()=>{d.up=1;save('docs',d);upSoon()}]]:[]),
-    ['Đổi ghi chú đi kèm',()=>{if(RD.open===d)noteFor(d);else openDoc(d.id,true)}],['Xoá khỏi danh sách',()=>{if(RD.open===d)closeDoc();d.del=1;save('docs',d);renderSide();let back=false;toast(`Đã xoá "${d.t}". Ghi chú vẫn còn.`,()=>{back=true;const y=D.docs.get(d.id);delete y.del;save('docs',y);renderSide()});setTimeout(()=>{if(!back&&D.docs.get(d.id)?.del){fileDb('readwrite',o=>o.delete(d.id)).catch(()=>{});RD.have?.delete(d.id);dropCloud(d)}},9000)},'bad']]);
+    ['Đổi ghi chú đi kèm',()=>{if(RD.open===d)noteFor(d);else openDoc(d.id,true)}],['Xoá khỏi danh sách',()=>{if(RD.open===d)closeDoc();d.del=1;save('docs',d);renderSide();let back=false;toast(`Đã xoá "${d.t}". Ghi chú vẫn còn.`,()=>{back=true;const y=D.docs.get(d.id);delete y.del;save('docs',y);renderSide()});setTimeout(()=>{if(!back&&D.docs.get(d.id)?.del){fileDb('readwrite',o=>{o.delete('tx_'+d.id);return o.delete(d.id)}).catch(()=>{});HQ.txt.delete(d.id);RD.have?.delete(d.id);dropCloud(d)}},9000)},'bad']]);
 }
 /* ---- Chia đôi: nguồn và ghi chú ---- */
 const split=()=>!!RD.open;
@@ -95,11 +96,11 @@ const setRatio=()=>{const w=$('#row').style;w.setProperty('--pa',RD.ratio+'fr');
 const isTall=()=>RD.lay?RD.lay==='tb':innerWidth<600&&innerHeight>innerWidth;
 function layoutSplit(){const w=$('#row'),on=split();w.classList.toggle('split',on);const tall=isTall();w.classList.toggle('tall',on&&tall);{const f=$('#rflip'),l=tall?'Xếp hai bên trái phải':'Xếp trên dưới';f.title=l;f.setAttribute('aria-label',l);f.classList.toggle('stacked',tall)}setRatio();$('#src').hidden=$('#bar2').hidden=!on;$('#editor').hidden=!N.note;$('#noneyet').hidden=!!N.note||on;$('#addnote').hidden=!on||!!N.note;$('#rplain').hidden=!on||!N.note||RD.open.type==='clip';$('#rflip').hidden=on&&!N.note;$('#opensrc').hidden=on||!srcOf(N.note)}
 const srcOf=n=>n&&(live('docs').find(d=>d.note===n.id)||live('docs').find(d=>d.id===n.src)); // n.src: sách hoặc clip mở cùng lần gần nhất
-async function openDoc(id,choose){
+async function openDoc(id,choose,peek){ // peek: mở từ chỗ lấy của trang Hỏi lại, không hỏi cách đọc
   const d=D.docs.get(id);if(!d||d.del)return;closeDoc(true);RD.open=d;RD.mode='read';RD.text=d.view==='text'||d.type==='epub';d.t2=Date.now();save('docs',d);meta('src',id);$('#notepage').classList.add('focus');
   $('#rribbon').hidden=$('#rwords').hidden=true;$('#rname').textContent=d.t;$('#rscroll').innerHTML='<p class="rmsg">Đang mở…</p>';for(const e of ['rmode','rtext','rcam','rtoc','rmark','raa','rfoot'])$('#'+e).hidden=d.type==='clip'||(d.type==='epub'&&(e==='rmode'||e==='rtext'||e==='rcam'));$('#rtime').hidden=$('#rwin').hidden=d.type!=='clip';
   const n=!d.plain&&d.note&&D.notes.get(d.note);if(n&&!n.del){if(N.note!==n){N.note=n;N.page=Math.max(0,n.pages.length-1)}}else N.note=null;N.at=null;renderSide();renderPage();layoutSplit();setSrcBtns();nameBook(true);
-  if(choose||!N.note&&!d.plain)noteFor(d);
+  if(choose||!N.note&&!d.plain&&!peek)noteFor(d);
   if(d.type==='clip')return showClip(d);
   const g=++RD.gen,live2=()=>RD.gen===g&&RD.open===d;
   try{let f=await fileDb('readonly',o=>o.get(d.id));if(!live2())return;
