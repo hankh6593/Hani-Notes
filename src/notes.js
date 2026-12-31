@@ -49,7 +49,7 @@ function openNote(id,p=0,key){
 }
 function makeView(p){
   const mk=(c,to)=>{const e=document.createElement('div');e.className=c;to?.append(e);return e},t=template(p.tpl),sheet=mk('sheet'),page=mk('npage',sheet),v={id:p.id,tpl:p.tpl,t,sheet,page,bg:mk('bg',page),fields:mk('fields',page),on:false,built:false};
-  v.board=Board({note:1,sc:$('#scroller'),sheet,page,dims:()=>({w:t.w,h:t.h,max:t.h>t.w?1.1:2}),id:()=>v.id,owner:()=>N.note.id,on:()=>N.mode==='draw',vis:()=>v.on,zoom:noteZoom});return v;
+  v.board=Board({note:1,sc:$('#scroller'),sheet,page,dims:()=>({w:t.w,h:t.h,max:t.h>t.w?1.1:2}),id:()=>v.id,owner:()=>N.note.id,on:()=>N.mode==='draw',vis:()=>v.on,zoom:noteZoom,drew:eqDrew});return v;
 }
 const dataOf=v=>v.p||N.note?.pages.find(p=>p.id===v.id);
 function buildView(v){
@@ -109,7 +109,7 @@ function fit(e){ // chữ dài trong ô bảng: thu nhỏ rồi xuống 2, 3 dò
 }
 let fullWarn=0;
 function onField(e){
-  const el=e.target,w=viewOf(el),p=w&&dataOf(w);if(!el.dataset.k||!p)return;if(e.inputType||e.isTrusted)richSync(el,e.inputType);if(!e.isTrusted||!el._c)richBar();const v=el.value,fs=el.fs;if(v)p.f[el.dataset.k]=v;else delete p.f[el.dataset.k];
+  const el=e.target,w=viewOf(el),p=w&&dataOf(w);if(!el.dataset.k||!p)return;if(e.inputType||e.isTrusted)richSync(el,e.inputType);if(!el._c)eqRich(el);if(!e.isTrusted||!el._c)richBar();const v=el.value,fs=el.fs;if(v)p.f[el.dataset.k]=v;else delete p.f[el.dataset.k];
   if(fs)(p.fs||={})[el.dataset.k]=fs;else if(p.fs){delete p.fs[el.dataset.k];if(!Object.keys(p.fs).length)delete p.fs}
   if(el._f.kind==='cell')fit(el);else if(usedH(el)>el._f.h+4&&Date.now()-fullWarn>20000){fullWarn=Date.now();toast('Đã hết dòng trên trang. Kéo xuống cuối và bấm "Thêm trang" để viết tiếp.')}
   save('notes',N.note);if(['title','word','project','customer'].includes(el.dataset.k)){$('#nname').placeholder=plainName(N.note);sideSoon()}

@@ -435,3 +435,5 @@ nav .off{display:none!important}.ng.off+.ng{border-top:0;padding-top:0}
 #twres footer,.twa{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}#twres footer>small:first-child{flex:1 0 100%}#twres footer{gap:6px}#twres footer .pill{padding:0 12px}
 .twl{list-style:none;margin:0;padding:0}.twl button{display:flex;gap:10px;align-items:baseline;width:100%;min-height:44px;padding:8px 6px;text-align:left;border-radius:12px}.twl li+li{border-top:1px solid var(--line)}.twl button:hover{background:var(--hover)}.twl b{flex:none;max-width:55%;overflow-wrap:anywhere}.twl span{flex:1;color:var(--mute);font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:760px){#twres article>ul li+li small{display:none}}
+.eqwait{position:absolute;color:#12805c;font-weight:700;font-size:26px;line-height:40px;pointer-events:none;animation:eqw 1s infinite alternate}@keyframes eqw{to{opacity:.25}}
+#eqdlg{max-width:460px}#eqdlg p{line-height:1.55;margin:10px 0}

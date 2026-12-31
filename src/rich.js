@@ -78,9 +78,9 @@ class RichBox extends HTMLElement{ // cư xử như textarea với phần mã c�
   get cell(){return this._f.kind==='cell'}
   get lines(){return this._l||[{p:{},r:[]}]}
   get value(){return textOf(this.lines)}
-  set value(v){const o=this.lines,l=swapText(o,String(v??'').replace(/\r/g,''));if(l!==o){this.show(l);if(this._u)richNote(this,o,'')}}
+  set value(v){const o=this.lines,l=swapText(o,String(v??'').replace(/\r/g,''));if(l!==o){this.show(l);if(this._u)richNote(this,o,'')}eqBase(this)}
   get fs(){return toFs(this.lines)}
-  load(t,fs){this.show(toLines(t,fs,this.cell))}
+  load(t,fs){this.show(toLines(t,fs,this.cell));eqBase(this)}
   show(ls,a,b){ // chỉ thay những dòng khác đi, để bàn phím và con trỏ không bị giật
     this._l=ls;const w=lineEls(ls,this._f),c=[...this.childNodes];let ch=w.length!==c.length;w.forEach((e,i)=>{if(!c[i]){this.append(e);ch=true}else if(!sameLine(c[i],e)){c[i].replaceWith(e);ch=true}});for(const x of c.slice(w.length))x.remove();
     this.toggleAttribute('data-empty',!this.value);if(a!=null)this.setSelectionRange(a,b??a);return ch;
@@ -100,16 +100,16 @@ customElements.define('rich-box',RichBox);
 function richMake(f){
   const e=document.createElement('rich-box');e._f=f;e.className='tf '+f.kind;e.contentEditable='true';e.spellcheck=false;e.setAttribute('role','textbox');e.setAttribute('aria-multiline',f.kind==='area');e.setAttribute('aria-label',f.k);
   if(f.kind==='area'){e.style.lineHeight=f.rh+'px';e.style.fontSize=baseZ(f)+'px'}e._u=[];e._r=[];
-  e.addEventListener('compositionstart',()=>e._c=true);e.addEventListener('compositionend',()=>{e._c=false;richSync(e,'insertText')});
+  e.addEventListener('compositionstart',()=>e._c=true);e.addEventListener('compositionend',()=>{e._c=false;richSync(e,'insertText');if(eqRich(e))richSaid(e)});
   e.addEventListener('beforeinput',v=>richBefore(e,v));e.addEventListener('copy',v=>richCopy(e,v));e.addEventListener('cut',v=>{if(richCopy(e,v)){const [a,b]=e.sel();richDo(e,putLines(e.lines,a,b,[{p:{},r:[]}]),a)}});e.addEventListener('paste',v=>richPaste(e,v));
-  e.addEventListener('keydown',v=>richKey(e,v));e.addEventListener('focus',()=>{if(!e.firstChild)e.show(e.lines);RT.el=e;richBar()});e.addEventListener('blur',()=>{e._c=false;if(e.textContent.includes('\u200b')){const l=e._l;e.replaceChildren();e.show(l)}richBar()});return e;
+  e.addEventListener('keydown',v=>richKey(e,v));e.addEventListener('focus',()=>{if(!e.firstChild)e.show(e.lines);RT.el=e;richBar()});e.addEventListener('blur',()=>{if(e._c){e._c=false;if(eqRich(e))richSaid(e)}if(e.textContent.includes('\u200b')){const l=e._l;e.replaceChildren();e.show(l)}richBar()});return e;
 }
 function richNote(e,old,kind){ // ghi vào lịch sử hoàn tác; gõ liền nhau thì gộp thành một bước
   const n=Date.now(),join=kind&&kind===e._k&&n-e._t<1500&&n-e._t0<8000&&e._u.length;if(!join){e._u.push({l:old,s:[RT.a,RT.b]});e._t0=n;if(e._u.length>80)e._u.shift()}e._r=[];e._k=kind;e._t=n;
 }
 const richSaid=e=>{e.dispatchEvent(new Event('input',{bubbles:true}));richBar()};
 function richDo(e,ls,a,b){const old=e.lines;e.show(ls,a,b);richNote(e,old,'');[RT.a,RT.b]=[a,b??a];richSaid(e)}
-function richUndo(e,re){const from=re?e._r:e._u,to=re?e._u:e._r,x=from.pop();if(!x)return;to.push({l:e.lines,s:[RT.a,RT.b]});const n=textOf(x.l).length;e._k='';e.focus({preventScroll:true});e.show(x.l,Math.min(n,x.s[0]),Math.min(n,x.s[1]));richSaid(e)}
+function richUndo(e,re){const from=re?e._r:e._u,to=re?e._u:e._r,x=from.pop();if(!x)return;to.push({l:e.lines,s:[RT.a,RT.b]});const n=textOf(x.l).length;e._k='';e.focus({preventScroll:true});e.show(x.l,Math.min(n,x.s[0]),Math.min(n,x.s[1]));eqBase(e);richSaid(e)}
 // Sau mỗi lần gõ: đọc lại từ trang, chỉ sửa trang khi trình duyệt để lại thứ khác với bản chuẩn
 function richSync(e,type){
   if(e._own)return;const old=e.lines,ls=readLines(e,e.cell),s=e.sel();let fix=ls,at=null;
