@@ -48,7 +48,7 @@ function initImp(){
   f.onsubmit=e=>{e.preventDefault();const t=f.t.value.trim();if(!t)return f.t.focus();const {r,task}=IM.ed,imp={...r?.imp,t,date:f.date.value||today(),k:f.k.value,lv:+f.lv.value};if(task)imp.task=task;for(const [k] of IFS)imp[k]=f[k].value.trim();
     save('days',{...(r||{id:'i'+uid(),c:Date.now()}),imp});$('#idlg').close();if(IM.ed.q)capDel(IM.ed.q,1);renderImp();renderDay();toast(r?'Đã lưu thành tích.':imp.res||imp.num?'Đã ghi vào Thành tích.':'Đã ghi. Khi có kết quả hoặc số liệu, bạn mở lại để bổ sung nhé.')};
   $('#ix').onclick=()=>$('#idlg').close();
-  $('#idel').onclick=()=>{const r=IM.ed.r,put=d=>{const n={...(D.days.get(r.id)||r)};if(d)n.del=1;else delete n.del;save('days',n);renderImp();renderDay()};$('#idlg').close();put(1);toast(`Đã xoá "${r.imp.t}"`,()=>put(0))};
+  $('#idel').onclick=()=>{const r=IM.ed.r,put=d=>{const n={...(D.days.get(r.id)||r)};if(d)n.del=1;else delete n.del;save('days',n);renderImp();renderDay()};sure(cutName(r.imp.t),'',()=>{$('#idlg').close();put(1);toast(`Đã xoá "${r.imp.t}"`,()=>put(0))})};
   const cnt=()=>{const n=impRange().length;$('#xn').textContent=n?`${n} thành tích trong khoảng này.`:'Không có thành tích nào trong khoảng này.';document.querySelectorAll('#xdlg [data-x]').forEach(b=>b.disabled=!n);$('#xt').hidden=true};
   $('#impout').onclick=()=>{x.a.value=`${IM.y}-01-01`;x.z.value=`${IM.y}-12-31`;cnt();$('#xdlg').showModal()};x.oninput=cnt;x.onsubmit=e=>e.preventDefault();$('#xx').onclick=()=>$('#xdlg').close();
   $('#xdlg').addEventListener('click',e=>{const k=e.target.closest('[data-x]')?.dataset.x;if(!k)return;const l=impRange(),n=`thanh-tich-${x.a.value||'dau'}-${x.z.value||'nay'}`;

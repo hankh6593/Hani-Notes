@@ -101,7 +101,7 @@ function panelClick(e){
   if(b=q('[data-tb]')){hidePart(+b.dataset.tb,false);return panel()}if(b=q('[data-tr]'))return redoToc(b.dataset.tr==='photo');
   if(b=q('[data-sv]')){RD.sv=null;RD.ptab='toc';return panel()}if(b=q('[data-sg]')){const x=partOf(b.dataset.sg);shut();return goTo(x.ch+1,{frag:x.frag,find:x.t})}if(b=q('[data-sr]'))return sumPart(partOf(b.dataset.sr));
   if(b=q('[data-sn]')){const m=d.sum[b.dataset.sn];shut();return sendQuote(`Tóm tắt: ${sumText(d,m)}\n(${d.t}${RD.doc?`, tr. ${m.ch+1}`:''})`,false)}
-  if(b=q('[data-sd]')){const k=b.dataset.sd,m=d.sum[k],put=v=>{const c=D.docs.get(d.id);c.sum={...c.sum,[k]:{...v,at:Date.now()}};save('docs',c);if(RD.open===c&&!$('#rpanel').hidden)panel()};if(RD.sv){RD.sv=null}put({del:1});return toast('Đã xoá bản tóm tắt.',()=>put(m))}
+  if(b=q('[data-sd]')){const k=b.dataset.sd,m=d.sum[k],put=v=>{const c=D.docs.get(d.id);c.sum={...c.sum,[k]:{...v,at:Date.now()}};save('docs',c);if(RD.open===c&&!$('#rpanel').hidden)panel()};return sure('bản tóm tắt này','',()=>{RD.sv=null;put({del:1});toast('Đã xoá bản tóm tắt.',()=>put(m))})}
   if(b=q('[data-mk]')){const m=marks().find(m=>m.id===b.dataset.mk);shut();return goTo(m.i,{q:m.q,at:m.at})}if(b=q('[data-wx]'))return dropWords(d.id,[b.dataset.wx]);if(b=q('[data-wall]'))return dropWords(d.id,(b.dataset.wall==='page'?pageWords():allWords()).map(x=>x.id));
   if(b=q('[data-wd]')){const x=allWords().find(x=>x.id===b.dataset.wd);shut();if(x?.i)goTo(x.i,{q:x.w,at:x.at})}
 }

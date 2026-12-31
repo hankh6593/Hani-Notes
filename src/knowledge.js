@@ -75,6 +75,6 @@ function initKn(){
     if(a==='ten'){const have=vHave();return kbAdd(KB.w.find(t=>t.t===VO.tp).l.filter(x=>!have.has(foldS(x.w))).slice(0,10))}if(a==='add')return kbAdd([kbWord(i)]);
     if(a==='word'){const x=kbWord(i),o=vHas(x.w);Object.assign(VO,o?{v:'word',id:o.id,draft:null,pk:null}:{v:'word',id:null,draft:kbVo(x),pk:i},{err:'',open:new Set});renderVoc();return knTop()}
     if(a==='new'){KN.ed='new';renderVoc();return knTop()}if(a==='kback'){KN.ed=null;return renderVoc()}if(a==='kedit'){KN.ed=i;renderVoc();return knTop()}
-    if(a==='kcopy')return copyText(`${r.kn.t}\n${r.kn.x||''}`.trim(),'Đã chép.');if(a==='kdel'){r.del=1;save('days',r);knList();return toast(`Đã xoá "${r.kn.t}"`,()=>{delete r.del;save('days',r);renderVoc()})}
+    if(a==='kcopy')return copyText(`${r.kn.t}\n${r.kn.x||''}`.trim(),'Đã chép.');if(a==='kdel')return sure(cutName(r.kn.t),'',()=>{r.del=1;save('days',r);knList();toast(`Đã xoá "${r.kn.t}"`,()=>{delete r.del;save('days',r);renderVoc()})});
   });
 }

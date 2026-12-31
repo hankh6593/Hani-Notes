@@ -24,7 +24,7 @@ const copyMarks=(d,l)=>copyText(`${d.t}\n\n${l.map(m=>'• '+markText(d,m)).join
 const marksToNote=l=>{const d=RD.open;$('#rpanel').hidden=true;sendQuote(l.map(m=>'• '+markText(d,m)).join('\n'),false)};
 function markMenu(at,m){
   const d=RD.open;menu(at,[['Chép',()=>copyText(markText(d,m))],['Chép sang trang ghi chú',()=>marksToNote([m])],...(m.q||m.pg?[[m.n?'Sửa ghi chú ngắn':'Thêm ghi chú ngắn',()=>openShort(m)]]:[]),
-    ['Xoá',()=>{const flip=v=>{if(v)m.del=1;else delete m.del;m.u=Math.max(Date.now(),(m.u||0)+1);save('docs',d);if(RD.open===d){paintMarks();if(!$('#rpanel').hidden)panel()}};flip(1);toast(m.n?'Đã xoá cả đoạn tô và ghi chú ngắn.':'Đã xoá.',()=>flip(0))},'bad']]);
+    ['Xoá',()=>{const flip=v=>{if(v)m.del=1;else delete m.del;m.u=Math.max(Date.now(),(m.u||0)+1);save('docs',d);if(RD.open===d){paintMarks();if(!$('#rpanel').hidden)panel()}};sure(m.c==null?'đánh dấu trang này':m.pg?'ghi chú ngắn này':'phần tô này',m.n&&!m.pg?'Ghi chú ngắn của đoạn này cũng mất theo.':'',()=>{flip(1);toast(m.n?'Đã xoá cả đoạn tô và ghi chú ngắn.':'Đã xoá.',()=>flip(0))})},'bad']]);
 }
 const markRow=m=>`<div class="tr mr"><button data-mk="${esc(m.id)}">${m.c==null?icn('bm'):m.pg?icn('note'):`<i style="background:${HLC[m.c]||HLC[0]}"></i>`}<span>${m.n?`<b>${esc(m.n)}</b>${m.q?`<em>${esc(m.q.slice(0,200))}</em>`:''}`:esc(m.q||'Trang đánh dấu')}</span><small>${m.i}</small></button><button class="ib" data-mm="${esc(m.id)}" title="Chép, sửa, xoá" aria-label="Chép, sửa hoặc xoá">${icn('more')}</button></div>`;
 const marksShown=(k=RD.ptab)=>marks().filter(m=>k==='nt'?m.n:!m.pg&&(!RD.mf||RD.mf==='all'||(RD.mf==='bm')===(m.c==null))).sort(mOrder);
@@ -38,5 +38,5 @@ function marksClick(q){ // trả true nếu đã xử lý
   let b;if(b=q('[data-mm]')){markMenu(b,marks().find(m=>m.id===b.dataset.mm));return true}if(b=q('[data-mf]')){RD.mf=b.dataset.mf;panel();return true}if(q('[data-mpg]')){$('#rpanel').hidden=true;clearPick();openShort();return true}
   if(b=q('[data-mall]')){const l=marksShown();b.dataset.mall==='copy'?copyMarks(RD.open,l):marksToNote(l);return true}return false;
 }
-function initShort(){$('#rnote').onsubmit=e=>{e.preventDefault();flushShort();clearPick()};$('#rnt').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();flushShort()}};$('#rndel').onclick=()=>{$('#rnt').value='';flushShort();clearPick()};$('#rncopy').onclick=()=>copyText(markText(SN.d,{...SN.m,n:$('#rnt').value.trim()}));
+function initShort(){$('#rnote').onsubmit=e=>{e.preventDefault();flushShort();clearPick()};$('#rnt').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();flushShort()}};$('#rndel').onclick=()=>sure('ghi chú ngắn này','',()=>{$('#rnote').hidden=false;$('#rnt').value='';flushShort();clearPick()});$('#rncopy').onclick=()=>copyText(markText(SN.d,{...SN.m,n:$('#rnt').value.trim()}));
   $('#rplain').onclick=()=>setPlain(RD.open,true);$('#nplain').onclick=()=>{const d=RD.open;$('#ndlg').close('plain');RD.wait=null;if(d)setPlain(d,true)};addEventListener('pagehide',()=>flushShort())}

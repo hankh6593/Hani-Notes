@@ -20,7 +20,7 @@ function initPad(){
   e.addEventListener('pointerdown',v=>{if(v.pointerType==='pen')qPen=true;else if(qPen&&v.pointerType==='touch')return;if(qSt)return;v.preventDefault();try{e.setPointerCapture(v.pointerId)}catch{}const er=!!(v.buttons&34);qSt={id:v.pointerId,er,s:er?null:{c:QC.c,w:2.4,p:at(v)}};if(er)rub(at(v));else qDraw()});
   e.addEventListener('pointermove',v=>{if(!qSt||v.pointerId!==qSt.id)return;if(qSt.er||v.buttons&34){qSt.er=true;qSt.s=null;return rub(at(v))}for(const c of v.getCoalescedEvents?.().length?v.getCoalescedEvents():[v])qSt.s.p.push(...at(c));qDraw()});
   const end=v=>{if(!qSt||v.pointerId!==qSt.id)return;const s=qSt.s;qSt=null;if(s&&v.type!=='pointercancel'){QC.s.push(s);if(bounds([s])[3]>QC.h-36&&QC.h<900)QC.h+=140}qDraw()};e.addEventListener('pointerup',end);e.addEventListener('pointercancel',end);e.addEventListener('contextmenu',v=>v.preventDefault());
-  $('#qundo').onclick=()=>{QC.s.pop();qDraw()};$('#qwipe').onclick=()=>{const l=QC.s;if(!l.length)return;QC.s=[];qDraw();toast('Đã xoá nét viết.',()=>{QC.s=l;qDraw()})};
+  $('#qundo').onclick=()=>{QC.s.pop();qDraw()};$('#qwipe').onclick=()=>{const l=QC.s;if(l.length)sure('hết nét viết','',()=>{QC.s=[];qDraw();toast('Đã xoá nét viết.',()=>{QC.s=l;qDraw()})})};
 }
 /* ---- Ghi ---- */
 const qDraft=()=>{try{localStorage.setItem('ghinhanh',QC.edit?'':$('#qx').value)}catch{}};
@@ -106,7 +106,7 @@ function initCap(){
   g.addEventListener('paste',e=>{const l=[...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(l.length&&QC.tab==='new'){e.preventDefault();qAddImgs(l)}});g.addEventListener('close',()=>{if(QC.edit)qReset()});
   $('#qseg').onclick=e=>{const t=e.target.closest('[data-qt]')?.dataset.qt;if(t){if(t==='box'&&QC.edit)qReset();qTab(t)}};$('#qc').onclick=()=>g.close();$('#dinbox').onclick=()=>openCap({tab:'box'});
   $('#qlist').addEventListener('click',e=>{const a=e.target.closest('[data-qa]')?.dataset.qa,r=D.days.get(e.target.closest('[data-id]')?.dataset.id);if(!a||!r?.cap)return;
-    if(a==='edit')return openCap({edit:r});if(a==='task')return capTask(r);if(a==='note')return capNote(r);if(a==='word')return capWord(r);if(a==='link')return capLink(r);if(a==='imp'){g.close();return editImp(null,null,r)}if(a==='del'){capDel(r,1);toast('Đã xoá khỏi hộp chờ.',()=>capDel(r,0))}});
+    if(a==='edit')return openCap({edit:r});if(a==='task')return capTask(r);if(a==='note')return capNote(r);if(a==='word')return capWord(r);if(a==='link')return capLink(r);if(a==='imp'){g.close();return editImp(null,null,r)}if(a==='del')sure('mục này khỏi hộp chờ',(r.cap.t||'').slice(0,120),()=>{capDel(r,1);toast('Đã xoá khỏi hộp chờ.',()=>capDel(r,0))})});
   addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey){if(e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){e.preventDefault();openCap()}else if(e.key==='Enter'&&g.open&&QC.tab==='new'){e.preventDefault();qSave()}}});
   addEventListener('resize',()=>{if(g.open&&QC.pad)qDraw()});capCount();
   const u=new URLSearchParams(location.search);if(u.has('ghi')){const x=[...new Set(['title','text','url'].map(k=>u.get(k)?.trim()).filter(Boolean))].join('\n');history.replaceState(null,'',location.pathname);return ()=>openCap({x})} // mở từ menu Chia sẻ của Android

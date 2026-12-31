@@ -178,6 +178,6 @@ function initCal(){
     if(st!=null)t.est=Math.min(t.est,1440-st);readPlan(t);$('#tdlg').close();if(rpSave(t,before))return refresh();save('tasks',t);refresh();if(t.ev&&t.start!=null)askClash(t)};
   $('#tkind').onclick=e=>{const k=e.target.dataset.k;if(k!=null)kind(k==='1')};$('#tfocus').onclick=()=>{const t=D.tasks.get(editing.id);$('#tdlg').close();if(t)startFocus(t)};$('#timp').onclick=()=>{const t=D.tasks.get(editing.id);$('#tdlg').close();if(t)impFrom(t)};
   $('#tclose').onclick=()=>$('#tdlg').close();
-  $('#tdel').onclick=()=>{$('#tdlg').close();if($('#tform')._rule&&$('#tform').scope.value==='2')return rpDelete(editing);change([editing],`Đã xoá "${editing.t}"`,t=>t.del=1)};
+  $('#tdel').onclick=()=>{const all=$('#tform')._rule&&$('#tform').scope.value==='2';sure(cutName(editing.t),all?'Các lượt sau của việc lặp lại này cũng bị xoá.':'',()=>{$('#tdlg').close();if($('#tform')._rule&&$('#tform').scope.value==='2')return rpDelete(editing);change([editing],`Đã xoá "${editing.t}"`,t=>t.del=1)})};
   $('#tdelay').onclick=()=>{$('#tdlg').close();delay(editing)};
 }

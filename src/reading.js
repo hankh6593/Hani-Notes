@@ -38,7 +38,7 @@ function rgClick(b){
   const a=b.dataset.rg,i=b.dataset.i,c=RG.cur;
   if(a==='pick'){if(RG.pick.includes(i))RG.pick=RG.pick.filter(x=>x!==i);else if(RG.pick.length<8)RG.pick.push(i);else return toast('Mỗi bài tối đa 8 từ.');return renderVoc()}if(a==='len'){RG.len=i;return renderVoc()}
   if(a==='make')return rgMake();if(a==='stop'){RG.at=null;RG.busy=false;return renderVoc()}if(a==='old'){RG.cur={id:i,rd:structuredClone(D.days.get(i).rd),bank:[]};renderVoc();return knTop()}
-  if(a==='del'){const r=D.days.get(i);r.del=1;save('days',r);renderVoc();return toast(`Đã xoá "${r.rd.t}"`,()=>{delete r.del;save('days',r);renderVoc()})}
+  if(a==='del'){const r=D.days.get(i);return sure(cutName(r.rd.t),'',()=>{r.del=1;save('days',r);renderVoc();toast(`Đã xoá "${r.rd.t}"`,()=>{delete r.del;save('days',r);renderVoc()})})}
   if(a==='back'){const go=()=>{RG.cur=null;renderVoc();knTop()};if(c.rd.ok==null){go();return toast('Đã thoát bài đang làm.',()=>{RG.cur=c;KN.sec='en';KN.tab='read';renderVoc()})}return go()}if(a==='new'){RG.cur=null;RG.pick=null;renderVoc();return knTop()}
   if(a==='opt'){c.rd.qa[+i]=+b.dataset.j;for(const x of b.parentElement.children){const on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)}return}
   if(a==='bank'){const l=[...document.querySelectorAll('[data-rb]')],t=l[c.foc]?.value===''?l[c.foc]:l.find(x=>!x.value)||l[c.foc];t.value=c.bank[+i];rgType(t);const n=l.findIndex(x=>!x.value);if(n>=0)c.foc=n;return}
@@ -79,7 +79,7 @@ function saClick(b){
   const a=b.dataset.sa,i=b.dataset.i;
   if(a==='go')return saRun(SA.text.trim(),SA.img);if(a==='stop'){SA.run++;SA.busy=false;return saShow()}if(a==='noimg'){SA.img=null;URL.revokeObjectURL(SA.url);SA.url='';return renderVoc()}
   if(a==='keep'){const r={id:'an-'+uid(),c:Date.now(),an:{l:SA.cur.l}};save('days',r);SA.saved=r.id;saShow();return toast('Đã lưu câu phân tích trong Knowledge.')}
-  if(a==='old'){SA.cur=D.days.get(i).an;SA.saved=i;SA.err='';renderVoc();return $('#saout').scrollIntoView({block:'start'})}if(a==='del'){const r=D.days.get(i);r.del=1;save('days',r);renderVoc();return toast('Đã xoá câu này.',()=>{delete r.del;save('days',r);renderVoc()})}
+  if(a==='old'){SA.cur=D.days.get(i).an;SA.saved=i;SA.err='';renderVoc();return $('#saout').scrollIntoView({block:'start'})}if(a==='del'){const r=D.days.get(i);return sure('câu đã lưu này','',()=>{r.del=1;save('days',r);renderVoc();toast('Đã xoá câu này.',()=>{delete r.del;save('days',r);renderVoc()})})}
   if(a==='word'){const w=JSON.parse(b.dataset.w),s=SA.cur.l[+i].text,at=s.toLowerCase().indexOf((w.f||w.w).toLowerCase()),n=(w.f||w.w).length,r={id:'v'+uid(),c:Date.now(),vo:{w:w.w,p:w.p||'',k:w.k||'',m:w.v?[{v:w.v}]:[],ex:at<0||s.length>600?[]:[{e:`${s.slice(0,at)}[[${s.slice(at,at+n)}]]${s.slice(at+n)}`,v:SA.cur.l[+i].translation_vn||''}],pr:{'':vNew()}}};save('days',r);vocBadge();b.outerHTML='<em>Đã có</em>';toast(`Đã thêm "${w.w}" vào sổ từ.`,()=>{r.del=1;save('days',r);vocBadge()})}
 }
 function saOpen(t){SA.cur=null;SA.err='';$('#sadlg').showModal();saRun(t,null)} // từ đoạn đang chọn trong sách

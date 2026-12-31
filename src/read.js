@@ -87,7 +87,7 @@ function renderDocs(el){
 }
 function docMenu(at,d){
   const book=d.type!=='clip',ups=book&&!d.cloud&&RD.have?.has(d.id)&&Y.user;menu(at,[['Đổi tên',()=>ask(book?'Tên sách':'Tên clip',d.t,v=>{d.t=v;save('docs',d);renderSide();if(RD.open===d)$('#rname').textContent=v})],...(ups?[[`Lưu để đọc ở máy khác (${mb(d.size)})`,()=>{d.up=1;save('docs',d);upSoon()}]]:[]),
-    ['Đổi ghi chú đi kèm',()=>{if(RD.open===d)noteFor(d);else openDoc(d.id,true)}],['Xoá khỏi danh sách',()=>{if(RD.open===d)closeDoc();d.del=1;save('docs',d);renderSide();let back=false;toast(`Đã xoá "${d.t}". Ghi chú vẫn còn.`,()=>{back=true;const y=D.docs.get(d.id);delete y.del;save('docs',y);renderSide()});setTimeout(()=>{if(!back&&D.docs.get(d.id)?.del){fileDb('readwrite',o=>{o.delete('tx_'+d.id);return o.delete(d.id)}).catch(()=>{});HQ.txt.delete(d.id);RD.have?.delete(d.id);dropCloud(d)}},9000)},'bad']]);
+    ['Đổi ghi chú đi kèm',()=>{if(RD.open===d)noteFor(d);else openDoc(d.id,true)}],['Xoá khỏi danh sách',()=>sure(cutName(d.t),(d.type==='clip'?'':'File sách, phần đã tô và đánh dấu sẽ mất theo. ')+'Ghi chú đi kèm vẫn còn.',()=>{if(RD.open===d)closeDoc();d.del=1;save('docs',d);renderSide();let back=false;toast(`Đã xoá "${d.t}". Ghi chú vẫn còn.`,()=>{back=true;const y=D.docs.get(d.id);delete y.del;save('docs',y);renderSide()});setTimeout(()=>{if(!back&&D.docs.get(d.id)?.del){fileDb('readwrite',o=>{o.delete('tx_'+d.id);return o.delete(d.id)}).catch(()=>{});HQ.txt.delete(d.id);RD.have?.delete(d.id);dropCloud(d)}},9000)}),'bad']]);
 }
 /* ---- Chia đôi: nguồn và ghi chú ---- */
 const split=()=>!!RD.open;
@@ -204,7 +204,7 @@ function barAct(b){
   const k=RD.pick;if(!k)return;const t=pickText(),a=b.dataset.r;if(a==='ana'){saOpen(t.replace(/\s+/g,' ').trim());return}
   if(a==='hl'){const c=+b.dataset.v,now=Date.now();RD.hl=c;saveRD();if(k.mark){k.mark.c=c;k.mark.u=now;saveMarks()}else{RD.open.marks=[...(RD.open.marks||[]),{id:uid(),u:now,q:t,i:RD.i,at:k.a,c}];saveMarks();autoSend(t)}getSelection().removeAllRanges();return clearPick()}
   if(a==='short')return openShort();if(a==='send'){sendQuote(t);getSelection().removeAllRanges();return clearPick()}
-  if(a==='unhl'){const m=k.mark;m.del=1;m.u=Date.now();saveMarks();clearPick();return toast(m.n?'Đã bỏ tô và xoá ghi chú ngắn của đoạn này.':'Đã bỏ tô. Phần đã chép sang ghi chú vẫn còn.',()=>{delete m.del;m.u=Date.now();saveMarks()})}
+  if(a==='unhl'){const m=k.mark,un=()=>{m.del=1;m.u=Date.now();saveMarks();clearPick();return toast(m.n?'Đã bỏ tô và xoá ghi chú ngắn của đoạn này.':'Đã bỏ tô. Phần đã chép sang ghi chú vẫn còn.',()=>{delete m.del;m.u=Date.now();saveMarks()})};return m.n?sure('phần tô này','Ghi chú ngắn của đoạn này cũng mất theo.',un):un()}
   if(a==='copy'){navigator.clipboard.writeText(t.trim()+(RD.open.type==='clip'?'':' '+refOf(1).trim())).then(()=>toast('Đã chép.'),()=>toast('Trình duyệt không cho chép.'));getSelection().removeAllRanges();return clearPick()}
   if(a==='ai'){addWord(k);return pickBar(!!document.querySelector('.rh'))} // giữ nguyên thanh để tô tiếp được
 }

@@ -36,8 +36,8 @@ function mindAdd(kind){ // thêm rồi viết luôn
   const id=mindMake(side?s.up.i:s.i,side?s.i:null);MI.sel=id;mindDraw();
   if(N.mode==='draw')return mindPad(id,pre);MI.fresh=id;mindEdit(id,pre);
 }
-function mindDel(){
-  mindDone();const n=MI.p,note=MI.n,x=mindTree(n).get(MI.sel);if(!x?.up)return;const out=[x,...mindUnder(x)],ids=new Set(out.map(c=>c.i)),rows=(n.mm||[]).filter(y=>ids.has(y.i)),txt=out.map(c=>['m.'+c.i,n.f['m.'+c.i]]).filter(v=>v[1]!=null),l=x.up.kids,k=l.indexOf(x),at=(n.mm||[]).findIndex(y=>y.i===x.i);
+function mindDel(yes){
+  mindDone();const n=MI.p,note=MI.n,x=mindTree(n).get(MI.sel);if(!x?.up)return;if(!yes){const k=mindUnder(x).length;return sure('ý này',k?`${k} ý bên trong cũng bị xoá.`:'',()=>{mindDel(1);$('#mind').focus({preventScroll:true})})}const out=[x,...mindUnder(x)],ids=new Set(out.map(c=>c.i)),rows=(n.mm||[]).filter(y=>ids.has(y.i)),txt=out.map(c=>['m.'+c.i,n.f['m.'+c.i]]).filter(v=>v[1]!=null),l=x.up.kids,k=l.indexOf(x),at=(n.mm||[]).findIndex(y=>y.i===x.i);
   mindDo(()=>{n.mm=n.mm.filter(y=>!ids.has(y.i));for(const i of ids)delete n.f['m.'+i];MI.sel=(l[k+1]||l[k-1]||x.up).i});
   toast(out.length>1?`Đã xoá ý này và ${out.length-1} ý bên trong`:'Đã xoá ý này',()=>{
     const m=D.notes.get(note.id),p=m?.pages.find(q=>q.id===n.id);if(!p)return;const has=new Set((p.mm||[]).map(y=>y.i)),back=rows.filter(y=>!has.has(y.i));if(!back.length)return;const put=()=>{const mm=[...(p.mm||[])];mm.splice(at,0,...back);p.mm=mm;for(const [i,t] of txt)p.f[i]??=t};
@@ -146,7 +146,7 @@ function initMindPad(){
   e.addEventListener('pointerdown',v=>{if(v.pointerType==='pen')MP.pen=true;else if(MP.pen&&v.pointerType==='touch')return;if(MP.st)return;v.preventDefault();try{e.setPointerCapture(v.pointerId)}catch{}const er=!!(v.buttons&34);MP.st={id:v.pointerId,er,s:er?null:{c:C.ink,w:2.6,p:at(v)}};er?rub(at(v)):mpDraw()});
   e.addEventListener('pointermove',v=>{const t=MP.st;if(!t||v.pointerId!==t.id)return;if(t.er||v.buttons&34){t.er=true;t.s=null;return rub(at(v))}for(const c of v.getCoalescedEvents?.().length?v.getCoalescedEvents():[v])t.s.p.push(...at(c));mpDraw()});
   const end=v=>{const t=MP.st;if(!t||v.pointerId!==t.id)return;MP.st=null;if(t.s&&v.type!=='pointercancel'){MP.s.push(t.s);if(bounds([t.s])[3]>MP.h-36&&MP.h<900)MP.h+=140}mpDraw()};e.addEventListener('pointerup',end);e.addEventListener('pointercancel',end);e.addEventListener('contextmenu',v=>v.preventDefault());
-  $('#mpundo').onclick=()=>{MP.s.pop();mpDraw()};$('#mpwipe').onclick=()=>{MP.s=[];mpDraw()};$('#mpread').onclick=mpRead;$('#mpok').onclick=()=>$('#mpdlg').close();$('#mpdlg').addEventListener('close',mpClose);
+  $('#mpundo').onclick=()=>{MP.s.pop();mpDraw()};$('#mpwipe').onclick=()=>{if(MP.s.length)sure('hết nét viết','',()=>{MP.s=[];mpDraw()})};$('#mpread').onclick=mpRead;$('#mpok').onclick=()=>$('#mpdlg').close();$('#mpdlg').addEventListener('close',mpClose);
 }
 /* ---- Mở và chạm ---- */
 function mindOpen(n){ // renderPage gọi mỗi khi mở ghi chú hoặc dữ liệu đổi; giữ nguyên khung nhìn và ô đang gõ

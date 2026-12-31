@@ -277,15 +277,15 @@ const popY=(e,r)=>e.style.top=(r.bottom+8+e.offsetHeight<innerHeight-8?r.bottom+
 function closePop(){$('#pop').hidden=true}
 function penPop(at){
   const hl=T.tool==='hl',l=hl?T.hls:T.pens,i=hl?T.hi:T.pi,q=l[i],e=$('#pop'),r=at.getBoundingClientRect();
-  e.innerHTML=`${hl?'':`<div>${seg([['f','Bút máy'],['b','Bút bi'],['c','Thư pháp']],q.k,'kind')}</div>`}<div class="sw">${dots(hl?HSW:SW,q.c,'color')}<label class="more" title="Màu khác"><input type="color" value="${q.c}" aria-label="Màu khác"></label></div><label class="rng">Cỡ nét<input type="range" min="${hl?8:.8}" max="${hl?60:14}" step="${hl?1:.2}" value="${q.w}" aria-label="Cỡ nét"></label><canvas width="520" height="112"></canvas>${hl?'':`<div class="rng">Chống rung ${seg([[0,'Tắt'],[1,'Nhẹ'],[2,'Mạnh']],T.steady,'steady')}</div>`}${l.length>1?btn('Bỏ khỏi thanh','rmpen','bad'):''}`;
+  e.innerHTML=`<button class="ib dx" data-o="shut" title="Đóng" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button><b class="ptt">${hl?'Chỉnh dạ quang':'Chỉnh bút'}</b>${hl?'':`<div>${seg([['f','Bút máy'],['b','Bút bi'],['c','Thư pháp']],q.k,'kind')}</div>`}<div class="sw">${dots(hl?HSW:SW,q.c,'color')}<label class="more" title="Màu khác"><input type="color" value="${q.c}" aria-label="Màu khác"></label></div><label class="rng">Cỡ nét<input type="range" min="${hl?8:.8}" max="${hl?60:14}" step="${hl?1:.2}" value="${q.w}" aria-label="Cỡ nét"></label><canvas width="520" height="112"></canvas>${hl?'':`<div class="rng">Chống rung ${seg([[0,'Tắt'],[1,'Nhẹ'],[2,'Mạnh']],T.steady,'steady')}</div>`}${l.length>1?btn('Bỏ khỏi thanh','rmpen','bad'):''}`;
   e.hidden=false;const w=e.offsetWidth;e.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';popY(e,r);
   const show=()=>{const g=wipe(e.querySelector('canvas')),p=[];for(let k=0;k<=40;k++)p.push(20+k*5.500,28+(hl?0:Math.sin(k/4)*14),.25+.5*Math.sin(k/40*Math.PI));drawStroke(g,{...q,k:q.k==='f'?undefined:q.k,hl:hl?1:0,p},2)};show();
   const put=()=>{saveT();toolbar();show()};
   e.querySelector('[type=color]').oninput=x=>{q.c=x.target.value;put()};e.querySelector('[type=range]').oninput=x=>{q.w=+x.target.value;put()};
-  e.onclick=x=>{const b=x.target.closest('[data-o]');if(!b)return;const v=b.dataset.v;switch(b.dataset.o){case 'kind':q.k=v;break;case 'color':q.c=v;break;case 'steady':T.steady=+v;break;case 'rmpen':l.splice(i,1);if(hl)T.hi=0;else T.pi=0;saveT();toolbar();return closePop()}put();const a=$('#opts .pens').children[i];if(a)penPop(a)};
+  e.onclick=x=>{const b=x.target.closest('[data-o]');if(!b)return;const v=b.dataset.v;switch(b.dataset.o){case 'shut':return closePop();case 'kind':q.k=v;break;case 'color':q.c=v;break;case 'steady':T.steady=+v;break;case 'rmpen':return sure(hl?'cây dạ quang này khỏi thanh':'cây bút này khỏi thanh','',()=>{l.splice(i,1);if(hl)T.hi=0;else T.pi=0;saveT();toolbar();closePop()})}put();const a=$('#opts .pens').children[i];if(a)penPop(a)};
 }
 /* ---- Yêu thích: cất bút (hoặc công cụ) kèm màu, cỡ nét; chạm một cái là lấy ra. Mỗi mục là {t:công cụ, …thiết lập} trong T.fav ---- */
-const FAVK={eraser:['erPart','erW'],shape:['shape'],text:['textC','textZ'],tape:['tapeC','tapeW']};
+const FAVK={eraser:['erPart','erW'],shape:['shape'],text:['textC','textZ','textF'],tape:['tapeC','tapeW']};
 const favNow=()=>{const t=T.tool;if(t==='pen'||t==='hl'){const q=t==='hl'?T.hls[T.hi]:T.pens[T.pi];return {t,k:q.k||'',c:q.c,w:q.w}}const o={t};for(const k of FAVK[t]||[])o[k]=T[k];return o};
 const favSame=(a,b)=>a.t===b.t&&Object.keys({...a,...b}).every(k=>a[k]===b[k]),favAt=()=>{const n=favNow();return (T.fav||[]).findIndex(f=>favSame(f,n))};
 const favBtn=()=>{const on=favAt()>=0,l=on?'Bỏ khỏi yêu thích':'Cất vào yêu thích';return `<button class="ib favb${on?' on':''}" data-o="fav" aria-pressed="${on}" title="${l}" aria-label="${l}"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></button>`};
@@ -333,7 +333,7 @@ function doOpt(b){
     case 'tapec':T.tapeC=v;break;case 'tapew':T.tapeW=+v;break;
     case 'tapes':{const l=B.list().filter(s=>s.k==='m'),o=l.some(s=>!OPEN.has(s.id));l.forEach(s=>o?OPEN.add(s.id):OPEN.delete(s.id));B.draw();break}
     case 'tfont':{const k=Object.keys(FN);T.textF=k[(k.indexOf(T.textF)+1)%k.length];B?.style(0,0,T.textF);break}case 'textc':T.textC=v;B?.style(v);break;case 'tz-':case 'tz+':T.textZ=Math.max(12,Math.min(90,T.textZ+(a==='tz+'?4:-4)));B?.style(0,T.textZ);break;
-    case 'clear':{const l=B.list();if(l.length){B.commit([],[...l]);B.draw();toast('Đã xoá nét trên trang này',()=>B.undo())}break}
+    case 'clear':{const l=B.list();if(l.length)sure('hết nét trên trang này','',()=>{B.commit([],[...l]);B.draw();toast('Đã xoá nét trên trang này',()=>B.undo())});break}
     case 'selc':B.recolor(v);return;case 'del':B.erase();return;
     case 'copy':T.clip=structuredClone(B.sel.now);B.unsel();inkOpts=true;toast('Đã chép. Mở trang muốn dán, chọn công cụ khoanh rồi bấm Dán.');break;
     case 'dup':{const l=B.sel.now.map(s=>fresh(map(s,1,0,0,24,24)));B.unsel();B.add(l);return}

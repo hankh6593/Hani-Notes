@@ -57,3 +57,12 @@ if(!ART&&(location.protocol==='https:'||location.hostname==='localhost')){ // b�
   shared?.();
   if(db||ART)startSync().catch(syncFail);
 })();
+
+/* ---- Nút X trên mọi bảng: gắn lúc bảng mở, nên bảng thêm sau này cũng tự có. Bấm X giống hệt bấm phím Esc ---- */
+{const open=HTMLDialogElement.prototype.showModal,X='<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>';
+HTMLDialogElement.prototype.showModal=function(){
+  if(!this.querySelector(':scope>.dx')){const b=document.createElement('button');b.type='button';b.className='ib dx';b.title='Đóng';b.setAttribute('aria-label','Đóng');b.innerHTML=X;b.onclick=e=>{e.stopPropagation();if(this.dispatchEvent(new Event('cancel',{cancelable:true})))this.close()};this.prepend(b)}
+  open.call(this)}}
+/* ---- Hỏi lại trước khi xoá: sure('trang 3','…',()=>xoá). Mọi thao tác xoá trong app đi qua đây; tẩy nét bút thì không ---- */
+function sure(what,more,go){const g=$('#dedlg');$('#deh').textContent=`Xoá ${what}?`;$('#dep').textContent=more||'';$('#dep').hidden=!more;$('#deno').onclick=()=>g.close();$('#deok').onclick=()=>{g.close();go()};if(!g.open)g.showModal();$('#deno').focus()}
+const cutName=(s,n=60)=>{s=String(s||'').replace(/\s+/g,' ').trim();return `"${s.length>n?s.slice(0,n)+'…':s}"`};

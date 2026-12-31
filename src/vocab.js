@@ -119,6 +119,6 @@ function initVoc(){
     if(a==='fill')return vCompose(VO.draft.w);if(a==='keep')return vSaveDraft(VO.draft);if(a==='edit'){VO.v='edit';VO.err='';renderVoc();return top()}if(!r)return;
     if(a==='more')return vCompose(r.vo.w,r.id);if(a==='tog'){const k=b.dataset.k,p=r.vo.pr||={};if(vOn(p[k]))p[k]={...p[k],off:1,l:Date.now()};else p[k]=p[k]?{...p[k],off:undefined,l:Date.now()}:vNew();save('days',r);return renderVoc()}
     if(a==='all'){const g=b.dataset.g,p=r.vo.pr||={};for(const x of r.vo[g]){const k=g+':'+x.w;if(!vOn(p[k]))p[k]=p[k]?{...p[k],off:undefined,l:Date.now()}:vNew()}save('days',r);return renderVoc()}
-    if(a==='del'){r.del=1;save('days',r);VO.v='list';VO.id=null;vocChanged();top();toast(`Đã xoá "${r.vo.w}"`,()=>{delete r.del;save('days',r);vocChanged()})}
+    if(a==='del')sure(`từ ${cutName(r.vo.w)}`,'Lịch ôn của từ này cũng mất theo.',()=>{r.del=1;save('days',r);VO.v='list';VO.id=null;vocChanged();top();toast(`Đã xoá "${r.vo.w}"`,()=>{delete r.del;save('days',r);vocChanged()})})
   });
 }

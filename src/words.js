@@ -19,7 +19,7 @@ function renderWords(){
 }
 function dropWords(id,ids){ // xoá từ đã tra khỏi sách, hoàn tác được; sổ từ để ôn không đổi
   const flip=v=>{const d=D.docs.get(id);if(!d)return;let n=0;for(const x of d.words||[])if(ids.includes(x.id)&&!x.del===!!v){if(v)x.del=1;else delete x.del;x.u=Math.max(Date.now(),(x.u||0)+1);n++}if(n)save('docs',d);if(RD.open?.id===id){renderWords();if(!$('#rpanel').hidden)panel()}vocChanged()};
-  const one=D.docs.get(id)?.words?.find(x=>x.id===ids[0]);flip(1);toast(ids.length>1?`Đã xoá ${ids.length} từ khỏi sách.`:`Đã xoá "${(one?.w||'').slice(0,40)}" khỏi sách.`,()=>flip(0));
+  const one=D.docs.get(id)?.words?.find(x=>x.id===ids[0]);sure(ids.length>1?`${ids.length} từ khỏi sách`:`${cutName(one?.w)} khỏi sách`,'Từ đã có trong sổ để ôn vẫn giữ nguyên.',()=>{flip(1);toast(ids.length>1?`Đã xoá ${ids.length} từ khỏi sách.`:`Đã xoá "${(one?.w||'').slice(0,40)}" khỏi sách.`,()=>flip(0))});
 }
 function addWord(k){
   const d=RD.open,t=tidy(k.m.t.slice(k.a,k.z)).slice(0,1500);if(!d||!t)return;const [a,z]=sentence(k.m,k.a),s=tidy(k.m.t.slice(a,z));

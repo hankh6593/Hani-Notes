@@ -61,6 +61,6 @@ function initLinks(){
     const r=D.days.get(q('[data-id]')?.dataset.id);if(!r?.lk)return;const a=q('[data-l]')?.dataset.l;if(a==='pin'){if(r.lk.pin)delete r.lk.pin;else r.lk.pin=1;save('days',r);renderLinks()}else if(a==='more')editLink(r)});
   e.onsubmit=v=>{v.preventDefault();const u=linkUrl(e.u.value),r=LV.ed;if(!u){toast('Địa chỉ này chưa đúng.');return e.u.focus()}const o=linkHas(u);if(o&&o.id!==r.id){toast('Link này đã có rồi.');return e.u.focus()}
     r.lk={...r.lk,u,t:e.t.value.trim()||linkName(u),k:e.k.value,n:e.n.value.trim()};save('days',r);$('#lkdlg').close();renderLinks();toast('Đã lưu link.')};
-  $('#lkx').onclick=()=>$('#lkdlg').close();$('#lkdel').onclick=()=>{const r=LV.ed;$('#lkdlg').close();linkDel(r,1);toast(`Đã xoá "${r.lk.t}"`,()=>linkDel(r,0))};
+  $('#lkx').onclick=()=>$('#lkdlg').close();$('#lkdel').onclick=()=>{const r=LV.ed;sure(cutName(r.lk.t),'',()=>{$('#lkdlg').close();linkDel(r,1);toast(`Đã xoá "${r.lk.t}"`,()=>linkDel(r,0))})};
   $('#lkcopy').onclick=()=>navigator.clipboard?.writeText(e.u.value).then(()=>toast('Đã chép link.'),()=>toast('Trình duyệt không cho chép.'));
 }
