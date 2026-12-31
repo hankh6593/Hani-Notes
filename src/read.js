@@ -2,7 +2,7 @@
 // file nằm ở kho "files" trên máy và (nếu đã đăng nhập) chia mảnh trong Firestore để máy khác đọc được.
 const RD={open:null,mode:'read',text:false,board:null,i:1,n:1,gen:0,size:18,bg:'app',tab:'notes',hl:0,ratio:.5,urls:[],lines:new Map,hy:new Set,toc:[],last:null};
 try{Object.assign(RD,JSON.parse(localStorage.getItem('doc')||'{}'))}catch{}
-const saveRD=()=>{try{localStorage.setItem('doc',JSON.stringify({size:RD.size,bg:RD.bg,ratio:RD.ratio,hl:RD.hl,lay:RD.lay,cw:RD.cw,noauto:RD.noauto}))}catch{}};
+const saveRD=()=>{try{localStorage.setItem('doc',JSON.stringify({size:RD.size,bg:RD.bg,ratio:RD.ratio,hl:RD.hl,lay:RD.lay,cw:RD.cw,noauto:RD.noauto,nolearn:RD.nolearn}))}catch{}};
 const HLC=['#ffd84d','#8fe3b0','#ffb0c8','#9fd0ff'],COARSE=matchMedia('(pointer:coarse)').matches;
 const docs=t=>live('docs').filter(d=>t==='clip'?d.type==='clip':d.type!=='clip').sort((a,b)=>(b.t2||b.c)-(a.t2||a.c));
 const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<1e7?1:0).replace('.',',')+' MB';
@@ -285,7 +285,7 @@ function initPicking(){
   s.addEventListener('click',e=>{ // chạm nhẹ: chỉ mở lại đoạn đã tô hoặc từ đã tra. Nhấn giữ để hiện các nút, bấm Dịch mới tra
     if(e.target.closest('[data-next]'))return stepPage(1);const l=e.target.closest('[data-ch]');if(l)return goTo(+l.dataset.ch+1,{frag:l.dataset.frag,find:l.dataset.find});if(!on()||e.target.closest('.rh,.ob'))return;if(held){held=false;return}if(RD.pick){clearPick();return}if(!getSelection().isCollapsed)return;
     const m=textMap(),f=m?offAt(m,e.clientX,e.clientY):-1,w=f<0?null:wordAt(m,f);if(!w)return;const g=m.range(...w);if(![...g.getClientRects()].some(b=>e.clientX>=b.left-4&&e.clientX<=b.right+4&&e.clientY>=b.top-4&&e.clientY<=b.bottom+4))return;
-    const known=pageWords().find(x=>oneWord(x.w)&&spot(m,x.w,x.at)?.[0]===w[0]);if(known){RD.wnew=known.id;RD.wopen=null;renderWords();document.querySelector(`#rwords li[data-id="${known.id}"]`)?.scrollIntoView({block:'nearest'})}
+    if(lnTap(m,w,g))return;const known=pageWords().find(x=>oneWord(x.w)&&spot(m,x.w,x.at)?.[0]===w[0]);if(known){RD.wnew=known.id;RD.wopen=null;renderWords();document.querySelector(`#rwords li[data-id="${known.id}"]`)?.scrollIntoView({block:'nearest'})}
     const o=markAt(m,...w),x=o&&spot(m,o.q,o.at);if(!x)return;RD.pick={m,from:[x[0],x[0]],to:[x[1],x[1]]};drawPick();if(o.n)openShort(o);else pickBar(COARSE)});
   s.addEventListener('scroll',()=>{if(!mode&&Math.abs(s.scrollTop-RD.barAt)>4)$('#rbar').hidden=true;keepPos()});
 }
@@ -293,7 +293,7 @@ function textSize(n,f=frac()){RD.size=Math.round(Math.min(44,Math.max(13,n)));co
 // Bề rộng cột chữ khi đọc dạng chữ
 const CW={m:['Cột chữ vừa','700px'],l:['Cột chữ rộng','1100px'],f:['Cột chữ hết khung','none']},colWidth=()=>$('#rscroll').style.setProperty('--rw',(CW[RD.cw]||CW.l)[1]);
 function setCol(k){const s=$('#rscroll'),f=frac();RD.cw=k;saveRD();colWidth();s.scrollTop=f*(s.scrollHeight-s.clientHeight)}
-function look(at){const t=RD.text,auto=N.note?[[RD.noauto?'Tự chép phần tô sang ghi chú: đang tắt':'Tự chép phần tô sang ghi chú: đang bật',()=>{RD.noauto=!RD.noauto;saveRD();toast(RD.noauto?'Từ giờ phần tô chỉ nằm trong sách. Muốn chép thì bấm Sang trang ghi chú.':'Từ giờ phần tô tự chép sang ghi chú.')}]]:[];menu(at,t?[['Chữ to hơn',()=>{textSize(RD.size+2);saveRD();look(at)}],['Chữ nhỏ hơn',()=>{textSize(RD.size-2);saveRD();look(at)}],...($('#rscroll').clientWidth>740?Object.entries(CW).map(([k,[n]])=>[n,()=>setCol(k),(RD.cw||'l')===k?'cur':'']):[]),...[['app','Nền trắng'],['sepia','Nền giấy ngà'],['mint','Nền mint'],['night','Nền tối']].map(([k,n])=>[n,()=>{RD.bg=k;saveRD();setSrcBtns()},RD.bg===k?'cur':'']),...auto]:[['Phóng to',()=>{RD.board.zoomTo(Math.min(4,RD.board.zoom+.25));look(at)}],['Thu nhỏ',()=>{RD.board.zoomTo(Math.max(1,RD.board.zoom-.25));look(at)}],['Vừa khung',()=>RD.board.zoomTo(1)],...auto])}
+function look(at){const t=RD.text,auto=[[RD.nolearn?'Gạch chân từ đang học: đang tắt':'Gạch chân từ đang học: đang bật',()=>{RD.nolearn=!RD.nolearn;saveRD();renderWords()}]].concat(N.note?[[RD.noauto?'Tự chép phần tô sang ghi chú: đang tắt':'Tự chép phần tô sang ghi chú: đang bật',()=>{RD.noauto=!RD.noauto;saveRD();toast(RD.noauto?'Từ giờ phần tô chỉ nằm trong sách. Muốn chép thì bấm Sang trang ghi chú.':'Từ giờ phần tô tự chép sang ghi chú.')}]]:[]);menu(at,t?[['Chữ to hơn',()=>{textSize(RD.size+2);saveRD();look(at)}],['Chữ nhỏ hơn',()=>{textSize(RD.size-2);saveRD();look(at)}],...($('#rscroll').clientWidth>740?Object.entries(CW).map(([k,[n]])=>[n,()=>setCol(k),(RD.cw||'l')===k?'cur':'']):[]),...[['app','Nền trắng'],['sepia','Nền giấy ngà'],['mint','Nền mint'],['night','Nền tối']].map(([k,n])=>[n,()=>{RD.bg=k;saveRD();setSrcBtns()},RD.bg===k?'cur':'']),...auto]:[['Phóng to',()=>{RD.board.zoomTo(Math.min(4,RD.board.zoom+.25));look(at)}],['Thu nhỏ',()=>{RD.board.zoomTo(Math.max(1,RD.board.zoom-.25));look(at)}],['Vừa khung',()=>RD.board.zoomTo(1)],...auto])}
 /* ---- Clip ---- */
 function showClip(d){
   const c=clipOf(d.url),s=$('#rscroll');if(!c){s.innerHTML='<p class="rmsg">Địa chỉ clip này không đúng.</p>';return}RD.sec=null;

@@ -10,7 +10,7 @@ let wordsLate=false;
 function renderWords(){
   const e=$('#rwords'),d=RD.open,l=d&&d.type!=='clip'?pageWords():[];
   if(e.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA'&&l.some(x=>x.id===document.activeElement.dataset.w)){wordsLate=true;return} // đang gõ nghĩa thì đợi gõ xong
-  wordsLate=false;e.hidden=!l.length;const m=l.length?textMap():null;
+  wordsLate=false;e.hidden=!l.length;const m=l.length?textMap():null;lnPaint(m);
   paintHl('doc-w',m?l.filter(x=>oneWord(x.w)).map(x=>spot(m,x.w,x.at)).filter(Boolean).map(f=>m.range(...f)).filter(Boolean):[]);if(!l.length){e.textContent='';return}
   // Khung thấp (điện thoại): chỉ hiện từ vừa tra, bấm số từ để xem hết. Mỗi từ một dòng, chạm vào nghĩa mới mở phần sửa và các nút.
   const y=e.scrollTop,ic=(a,i,t)=>`<button class="ib" data-w="${a}" title="${t}" aria-label="${t}">${icn(i)}</button>`,low=$('#src').clientHeight<560,all=RD.wall??!low,open=l.find(x=>x.id===RD.wopen),show=all?l:[open||l.find(x=>x.id===RD.wnew)||l.at(-1)];

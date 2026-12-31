@@ -3,6 +3,7 @@
 const navAll=()=>[...document.querySelectorAll('nav .ng [data-p]')].filter(b=>!b.hidden),navName=b=>(b.querySelector('span')||b).textContent.trim(),navOff=()=>new Set((rec('menu').off||[]).filter(k=>k!=='day'));
 function navDraw(){ // .off: bị cất. .inbar: bốn trang nằm ở đáy trên điện thoại, trang chính bị cất thì trang kế tiếp thế chỗ
   const off=navOff(),l=navAll(),main=['day','cal','note','voc'],on=l.filter(b=>!off.has(b.dataset.p)),bar=[...on.filter(b=>main.includes(b.dataset.p)),...on.filter(b=>!main.includes(b.dataset.p))].slice(0,4);
+  document.querySelector('nav').style.setProperty('--nn',Math.max(6,on.length)); // càng ít trang thì nút càng thoáng
   for(const b of l){b.classList.toggle('off',off.has(b.dataset.p));b.classList.toggle('inbar',bar.includes(b))}
   document.querySelectorAll('nav .ng').forEach(g=>g.classList.toggle('off',![...g.querySelectorAll('[data-p]')].some(b=>on.includes(b))));$('#nmore').classList.toggle('on',!bar.some(b=>b.dataset.p===document.body.dataset.page));
 }
