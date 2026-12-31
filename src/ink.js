@@ -96,7 +96,7 @@ function Board(o){
     list:()=>D.ink.get(o.id())?.s||[],
     put(s){const id=o.id(),r=D.ink.get(id)||{id,note:o.owner()};delete r.del;r.s=s;save('ink',r);if(o.note){handSoon();eqSoon()}},
     hist(){const id=o.id();if(!HIST.has(id))HIST.set(id,{u:[],r:[]});return HIST.get(id)},
-    commit(add,del,j){if(!add.length&&!del.length)return;const out=new Set(del);B.put([...B.list().filter(s=>!out.has(s)),...add]);const h=B.hist();h.u.push({a:add,d:del,...(j?{j:1}:{})});h.r=[];act=B},
+    commit(add,del,j){if(!add.length&&!del.length)return;const out=new Set(del);const first=o.note&&!B.list().length;B.put([...B.list().filter(s=>!out.has(s)),...add]);if(first)srcInk(o.id(),N.note);const h=B.hist();h.u.push({a:add,d:del,...(j?{j:1}:{})});h.r=[];act=B},
     undo(re){B.unsel();const h=B.hist(),l=re?h.r:h.u;let x=l.pop();if(!x)return;for(;;){const out=new Set(re?x.d:x.a);B.put([...B.list().filter(s=>!out.has(s)),...(re?x.a:x.d)]);(re?h.u:h.r).push(x);if(!(re?l.at(-1)?.j:x.j&&l.length))break;x=l.pop()}B.draw();toolbar()},
     fit(){
       const t=o.dims();if(!t||!sc.clientWidth)return;B.w=t.w;B.h=t.h;

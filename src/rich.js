@@ -44,12 +44,18 @@ const areaFit=f=>{const y=styles()[0],z=styZ(y,0,f);return {z,n:lineRows(z,f)}};
 function lineEls(ls,f,Y=styles()){
   const cell=f.kind==='cell',base=cell?0:baseZ(f),num=[];
   return ls.map(l=>{
+    const sc=cell?null:srcIn(lineT(l));if(sc)sc.dot=lineT(l)[0]==='•';
     const e=document.createElement('div'),p=l.p,d=p.d||0,Q=Y[p.h||0],q=runCss({...Q,z:0});e.className='ln';if(cell)e.style.cssText=q;if(Object.keys(p).length)e.dataset.p=JSON.stringify(p);
     if(p.l==='n'){num.length=d+1;num[d]=(num[d]||0)+1;e.dataset.n=(d%2?String.fromCharCode(97+(num[d]-1)%26):num[d])+'.'}else if(p.l){num.length=Math.min(num.length,d+1);if(num.length>d)num[d]=0;e.dataset.n='•◦▪'[d%3]}else num.length=0;
     if(!cell){const hz=styZ(Q,p.h||0,f),z=Math.max(...(l.r.length?l.r.map(x=>x[1].z||hz):[l.e?.z||hz])),k=lineRows(z,f),pad=(p.l?1.5*hz:0)+d*1.5*base,y=r1((k-1)*f.rh/2-(z-base)*.35*(k>1?1:.6));
       e.style.cssText=[k>1?`line-height:${r1(k*f.rh)}px`:'',p.h||Q.z?`font-size:${hz}px`:'',q,y?`top:${y}px`:'',pad?`padding-left:${r1(pad)}px`:'',p.a?`text-align:${p.a==='c'?'center':'right'}`:''].filter(Boolean).join(';')}
     const run=(t,s)=>{if(!Object.keys(s).length)return document.createTextNode(t);const x=document.createElement('span');x.dataset.s=JSON.stringify(s);x.style.cssText=runCss(s);x.append(t);return x};
-    if(l.r.length)for(const [t,s] of l.r)e.append(run(t,s));else{const br=document.createElement('br');if(l.e&&Object.keys(l.e).length){e.append(run('\u200b',l.e))}else e.append(br)}
+    if(sc){ // nguồn: srcd, srcm, srcl là chỗ chạm để xem
+      const mk=(c,...x)=>{const q=document.createElement(c==='srcm'?'i':'span');q.className=c;q.append(...x);return q},vis=lineT(l).slice(0,sc.a)+lineT(l).slice(sc.b),list=p.l&&!sc.dot;
+      if(list){e.classList.add('srcl');e._rh=f.rh}else if(!sc.dot&&sc.all){e.append(mk('srcm'));e.style.minHeight=f.rh+'px'}
+      for(const [t,s,k] of srcCut(l.r,sc))e.append(k?mk(k==='src'&&sc.pre?'src pre':k,run(t,s)):run(t,s));
+      if(sc.pre&&!vis.slice(2))e.append('\u200b');if(!list&&!sc.dot&&!sc.all)e.append(mk('srcm'));
+    }else if(l.r.length)for(const [t,s] of l.r)e.append(run(t,s));else{const br=document.createElement('br');if(l.e&&Object.keys(l.e).length){e.append(run('\u200b',l.e))}else e.append(br)}
     return e});
 }
 const jsn=t=>{try{return JSON.parse(t)}catch{return null}};
@@ -71,7 +77,7 @@ function readLines(root,cell,own=true){ // đọc lại từ trang, hoặc từ 
   if(!own)for(const l of out){const k=l.r[l.r.length-1];if(k)k[0]=k[0].replace(/ $/,'')}
   return out.length?out:[{p:{},r:[]}];
 }
-const segOf=e=>{const o=[],none=!e.textContent.replace(RZW,'');const go=(n,s)=>{for(const c of n.childNodes){if(c.nodeType===3){const t=c.data.replace(RZW,'');if(!t){if(none&&c.data)o.push(['br '+s,'']);continue}const l=o[o.length-1];if(l&&l[0]===s)l[1]+=t;else o.push([s,t])}else if(c.tagName==='BR')o.push(['br '+s,'']);else go(c,s+'|'+c.tagName+(c.dataset.s||'')+c.style.cssText)}};go(e,'');return JSON.stringify(o)};
+const segOf=e=>{const o=[],none=!e.textContent.replace(RZW,'');const go=(n,s)=>{for(const c of n.childNodes){if(c.nodeType===3){const t=c.data.replace(RZW,'');if(!t){if(none&&c.data)o.push(['br '+s,'']);continue}const l=o[o.length-1];if(l&&l[0]===s)l[1]+=t;else o.push([s,t])}else if(c.tagName==='BR')o.push(['br '+s,'']);else go(c,s+'|'+c.tagName+(c.className||'')+(c.dataset.s||'')+c.style.cssText)}};go(e,'');return JSON.stringify(o)};
 const sameLine=(a,b)=>a.nodeName==='DIV'&&a.className===b.className&&a.dataset.p===b.dataset.p&&a.dataset.n===b.dataset.n&&a.style.cssText===b.style.cssText&&segOf(a)===segOf(b);
 const usedH=e=>[...e.childNodes].reduce((s,x)=>s+(x.offsetHeight||0),0); // không dùng scrollHeight vì tiêu đề được dời xuống cho sát dòng kẻ
 class RichBox extends HTMLElement{ // cư xử như textarea với phần mã cũ: value, selectionStart, setSelectionRange
@@ -92,7 +98,9 @@ class RichBox extends HTMLElement{ // cư xử như textarea với phần mã c�
   sel(){const s=getSelection();if(!s.rangeCount||!this.contains(s.anchorNode))return null;const r=s.getRangeAt(0);return [this.off(r.startContainer,r.startOffset),this.off(r.endContainer,r.endOffset)]}
   get selectionStart(){return this.sel()?.[0]??this.value.length}
   get selectionEnd(){return this.sel()?.[1]??this.value.length}
-  spot(at){let l=this.firstChild;for(;l.nextSibling;l=l.nextSibling){const n=l.textContent.replace(RZW,'').length;if(at<=n)break;at-=n+1}const w=document.createTreeWalker(l,NodeFilter.SHOW_TEXT);let t,q=null;if(!at&&l.textContent==='\u200b')at=1;while(t=w.nextNode()){q=t;if(at<=t.data.length)return [t,at];at-=t.data.length}if(q)return [q,q.data.length];const b=l.querySelector('br');return [b?b.parentNode:l,0]}
+  spot(at){let l=this.firstChild;for(;l.nextSibling;l=l.nextSibling){const n=l.textContent.replace(RZW,'').length;if(at<=n)break;at-=n+1}const w=document.createTreeWalker(l,NodeFilter.SHOW_TEXT);let t,q=null;if(!at&&l.textContent==='\u200b')at=1;while(t=w.nextNode()){q=t;if(at<=t.data.length){const h=at&&t.parentElement.closest('.src'); // không để con trỏ nằm trong phần đang ẩn
+      if(h&&!h.closest('.srcon')){let x;while((x=w.nextNode())&&x.parentElement.closest('.src'));if(x)return [x,x.data==='\u200b'?1:0];const b=document.createTreeWalker(l,NodeFilter.SHOW_TEXT);let y=null;while((x=b.nextNode())&&!x.parentElement.closest('.src'))y=x;if(y)return [y,y.data.length]}
+      return [t,at]}at-=t.data.length}if(q)return [q,q.data.length];const b=l.querySelector('br');return [b?b.parentNode:l,0]}
   setSelectionRange(a,b=a){if(!this.firstChild)return;const x=this.spot(a),y=a===b?x:this.spot(b);getSelection().setBaseAndExtent(...x,...y)}
   measure(t){const c=document.createElement('div');c.className=this.className;c.style.cssText=this.style.cssText+';height:0;visibility:hidden';c.append(...lineEls(swapText(this.lines,t),this._f));this.parentNode.append(c);const h=usedH(c);c.remove();return h}
 }
@@ -123,16 +131,18 @@ function richSync(e,type){
   e.toggleAttribute('data-empty',!e.value);const q=e.sel();if(q)[RT.a,RT.b]=q;
 }
 const lineAt=(ls,at)=>{let i=0;while(i<ls.length-1&&at>lineT(ls[i]).length)at-=lineT(ls[i++]).length+1;return [i,at]};
+// Con trỏ ở cuối phần chữ đang thấy, nguồn ẩn nằm ngay sau: Enter thì xuống dưới cả nguồn, không cắt nguồn sang dòng mới
+const srcEnd=(e,[a,b])=>{if(a!==b||SR.on)return [a,b];const [i,c]=lineAt(e.lines,a),t=lineT(e.lines[i]),x=srcIn(t);if(x&&!x.pre&&c>=x.a&&x.b>=t.trimEnd().length)a=b=a-c+t.length;return [a,b]};
 function richBefore(e,v){
   const t=v.inputType,s=e.sel();if(!s)return;if(!e._c)[RT.a,RT.b]=s;
   const f={formatBold:'b',formatItalic:'i',formatUnderline:'u',formatStrikeThrough:'s'}[t];if(f){v.preventDefault();return richToggle(f)}
   if(t.startsWith('format')){v.preventDefault();return}if(t==='historyUndo'||t==='historyRedo'){v.preventDefault();return richUndo(e,t==='historyRedo')}
   if(v.isComposing||!v.cancelable)return;
   if(t==='insertParagraph'||t==='insertLineBreak'){
-    v.preventDefault();if(e.cell)return;const [a,b]=s,sty=nowStyle(e),ls=putLines(e.lines,a,b,[{p:{},r:[]}]),[i,c]=lineAt(ls,a),l=ls[i],n=lineT(l).length;
+    v.preventDefault();if(e.cell)return;const [a,b]=srcEnd(e,s),sty=nowStyle(e),ls=putLines(e.lines,a,b,[{p:{},r:[]}]),[i,c]=lineAt(ls,a),l=ls[i],n=lineT(l).length;
     if(!n&&(l.p.l||l.p.d))return richDo(e,ls.map((x,k)=>k===i?{...x,p:l.p.d?okPar({...l.p,d:l.p.d-1}):{}}:x),a); // dòng trống trong danh sách: lùi ra ngoài
     const [L,R]=cutLines(ls,a),h=l.p.h;L[i]={...L[i],p:h&&c===0&&n?{}:l.p};R[0]={...R[0],p:h&&c===n?okPar({a:l.p.a}):l.p};if(!R[0].r.length&&!h&&Object.keys(sty).length)R[0].e=sty;return richDo(e,[...L,...R],a+1)}
-  if(t==='deleteContentBackward'&&s[0]===s[1]&&!e.cell){const [i,c]=lineAt(e.lines,s[0]),p=e.lines[i].p;if(c===0&&(p.l||p.d||p.h)){v.preventDefault();const q={...p};if(q.l)delete q.l;else if(q.d)q.d--;else delete q.h;richDo(e,e.lines.map((x,k)=>k===i?{...x,p:okPar(q)}:x),s[0])}}
+  if(t==='deleteContentBackward'&&s[0]===s[1]&&!e.cell){const [i,c]=lineAt(e.lines,s[0]),p=e.lines[i].p,x=srcIn(lineT(e.lines[i]));if(x?.pre&&c>=2&&c<=x.b&&!SR.on){v.preventDefault();const o=s[0]-c;return richDo(e,putLines(e.lines,o,o+x.b,[{p:{},r:[]}]),o)}if(c===0&&(p.l||p.d||p.h)){v.preventDefault();const q={...p};if(q.l)delete q.l;else if(q.d)q.d--;else delete q.h;richDo(e,e.lines.map((x,k)=>k===i?{...x,p:okPar(q)}:x),s[0])}}
   // Xoá qua ranh giới dòng thì tự ghép, vì Chrome làm mất kiểu chữ của dòng dưới
   if(t.startsWith('delete')||(t==='insertText'&&s[0]!==s[1])){let [a,b]=s;if(a===b){const g=v.getTargetRanges?.()[0];if(g&&e.contains(g.startContainer)&&e.contains(g.endContainer))[a,b]=[e.off(g.startContainer,g.startOffset),e.off(g.endContainer,g.endOffset)];
       if(t==='deleteContentBackward'&&a===b&&lineAt(e.lines,s[0])[1]===0)a=Math.max(0,b-1);if(t==='deleteContentForward'&&a===b)b=Math.min(e.value.length,a+1)}

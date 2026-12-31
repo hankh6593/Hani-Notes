@@ -244,7 +244,7 @@ function nameBook(only){
   if(ch){save('notes',n);N.views.forEach(v=>fillView(v));sideSoon()}
   if(!only&&d.type==='clip'&&areas().length&&!n.pages.some(p=>Object.values(p.f).some(v=>typeof v==='string'&&v.includes(d.t))))intoArea(`Clip: ${d.t}`,true);
 }
-const refOf=page=>{const d=RD.open,t=d.t.length>60?d.t.slice(0,60).replace(/\s+\S*$/,'')+'…':d.t;return ` (${t}${page?`, ${RD.ep?'phần':'tr.'} ${RD.i}`:''})`};
+const refOf=page=>{const d=RD.open,t=cutT(d.t,60);return ` (${t}${page?`, ${RD.ep?'phần':'tr.'} ${RD.i}`:''})`};
 const autoSend=t=>{if(RD.open&&!RD.open.plain&&!RD.noauto)sendQuote(t)}; // chỉ đọc, hoặc đã tắt tự chép thì phần tô chỉ nằm trong sách
 function sendQuote(t,ref=true,x,named){ // named: dòng này đã có sẵn tên clip
   const d=RD.open;if(!d)return;if(d.plain){RD.wait=()=>sendQuote(t,ref,x,named);return setPlain(d,false)}if(!N.note){RD.wait=()=>sendQuote(t,ref,x,named);return noteFor(d)}
@@ -313,9 +313,10 @@ function showClip(d){
 function clipMsg(e){if(!RD.yt||e.source!==RD.yt.contentWindow||e.origin!=='https://www.youtube.com')return;let m;try{m=JSON.parse(e.data)}catch{return}const i=m?.info;if(i==null)return;{const p=m.event==='onStateChange'?i:i.playerState;if(Number.isFinite(p)&&p!==RD.ps){const was=RD.ps;RD.ps=p;if(p===2&&(was===1||was===3))pauseSoon(()=>RD.ps===2)}}if(Number.isFinite(i.currentTime))RD.sec=i.currentTime;const t=i.videoData?.title,d=RD.open;if(t&&d?.auto){d.t=String(t).slice(0,200);delete d.auto;setTimeout(()=>nameBook(true),0);save('docs',d);$('#rname').textContent=d.t;const n=D.notes.get(d.note);if(n&&/^Clip /.test(n.name||'')){n.name=d.t;save('notes',n);if(N.note===n)$('#nname').value=n.name}renderSide()}}
 // Mốc clip trong ghi chú: "Tên video / 12:34". Bấm nút thì chèn, hoặc tự chèn khi clip dừng (RD.nostamp: đã tắt)
 const clipSec=()=>{const v=$('#rscroll video');return Math.floor(v?v.currentTime:RD.sec??-1)};
-const stampText=s=>{const h=Math.floor(s/3600),m=Math.floor(s/60)%60,t=RD.open.t.trim();return `${t.length>80?t.slice(0,80).replace(/\s+\S*$/,'')+'…':t} / ${h?h+':'+pad(m):m}:${pad(s%60)}`};
+const stampText=s=>{const h=Math.floor(s/3600),m=Math.floor(s/60)%60,t=cutT(RD.open.t.trim(),80);return `${t} / ${h?h+':'+pad(m):m}:${pad(s%60)}`};
 const inkN=()=>(D.ink.get(pg()?.id)?.s||[]).length;
-function putStamp(q){sendQuote(q,false,null,true);const L=RD.last,e=N.note&&!isMind(N.note)&&L?.page===pg()?.id&&areas().length&&elOf(L.k);if(e&&e.value.includes(q))return RD.st={q,page:L.page,k:L.k,v:e.value,n:inkN()};const o=N.note&&!isMind(N.note)&&!areas().length&&N.board.list().at(-1);RD.st=o?.k==='t'&&o.t===q?{q,page:pg().id,o}:null}
+const stampLine=s=>N.note&&!isMind(N.note)&&areas().length?`• (${s}) `:s; // nguồn đứng sau dấu đầu dòng, ý của mình viết tiếp cùng dòng
+function putStamp(q){if(!N.note||RD.open.plain)return sendQuote(q,false,null,true);sendQuote(q=stampLine(q),false,null,true);const L=RD.last,e=N.note&&!isMind(N.note)&&L?.page===pg()?.id&&areas().length&&elOf(L.k);if(e&&e.value.includes(q)){const at=e.value.lastIndexOf(q)+q.length;RD.last={...L,at};if(!COARSE)e.setSelectionRange(at,at);return RD.st={q,page:L.page,k:L.k,v:e.value,n:inkN()}}const o=N.note&&!isMind(N.note)&&!areas().length&&N.board.list().at(-1);RD.st=o?.k==='t'&&o.t===q?{q,page:pg().id,o}:null}
 function stamp(){
   if(!RD.ck)return ask('Clip đang dừng ở phút nào? Ví dụ 12:34','',v=>{const m=v.match(/^(?:(\d{1,2}):)?(\d{1,3}):([0-5]?\d)$/);if(!m||m[1]&&+m[2]>59)return toast('Bạn ghi thời gian dạng 12:34 hoặc 1:05:20 nhé.');putStamp(stampText((+m[1]||0)*3600+ +m[2]*60+ +m[3]))}); // trang khác không cho app biết đang ở phút nào
   const s=clipSec();if(s<0)return toast('Bạn bấm phát clip trước, rồi app mới biết đang ở giây thứ mấy.');putStamp(stampText(s));
@@ -324,14 +325,14 @@ let pauseT;function pauseSoon(still){clearTimeout(pauseT);const d=RD.open;pauseT
 function autoStamp(){
   const d=RD.open,s=clipSec();if(RD.nostamp||s<0||!N.note||d.plain||isMind(N.note)||document.body.dataset.page!=='note'||document.querySelector('dialog[open]'))return;
   const a=areas().length;if(!a&&template(pg().tpl).fields.some(f=>f.t!=null))return; // giấy dạng bảng: chỉ chèn khi bấm nút
-  const q=stampText(s),m=RD.st;
+  const t=stampText(s),q=stampLine(t),m=RD.st;
   if(m?.o&&m.page===pg().id){ // giấy trắng: mốc là một ô chữ nằm trên trang
     const l=N.board.list();if(m.q===q&&l.includes(m.o))return;
     if(l.at(-1)===m.o){const o={...m.o,t:q,p:[...m.o.p]};N.board.commit([o],[m.o]);N.board.draw();RD.st={...m,q,o};return}
   }else if(m&&m.page===pg().id){const e=elOf(m.k),v=e?.value,i=v?v.lastIndexOf(m.q):-1;
     if(i>=0&&m.q===q)return;
-    if(i>=0&&v===m.v&&inkN()===m.n){putField(e,v.slice(0,i)+q+v.slice(i+m.q.length),i+q.length+1);m.q=q;m.v=e.value;return}} // mốc trước chưa ghi gì: đổi giờ, không thêm dòng
-  putStamp(q);
+    if(i>=0&&v===m.v&&inkN()===m.n){putField(e,v.slice(0,i)+q+v.slice(i+m.q.length),i+q.length);m.q=q;m.v=e.value;return}} // mốc trước chưa ghi gì: đổi giờ, không thêm dòng
+  putStamp(t);
 }
 function autoRow(){
   const l=document.createElement('label');l.className='cauto';l.innerHTML='<input type="checkbox"><span>Dừng clip thì tự chèn tên và thời gian vào ghi chú</span>';

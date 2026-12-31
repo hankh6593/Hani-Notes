@@ -63,7 +63,7 @@ function buildView(v){
   fillView(v,true);
 }
 function fillView(v,all){ // đưa dữ liệu vào ô, giữ nguyên con trỏ của ô đang gõ
-  const p=dataOf(v);if(!v.built||!p)return;
+  const p=dataOf(v);if(!v.built||!p)return;srcPage(v.fields,p);
   for(const e of v.fields.children){const x=p.f[e.dataset.k];if(e._f.kind==='check'){e.setAttribute('aria-pressed',!!x);continue}
     const t=typeof x==='string'?x:'',fs=toFs(toLines(t,p.fs?.[e.dataset.k],e.cell));if(e.value!==t||JSON.stringify(e.fs)!==JSON.stringify(fs)){const on=e===document.activeElement,a=e.selectionStart,b=e.selectionEnd;e.load(t,fs);e._u=[];e._r=[];if(on)e.setSelectionRange(Math.min(a,t.length),Math.min(b,t.length))}else if(!all)continue;else e.show(e.lines);if(e._f.kind==='cell')fit(e)}
 }
@@ -82,7 +82,7 @@ function renderPage(){
   setPage(N.page);setMode(N.mode);wandLeft();gaBar();
 }
 function setPage(i){ // trang đang dùng: thêm trang, xoá trang, đoạn trích và hoàn tác áp dụng cho trang này
-  N.page=i;N.at=pg().id;const n=N.note.pages.length;$('#pages').textContent=`${i+1} / ${n}`;$('#ptpl').textContent=template(pg().tpl).n;$('#pdel').disabled=n<2;handBtn();
+  N.page=i;N.at=pg().id;const n=N.note.pages.length;$('#pages').textContent=`${i+1} / ${n}`;$('#ptpl').textContent=template(pg().tpl).n;$('#pdel').disabled=n<2;handBtn();srcSoon();
   N.views.forEach((v,k)=>k===i?v.sheet.setAttribute('aria-current','true'):v.sheet.removeAttribute('aria-current'));
   if(act?.o.note&&act!==N.board&&!act.sel&&!act.busy()){act=N.board;toolbar()}
 }
@@ -168,7 +168,7 @@ function initNotes(){
   const sc=$('#scroller'),box=$('#sheets');let tick=0;sc.addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;onScroll()})},{passive:true});
   new ResizeObserver(()=>{if(sc.clientWidth!==N.width&&!N.views.some(v=>v.board.busy()))fitPage();else nearViews()}).observe(sc);
   const use=e=>{const i=N.views.indexOf(viewOf(e.target));if(i<0)return;N.hold=true;if(i!==N.page)setPage(i)};box.addEventListener('pointerdown',use,true);box.addEventListener('focusin',use,true);
-  initInk();initRich();
+  initInk();initRich();initSource();
   let qt;$('#q').oninput=e=>{N.q=e.target.value;clearTimeout(qt);qt=setTimeout(renderSide,120)};
   $('#tree').onclick=e=>{
     const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.mo)return openMeet(d.mo);if(d.doc)return openDoc(d.doc,true);if(d.docmenu)return docMenu(b,D.docs.get(d.docmenu));
