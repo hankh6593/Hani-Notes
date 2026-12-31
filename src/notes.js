@@ -51,7 +51,7 @@ function makeView(p){
   const mk=(c,to)=>{const e=document.createElement('div');e.className=c;to?.append(e);return e},t=template(p.tpl),sheet=mk('sheet'),page=mk('npage',sheet),v={id:p.id,tpl:p.tpl,t,sheet,page,bg:mk('bg',page),fields:mk('fields',page),on:false,built:false};
   v.board=Board({note:1,sc:$('#scroller'),sheet,page,dims:()=>({w:t.w,h:t.h,max:t.h>t.w?1.1:2}),id:()=>v.id,owner:()=>N.note.id,on:()=>N.mode==='draw',vis:()=>v.on,zoom:noteZoom});return v;
 }
-const dataOf=v=>N.note?.pages.find(p=>p.id===v.id);
+const dataOf=v=>v.p||N.note?.pages.find(p=>p.id===v.id);
 function buildView(v){
   v.built=true;v.bg.innerHTML=v.t.html;
   for(const f of v.t.fields){
