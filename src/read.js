@@ -98,7 +98,8 @@ function layoutSplit(){const w=$('#row'),on=split();w.classList.toggle('split',o
 const srcOf=n=>n&&(live('docs').find(d=>d.note===n.id)||live('docs').find(d=>d.id===n.src)); // n.src: sách hoặc clip mở cùng lần gần nhất
 async function openDoc(id,choose,peek){ // peek: mở từ chỗ lấy của trang Hỏi lại, không hỏi cách đọc
   const d=D.docs.get(id);if(!d||d.del)return;closeDoc(true);RD.open=d;RD.mode='read';RD.text=d.view==='text'||d.type==='epub';d.t2=Date.now();save('docs',d);meta('src',id);$('#notepage').classList.add('focus');
-  $('#rribbon').hidden=$('#rwords').hidden=true;$('#rname').textContent=d.t;$('#rscroll').innerHTML='<p class="rmsg">Đang mở…</p>';for(const e of ['rmode','rtext','rcam','rask','rtoc','rmark','raa','rfoot'])$('#'+e).hidden=d.type==='clip'||(d.type==='epub'&&(e==='rmode'||e==='rtext'||e==='rcam'));$('#rtime').hidden=$('#rwin').hidden=d.type!=='clip';
+  $('#rribbon').hidden=$('#rwords').hidden=true;$('#rname').textContent=d.t;$('#rscroll').innerHTML='<p class="rmsg">Đang mở…</p>';
+  {const c=$('#rclose'),clip=d.type==='clip',l=clip?'Đóng clip, giữ ghi chú':'Đóng, chỉ giữ ghi chú';c.title=l;c.setAttribute('aria-label',l);c.querySelector('use').setAttribute('href',clip?'#i-x':'#i-left')}for(const e of ['rmode','rtext','rcam','rask','rtoc','rmark','raa','rfoot'])$('#'+e).hidden=d.type==='clip'||(d.type==='epub'&&(e==='rmode'||e==='rtext'||e==='rcam'));$('#rtime').hidden=$('#rwin').hidden=d.type!=='clip';
   const n=!d.plain&&d.note&&D.notes.get(d.note);if(n&&!n.del){if(N.note!==n){N.note=n;N.page=Math.max(0,n.pages.length-1)}}else N.note=null;N.at=null;renderSide();renderPage();layoutSplit();setSrcBtns();nameBook(true);
   if(choose||!N.note&&!d.plain&&!peek)noteFor(d);
   if(d.type==='clip')return showClip(d);
