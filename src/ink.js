@@ -293,7 +293,8 @@ function toolbar(){
 // Thanh nổi: chưa kéo thì nằm cuối khung đang viết; kéo rồi thì nhớ chỗ theo tỉ lệ của vùng làm việc
 let inkPane=null,inkOpts=false;
 function optsOpen(v){if(inkOpts!==v){inkOpts=v;placeInk()}}
-function placeInk(pane=inkPane){
+function placeInk(pane=inkPane){placeBar(pane);twPut()}
+function placeBar(pane){
   const b=$('#inkbar'),w=$('#work');inkPane=pane;if(b.hidden||!w.clientWidth)return;const V=!!T.vert;b.classList.toggle('vert',V);b.classList.toggle('slim',!V&&w.clientWidth<388);b.classList.toggle('roomy',V?w.clientHeight>=620:w.clientWidth>=600);b.style.setProperty('--ih',w.clientHeight-8+'px');{const t=$('#inkturn'),l=V?'Xoay ngang thanh bút':'Xoay dọc thanh bút';if(t.title!==l){t.title=l;t.setAttribute('aria-label',l)}}b.classList.toggle('mini',!!T.fold);b.classList.toggle('open',inkOpts||!!act?.sel);
   const W=w.clientWidth-b.offsetWidth-8,H=w.clientHeight-b.offsetHeight-8,q=w.getBoundingClientRect(),r=(pane?.offsetParent?pane:w).getBoundingClientRect();let x,y;
   if(T.bx!=null){x=4+T.bx*W;y=4+T.by*H}else if(V){x=r.left-q.left+10;y=r.top-q.top+(r.height-b.offsetHeight)/2}else{x=T.fold?r.right-q.left-b.offsetWidth-10:r.left-q.left+(r.width-b.offsetWidth)/2;y=r.bottom-q.top-b.offsetHeight-10}

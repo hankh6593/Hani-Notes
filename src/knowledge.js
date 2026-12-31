@@ -10,7 +10,7 @@ function kbFill(l){
   KB.w=[...t.values()].sort((a,b)=>a.t-b.t);KB.gram=by('gram').flatMap(r=>r.kb.l);KB.book=by('book').flatMap(r=>r.kb.l);KB.ex=Object.fromEntries(by('ex').map(r=>[r.kb.lv,new Map(r.kb.l.map(x=>[x.id,x]))]));
 }
 function kbSync(){
-  if(ART){if(KB.sig||KB.busy||KB.err||$('#vocpage').hidden&&!live('days').some(r=>r.gr))return;KB.busy=fetch('so-tu.json').then(r=>{if(!r.ok)throw Error('kb '+r.status);return r.json()}).then(o=>{KB.sig='file';kbFill(o.days.filter(r=>r.kb));KB.mine={app:o.app,v:o.v,days:o.days.filter(r=>!r.kb),docs:o.docs||[]}}).catch(e=>{console.warn('kho',e);KB.err=true}).finally(()=>{KB.busy=null;vocChanged()});return}
+  if(ART){if(KB.sig||KB.busy||KB.err||$('#vocpage').hidden&&!TW.on&&!live('days').some(r=>r.gr))return;KB.busy=fetch('so-tu.json').then(r=>{if(!r.ok)throw Error('kb '+r.status);return r.json()}).then(o=>{KB.sig='file';kbFill(o.days.filter(r=>r.kb));KB.mine={app:o.app,v:o.v,days:o.days.filter(r=>!r.kb),docs:o.docs||[]}}).catch(e=>{console.warn('kho',e);KB.err=true}).finally(()=>{KB.busy=null;vocChanged()});return}
   const l=live('days').filter(r=>r.kb),s=l.map(r=>r.id+r.u).join();if(s!==KB.sig){KB.sig=s;kbFill(l)}
 }
 const kbLeft=()=>KB.mine?KB.mine.days.filter(r=>!D.days.has(r.id)).length+KB.mine.docs.filter(r=>!D.docs.has(r.id)).length:0;

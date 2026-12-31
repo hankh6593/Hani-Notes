@@ -68,7 +68,7 @@ function vAnswer(given){
 }
 /* ---- Hiện trang ---- */
 function vocBadge(){kbSync();const n=vDue().length+gmDue().length,b=$('#vbadge');b.textContent=n>99?'99+':n;b.hidden=!n}
-function vocChanged(){vocBadge();if(!$('#vocpage').hidden&&!knBusy()&&VO.v!=='rev'&&VO.v!=='edit'&&!VO.busy)renderVoc();if(RD.open&&!$('#rwords').hidden)renderWords()}
+function vocChanged(){vocBadge();if(!$('#vocpage').hidden&&!knBusy()&&VO.v!=='rev'&&VO.v!=='edit'&&!VO.busy)renderVoc();if(RD.open&&!$('#rwords').hidden)renderWords();twChanged()}
 function vRows(){
   if(VO.tab==='pack')return packRows();
   const q=foldS(VO.q.trim()),n=Date.now();if(VO.tab==='book'){const l=bookWords().filter(({x})=>!q||foldS(x.w+' '+(x.m||'')).includes(q)),free=l.filter(({x})=>x.m&&!vHas(x.w)),pg=pgCut(l,'book');
