@@ -1,6 +1,6 @@
 // Gói thành web/firebase.js. App chỉ nói chuyện với Firebase qua window.FB.
 import {initializeApp} from 'firebase/app';
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithCredential,signOut,onAuthStateChanged,connectAuthEmulator} from 'firebase/auth';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithCredential,reauthenticateWithPopup,signOut,onAuthStateChanged,connectAuthEmulator} from 'firebase/auth';
 import {getFirestore,connectFirestoreEmulator,collection,doc,query,where,orderBy,onSnapshot,runTransaction,serverTimestamp,Timestamp,Bytes,setDoc,getDoc,deleteDoc} from 'firebase/firestore';
 import {getAI,getGenerativeModel,GoogleAIBackend,Schema} from 'firebase/ai';
 import {initializeAppCheck,ReCaptchaEnterpriseProvider} from 'firebase/app-check';
@@ -14,6 +14,8 @@ window.FB={
   onUser:cb=>onAuthStateChanged(auth,u=>cb(u&&{uid:u.uid,email:u.email})),
   signIn:()=>signInWithPopup(auth,new GoogleAuthProvider()),
   signOut:()=>signOut(auth),
+  // Xin quyền đọc thêm của Google cho đúng tài khoản đang đăng nhập. Trả về mã tạm, hết hạn sau khoảng 1 giờ
+  async google(scopes,email){const p=new GoogleAuthProvider();for(const s of scopes)p.addScope(s);p.setCustomParameters({login_hint:email});return GoogleAuthProvider.credentialFromResult(await reauthenticateWithPopup(auth.currentUser,p)).accessToken},
   token:again=>auth.currentUser.getIdToken(again), // bản web dùng để gọi Neon
   listen:(uid,since,cb,err)=>onSnapshot(query(items(uid),where('s','>',Timestamp.fromMillis(since)),orderBy('s')),q=>{
     const l=q.docChanges().filter(c=>c.type!=='removed').map(c=>{const d=c.doc.data();return {key:c.doc.id,u:d.u,by:d.by,d:d.d.toUint8Array(),s:d.s?.toMillis()||0}});

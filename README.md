@@ -10,4 +10,5 @@ Dữ liệu nằm trong trình duyệt trên máy người dùng, không nằm t
 - Thư viện dùng để đọc sách (pdf.js, JSZip, DOMPurify) được đóng gói vào `lib/`, giấy phép ở `lib/LICENSES.txt`.
 - Sách người dùng thêm vào chỉ nằm trên máy và trong Firebase của họ. Đừng tải sách lên đây.
 - Dịch từ bằng Gemini (Firebase AI Logic) bật khi `src/firebase-config.json` có thêm `recaptcha`: khoá trang web của reCAPTCHA Enterprise. Khoá này công khai được. Chưa có khoá thì app dùng phần dịch sẵn có của Chrome nếu máy hỗ trợ.
+- Trang Email (chỉ ở bản web) đọc Gmail và Google Lịch bằng quyền chỉ đọc của tài khoản đang đăng nhập (`src/mail.js`). Dự án Firebase cần bật Gmail API và Google Calendar API. Thư không được lưu, trừ thư đã bấm thành việc.
 - Bản artifact của Claude: `NEON='{"project":"…","database":"neondb"}' node src/build.mjs <font> <node_modules> <thư mục> --artifact`. Dùng chung mã nguồn, thay Firebase bằng Neon qua kết nối của người dùng (`src/claude-adapter.js`) và thêm phần nhờ Claude (`src/claude.js`).

@@ -15,7 +15,7 @@ async function startSync(){
   if(!ART)initJoin();
   Y.me=await meta('device');if(!Y.me)await meta('device',Y.me=uid());
   FB.init(FIREBASE);FB.onUser(async u=>{const on=!ART&&u&&FIREBASE.neon?await meta('neon/'+u.uid).catch(()=>0):0;
-    Y.stop?.();Y.stop=null;Y.release?.();Y.release=null;Y.user=u;Y.ready=false;Y.neon=!!on;NJ.code='';clearTimeout(NJ.t);if(ART)$('#suser').textContent=u?'Dữ liệu tự lưu vào Neon của bạn. Mở trang này trên máy nào cũng thấy.':'Ở đây chưa dùng được kết nối Neon, nên dữ liệu chỉ nằm trên máy này. Dùng kết nối trong artifact cần gói Claude trả phí.';else $('#suser').textContent=u?on?neonText():`Đang đăng nhập: ${u.email}`:'Đăng nhập cùng một tài khoản Google trên mỗi máy để dữ liệu tự đồng bộ.';$('#sin').hidden=ART||!!u;$('#sout').hidden=ART||!u;if(ART&&u&&!db)$('#nostore').hidden=true;
+    Y.stop?.();Y.stop=null;Y.release?.();Y.release=null;Y.user=u;Y.ready=false;Y.neon=!!on;mailUser();NJ.code='';clearTimeout(NJ.t);if(ART)$('#suser').textContent=u?'Dữ liệu tự lưu vào Neon của bạn. Mở trang này trên máy nào cũng thấy.':'Ở đây chưa dùng được kết nối Neon, nên dữ liệu chỉ nằm trên máy này. Dùng kết nối trong artifact cần gói Claude trả phí.';else $('#suser').textContent=u?on?neonText():`Đang đăng nhập: ${u.email}`:'Đăng nhập cùng một tài khoản Google trên mỗi máy để dữ liệu tự đồng bộ.';$('#sin').hidden=ART||!!u;$('#sout').hidden=ART||!u;if(ART&&u&&!db)$('#nostore').hidden=true;
     if(!u)return setSync('out');setSync('tab');
     const run=async done=>{ // chỉ một tab đồng bộ
       if(Y.user!==u)return done();Y.release=done;setSync('load');
