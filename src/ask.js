@@ -67,6 +67,7 @@ function askMore(){
     if(r.note&&okDate(r.id))one('day',`Ghi lại ngày ${vdate(at(r.id))}`,'Tổng kết ngày',r.note,at(r.id));
     if(r.imp)one('imp',r.imp.t,'Thành tích',[r.imp.t,...IFS.map(([k,n])=>r.imp[k]?`${n}: ${r.imp[k]}`:'')].filter(Boolean).join('\n'),at(r.imp.date));
     if(r.lk)one('link',r.lk.t,'Link'+(r.lk.k?`, nhóm ${r.lk.k}`:''),[r.lk.t,r.lk.n,r.lk.u].filter(Boolean).join('\n'));
+    if(r.pi?.t&&'tql'.includes(r.pi.k)&&D.days.get(r.pi.b)?.bd&&!D.days.get(r.pi.b).del)one('pin',r.pi.t.trim().split('\n')[0].slice(0,80)||'Giấy ghi',`Bảng ghim "${D.days.get(r.pi.b).bd.n}"`,[r.pi.t,r.pi.s,r.pi.u].filter(Boolean).join('\n'));
     if(r.kn)one('kn',r.kn.t,'Knowledge'+(r.kn.g?`, ${r.kn.g}`:''),[r.kn.t,r.kn.x].filter(Boolean).join('\n'))}
   return out;
 }
@@ -158,7 +159,7 @@ async function askOpen(c){
   if(c.k==='book'){const d=D.docs.get(c.id);if(!d||d.del)return gone();show('note');if(RD.open!==d)await openDoc(d.id,false,true);if(RD.open===d&&(RD.doc||RD.ep))goTo(c.i,{q:c.q,at:c.at,find:c.find});return}
   if(c.g==='task'){const t=D.tasks.get(c.id);return !t||t.del?gone():editTask(t)}
   const r=D.days.get(c.id);if(!r||r.del)return gone();
-  if(c.g==='cap')return openCap({edit:r});if(c.g==='imp')return editImp(r);
+  if(c.g==='pin')return pnGo(r.id);if(c.g==='cap')return openCap({edit:r});if(c.g==='imp')return editImp(r);
   if(c.g==='kn'){KN.sec='other';KN.q='';KN.g=null;KN.ed=null;KN.open.add(r.id);return show('voc')}
 }
 /* ---- Màn hình ---- */
