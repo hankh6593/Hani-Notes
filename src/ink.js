@@ -230,6 +230,7 @@ const seg=(l,on,a)=>`<span class="seg">${l.map(([v,t,i])=>`<button data-o="${a}"
 const btn=(t,a,c='')=>`<button class="pill ${c}" data-o="${a}">${t}</button>`;
 let barKey='';
 function toolbar(){
+  richBar();
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===N.mode));
   const nd=N.mode==='draw'&&!!N.note&&!isMind(N.note)&&!!$('#editor').offsetParent,bd=typeof RD!=='undefined'&&RD.mode==='draw'&&RD.open?.type==='pdf'&&document.body.dataset.page==='note'&&!RD.text;
   $('#inkbar').hidden=!(nd||bd);if(!nd&&act?.o.note)act=bd?RD.board:null;if(!bd&&typeof RD!=='undefined'&&act===RD.board)act=nd?N.board:null;if(!act)act=nd?N.board:bd?RD.board:null;
