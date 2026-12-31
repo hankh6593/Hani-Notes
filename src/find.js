@@ -55,7 +55,7 @@ function fdParse(q,now=new Date){
 function fdFind(q){
   const toks=[...new Set(foldS(q).split(/\s+/).filter(Boolean))],out=[];if(!toks.length)return {toks,out};
   const G=(id,name,ic,l)=>{const r=[];for(const x of l){const t=foldS(x.t),b=t+' '+foldS(x.x||'');if(!toks.every(k=>b.includes(k)))continue;x.sc=toks.filter(k=>t.includes(k)).length*4+(t.startsWith(toks[0])?3:0)-(x.low||0);r.push(x)}if(r.length)out.push({id,name,ic,l:r.sort((a,b)=>b.sc-a.sc||(b.u||0)-(a.u||0))})},line=x=>x.x&&x.x.split('\n').find(s=>{const f=foldS(s);return toks.some(k=>f.includes(k))})||'';
-  G('page','Trang','grid',navAll().map(b=>({t:navName(b),go:()=>show(b.dataset.p)})));
+  G('page','Trang','grid',navAll().map(b=>({t:navName(b),go:()=>show(b.dataset.p)})).concat({t:'Máy tính',s:'Mở cạnh ghi chú',x:'calculator',go:()=>{show('note');openCalc()}}));
   const near=new Map;for(const t of live('tasks'))if(t.rid&&!t.done&&!(near.get(t.rid)?.rd<=t.rd))near.set(t.rid,t); // việc lặp lại chỉ hiện lượt gần nhất
   G('task','Việc và lịch','check',live('tasks').filter(t=>!t.rid||near.get(t.rid)===t).map(t=>({t:t.t,x:[t.note,...(t.subs||[]).map(s=>s.t)].filter(Boolean).join('\n'),s:[t.date?rel(t.date)+(t.start!=null?' '+hm(t.start):''):'',t.due?'hạn '+rel(t.due):'',t.done?'đã xong':''].filter(Boolean).join(', '),low:t.done?3:0,u:t.date?day(t.date).getTime():t.c,go:()=>editTask(D.tasks.get(t.id))})));
   G('plan','Dự án','plan',plans().map(p=>({t:p.n,u:p.c,go:()=>{PL.id=p.id;meta('plan',p.id);show('plan')}})));

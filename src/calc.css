@@ -1,0 +1,16 @@
+/* Máy tính ở khung bên trái của Ghi chú (calc.js) */
+#row.split.ct:not(.tall):not(:has(#editor[hidden])){grid-template-columns:minmax(264px,var(--pa)) 14px minmax(0,var(--pb))}
+#calc{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--desk);outline:0;container:calc/size}
+.cthead{flex:none;flex-wrap:nowrap;min-height:60px}.cthead b{flex:1;font-weight:900;font-size:17px}#ctflip:not(.stacked) svg{transform:rotate(90deg)}
+#cth{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:8px 10px;display:flex;flex-direction:column;gap:2px}#cth li:first-child{margin-top:auto}#cth li{display:flex;align-items:center;gap:2px;flex:none}#cth li.empty{justify-content:center;text-align:center}
+#cth [data-cu]{flex:1;min-height:44px;padding:5px 8px;text-align:right;border-radius:12px;overflow-wrap:anywhere}#cth [data-cu]:hover{background:var(--hover)}#cth span{color:var(--mute);font-size:14px;margin-right:6px}#cth b{font-weight:800;font-size:16px}
+#ctout{flex:none;padding:10px 16px;margin:0 10px;border-radius:20px;background:var(--card);box-shadow:var(--sh);text-align:right;font-variant-numeric:tabular-nums}#cte,#ctr{white-space:nowrap;overflow-x:auto;scrollbar-width:none;user-select:text;-webkit-user-select:text}
+#cte{font-size:32px;font-weight:800;line-height:44px;height:44px}#ctr{font-size:18px;font-weight:700;line-height:28px;height:28px;color:var(--mute)}#ctout.done #cte{font-size:17px;line-height:28px;height:28px;font-weight:600;color:var(--mute)}#ctout.done #ctr{font-size:34px;line-height:44px;height:44px;font-weight:800;color:var(--ink)}
+#ctact{flex:none;display:flex;gap:8px;align-items:center;padding:8px 10px}#ctact .btn{flex:1;min-height:44px;white-space:nowrap;justify-content:center}#ctact .ib{width:56px;height:44px;color:var(--ink)}
+#ctkeys{flex:0 1 380px;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px;padding:0 10px 14px;user-select:none;-webkit-user-select:none}#ctkeys button{border-radius:18px;background:var(--card);font-size:22px;font-weight:700;min-height:0}#ctkeys button:hover{background:var(--hover)}#ctkeys button:active{transform:scale(.95)}
+#ctkeys .f{background:var(--field);font-size:19px}#ctkeys .o{background:var(--hover);font-size:25px}#ctkeys .q{background:var(--acc);color:var(--on);font-size:25px}#ctkeys .q:hover{background:var(--acc)}
+@container calc (max-height:470px){.cthead{min-height:48px;padding-block:3px}#ctout{padding-block:4px}#ctact{padding-block:5px}#ctkeys{gap:5px;padding-bottom:6px;flex-shrink:0;flex-basis:max(200px,100cqh - 182px)}#ctkeys button{border-radius:14px;font-size:20px}#cth{display:none}}
+.ctfold.tall.ct#row{grid-template:176px 14px minmax(0,1fr)/minmax(0,1fr)}.ctfold #ctkeys,.ctfold #cth{display:none!important}
+.split #opensrc span{display:none}.split #opensrc{width:44px;padding:0;justify-content:center}
+@media(max-width:480px){#ctflip{display:none}#opensrc{width:44px;padding:0;justify-content:center}#opensrc span{display:none}}
+@container(max-width:400px){.split #mkmind{display:none!important}.split #editor .head{gap:4px;padding-inline:8px}}
