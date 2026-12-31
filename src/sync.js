@@ -40,7 +40,7 @@ async function receive(u,l,live){
   for(const r of l){
     cur=Math.max(cur,r.s);const i=r.key.indexOf('_'),s=r.key.slice(0,i),id=r.key.slice(i+1);if(!STORES.includes(s))continue;
     let x;try{x=r.x||await unzip(r.get?await r.get():r.d)}catch{continue}if(x?.id!==id||x.u!==r.u||!OK[s](x))continue;
-    if(Y.user!==u)return;Y.wait.delete(r.key);if(merge(s,x,r))got.push([s,id]);
+    if(Y.user!==u)return;Y.wait.delete(r.key);PA.hush=1;try{if(merge(s,x,r))got.push([s,id])}finally{PA.hush=0}
   }
   await flush();if(Y.user!==u)return;if(got.length)onRemote(got);
   if(!queue.size){Y.cur=cur;await saveSeen()}
