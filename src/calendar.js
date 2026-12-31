@@ -15,7 +15,7 @@ function toast(msg,undo,more){
   const t=$('#toast');t.innerHTML=`${/^Đã xong/.test(msg)?'<svg class="bun glad" aria-hidden="true"><use href="#i-bunny"/></svg>':''}<span>${esc(msg)}</span>${undo?'<button>Hoàn tác</button>':''}${more?`<button>${more[0]}</button>`:''}`;(document.querySelector('dialog[open]')||document.body).append(t);t.hidden=false;
   if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};if(more)t.querySelector('button:last-child').onclick=()=>{t.hidden=true;more[1]()};clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,7000);
 }
-const refresh=()=>{if(!$('#calpage').hidden)renderCal();renderPlans();renderDay();renderImp()};
+const refresh=()=>{if(!$('#calpage').hidden)renderCal();renderPlans();renderDay();renderImp();if(!$('#meetpage').hidden)drawMeet()};
 const high=t=>!!t.urgent||t.pri>0;
 function change(ts,msg,fn,more){ // sửa nhiều task cùng lúc, có hoàn tác
   const old=ts.map(t=>structuredClone(t));ts.forEach(t=>{fn(t);save('tasks',t)});refresh();

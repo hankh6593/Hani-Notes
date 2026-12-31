@@ -29,7 +29,7 @@ function search(q){
 }
 function renderSide(){
   const el=$('#tree'),tab=RD.tab;document.querySelectorAll('#stabs [data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===tab));$('#newnote').hidden=$('#newbook').hidden=tab!=='notes';$('#addbook').hidden=$('#addart').hidden=tab!=='books';$('#addclip').hidden=tab!=='clips';$('#newmeet').hidden=tab!=='meet';$('#q').placeholder={notes:'Tìm trong mọi sổ',books:'Tìm sách',clips:'Tìm clip',meet:'Tìm trong mọi cuộc họp'}[tab];$('#q').setAttribute('aria-label',$('#q').placeholder);
-  {const on=tab==='meet'&&document.body.dataset.page==='note',e=$('#meetpage'),was=!e.hidden;$('#notepage').classList.toggle('meet',tab==='meet');e.hidden=!on;if(tab==='meet'){mtSide();if(on&&!was){toolbar();renderMeet()}return}if(was)toolbar();delete el.dataset.mh}
+  {const on=tab==='meet'&&document.body.dataset.page==='note',e=$('#meetpage'),was=!e.hidden;$('#notepage').classList.toggle('meet',tab==='meet');e.hidden=!on;if(tab==='meet'){shelfSync();mtSide();if(on&&!was){toolbar();renderMeet()}return}if(was)toolbar();delete el.dataset.mh}
   shelfSync();
   if(tab!=='notes')return renderDocs(el);const r=search(N.q);
   if(r){
