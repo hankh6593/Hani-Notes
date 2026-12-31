@@ -2,7 +2,7 @@
 // file nằm ở kho "files" trên máy và (nếu đã đăng nhập) chia mảnh trong Firestore để máy khác đọc được.
 const RD={open:null,mode:'read',text:false,board:null,i:1,n:1,gen:0,size:18,bg:'app',tab:'notes',hl:0,ratio:.5,urls:[],lines:new Map,hy:new Set,toc:[],last:null};
 try{Object.assign(RD,JSON.parse(localStorage.getItem('doc')||'{}'))}catch{}
-const saveRD=()=>{try{localStorage.setItem('doc',JSON.stringify({size:RD.size,bg:RD.bg,ratio:RD.ratio,hl:RD.hl,lay:RD.lay,cw:RD.cw,noauto:RD.noauto,nolearn:RD.nolearn}))}catch{}};
+const saveRD=()=>{try{localStorage.setItem('doc',JSON.stringify({size:RD.size,bg:RD.bg,ratio:RD.ratio,hl:RD.hl,lay:RD.lay,cw:RD.cw,noauto:RD.noauto,nolearn:RD.nolearn,nostamp:RD.nostamp}))}catch{}};
 const HLC=['#ffd84d','#8fe3b0','#ffb0c8','#9fd0ff'],COARSE=matchMedia('(pointer:coarse)').matches;
 const docs=t=>live('docs').filter(d=>t==='clip'?d.type==='clip':d.type!=='clip').sort((a,b)=>(b.t2||b.c)-(a.t2||a.c));
 const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<1e7?1:0).replace('.',',')+' MB';
@@ -246,11 +246,11 @@ function nameBook(only){
 }
 const refOf=page=>{const d=RD.open,t=d.t.length>60?d.t.slice(0,60).replace(/\s+\S*$/,'')+'…':d.t;return ` (${t}${page?`, ${RD.ep?'phần':'tr.'} ${RD.i}`:''})`};
 const autoSend=t=>{if(RD.open&&!RD.open.plain&&!RD.noauto)sendQuote(t)}; // chỉ đọc, hoặc đã tắt tự chép thì phần tô chỉ nằm trong sách
-function sendQuote(t,ref=true,x){
-  const d=RD.open;if(!d)return;if(d.plain){RD.wait=()=>sendQuote(t,ref,x);return setPlain(d,false)}if(!N.note){RD.wait=()=>sendQuote(t,ref,x);return noteFor(d)}
+function sendQuote(t,ref=true,x,named){ // named: dòng này đã có sẵn tên clip
+  const d=RD.open;if(!d)return;if(d.plain){RD.wait=()=>sendQuote(t,ref,x,named);return setPlain(d,false)}if(!N.note){RD.wait=()=>sendQuote(t,ref,x,named);return noteFor(d)}
   if(isMind(N.note))return mindQuote(ref&&d.type!=='clip'?t+refOf(1):t.replace(/^• /,''));
   {const i=N.views.findIndex(v=>v.id===RD.last?.page);if(i>=0&&i!==N.page&&shareOf(N.views[i])>80)setPage(i)} // dòng vừa ghi còn trên màn hình thì chép tiếp ở đó
-  N.board.unsel();nearViews();nameBook();const tb=!areas().length&&template(pg().tpl).fields.some(f=>f.t!=null),q=ref&&d.type!=='clip'&&!tb?`• ${t}${refOf(1)}`:t,put=f=>areas().length?intoArea(q,f):tb?intoTable(x?x.w:t,x):intoBlank(q);
+  N.board.unsel();nearViews();nameBook(named);const tb=!areas().length&&template(pg().tpl).fields.some(f=>f.t!=null),q=ref&&d.type!=='clip'&&!tb?`• ${t}${refOf(1)}`:t,put=f=>areas().length?intoArea(q,f):tb?intoTable(x?x.w:t,x):intoBlank(q);
   if(!put()){const n=N.note,i=n.pages.findIndex((p,k)=>k>N.page&&p.tpl===pg().tpl&&!Object.keys(p.f).some(k=>k!=='title'&&k!=='date')&&!D.ink.get(p.id)?.s.length); // sang trang sau
     if(i>0){N.page=i;renderPage()}else addPage();put(true)}
 }
@@ -296,17 +296,42 @@ function setCol(k){const s=$('#rscroll'),f=frac();RD.cw=k;saveRD();colWidth();s.
 function look(at){const t=RD.text,auto=[[RD.nolearn?'Gạch chân từ đang học: đang tắt':'Gạch chân từ đang học: đang bật',()=>{RD.nolearn=!RD.nolearn;saveRD();renderWords()}]].concat(N.note?[[RD.noauto?'Tự chép phần tô sang ghi chú: đang tắt':'Tự chép phần tô sang ghi chú: đang bật',()=>{RD.noauto=!RD.noauto;saveRD();toast(RD.noauto?'Từ giờ phần tô chỉ nằm trong sách. Muốn chép thì bấm Sang trang ghi chú.':'Từ giờ phần tô tự chép sang ghi chú.')}]]:[]);menu(at,t?[['Chữ to hơn',()=>{textSize(RD.size+2);saveRD();look(at)}],['Chữ nhỏ hơn',()=>{textSize(RD.size-2);saveRD();look(at)}],...($('#rscroll').clientWidth>740?Object.entries(CW).map(([k,[n]])=>[n,()=>setCol(k),(RD.cw||'l')===k?'cur':'']):[]),...[['app','Nền trắng'],['sepia','Nền giấy ngà'],['mint','Nền mint'],['night','Nền tối']].map(([k,n])=>[n,()=>{RD.bg=k;saveRD();setSrcBtns()},RD.bg===k?'cur':'']),...auto]:[['Phóng to',()=>{RD.board.zoomTo(Math.min(4,RD.board.zoom+.25));look(at)}],['Thu nhỏ',()=>{RD.board.zoomTo(Math.max(1,RD.board.zoom-.25));look(at)}],['Vừa khung',()=>RD.board.zoomTo(1)],...auto])}
 /* ---- Clip ---- */
 function showClip(d){
-  const c=clipOf(d.url),s=$('#rscroll');if(!c){s.innerHTML='<p class="rmsg">Địa chỉ clip này không đúng.</p>';return}RD.sec=null;
+  const c=clipOf(d.url),s=$('#rscroll');if(!c){s.innerHTML='<p class="rmsg">Địa chỉ clip này không đúng.</p>';return}RD.sec=RD.ps=RD.st=null;RD.yt=null;RD.ck=!ART&&(c.kind==='yt'||c.kind==='file');$('#rtime').hidden=false;
   if(ART){ // artifact không cho nhúng trang khác
-    $('#rtime').hidden=$('#rwin').hidden=true;s.innerHTML=`<div class="rmsg"><p>${c.kind==='web'?'Artifact không cho mở trang khác ngay tại đây. Bạn mở trang ở thẻ mới, chép nội dung rồi dán vào app, bài sẽ hiện cạnh ghi chú này.':'Artifact không cho phát clip của trang khác ngay tại đây. Bạn mở clip ở thẻ mới rồi ghi chú bên này. Bản web thì vẫn xem được cạnh ghi chú.'}</p><a class="btn pri" href="${esc(c.url)}" target="_blank" rel="noopener">Mở ${c.kind==='web'?'trang':'clip ở'} ${esc(c.name)}</a>${c.kind==='web'?'<button class="btn" id="clippz">Dán nội dung trang</button>':''}</div>`;const z=$('#clippz');if(z)z.onclick=()=>pasteArt(d);return}
-  if(c.kind==='file'){const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=c.src;v.className='clip';s.replaceChildren(v);v.onerror=()=>{s.innerHTML='<p class="rmsg">Không phát được clip này trong app. Bạn bấm "Mở cửa sổ riêng" nhé.</p>'}}
-  else{const f=document.createElement('iframe');f.className='clip'+(c.kind==='web'?' web':'');f.title=d.t;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write';f.referrerPolicy='strict-origin-when-cross-origin';if(c.kind==='web')f.sandbox='allow-scripts allow-same-origin allow-forms allow-popups allow-presentation';f.src=c.src;s.replaceChildren(f);
+    $('#rwin').hidden=true;s.innerHTML=`<div class="rmsg"><p>${c.kind==='web'?'Artifact không cho mở trang khác ngay tại đây. Bạn mở trang ở thẻ mới, chép nội dung rồi dán vào app, bài sẽ hiện cạnh ghi chú này.':'Artifact không cho phát clip của trang khác ngay tại đây. Bạn mở clip ở thẻ mới rồi ghi chú bên này. Bản web thì vẫn xem được cạnh ghi chú.'}</p><a class="btn pri" href="${esc(c.url)}" target="_blank" rel="noopener">Mở ${c.kind==='web'?'trang':'clip ở'} ${esc(c.name)}</a>${c.kind==='web'?'<button class="btn" id="clippz">Dán nội dung trang</button>':''}</div>`;const z=$('#clippz');if(z)z.onclick=()=>pasteArt(d);return}
+  const tail=RD.ck?autoRow():null;
+  if(c.kind==='file'){const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=c.src;v.className='clip';s.replaceChildren(v,tail);v.onpause=()=>pauseSoon(()=>v.isConnected&&v.paused&&!v.seeking&&!v.ended);v.onerror=()=>{s.innerHTML='<p class="rmsg">Không phát được clip này trong app. Bạn bấm "Mở cửa sổ riêng" nhé.</p>'}}
+  else{const f=document.createElement('iframe');f.className='clip'+(c.kind==='web'?' web':'');f.title=d.t;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write';f.referrerPolicy='strict-origin-when-cross-origin';if(c.kind==='web')f.sandbox='allow-scripts allow-same-origin allow-forms allow-popups allow-presentation';f.src=c.src;s.replaceChildren(f,...(tail?[tail]:[]));
     if(c.kind==='yt'){RD.yt=f;f.onload=()=>f.contentWindow.postMessage(JSON.stringify({event:'listening',id:d.id,channel:'widget'}),'https://www.youtube.com')}
     if(c.kind==='web'){const n=document.createElement('p');n.className='rmsg low';n.textContent='Nếu khung trên trống hoặc báo lỗi thì trang này không cho xem trong app khác. Bạn bấm "Mở cửa sổ riêng", clip sẽ nằm nửa trái màn hình. ';const z=document.createElement('button');z.className='btn';z.textContent='Dán nội dung trang';z.onclick=()=>pasteArt(d);n.append(z);s.append(n)}}
-  $('#rtime').hidden=c.kind!=='yt'&&c.kind!=='file';
 }
-function clipMsg(e){if(!RD.yt||e.source!==RD.yt.contentWindow||e.origin!=='https://www.youtube.com')return;let m;try{m=JSON.parse(e.data)}catch{return}const i=m?.info;if(!i)return;if(Number.isFinite(i.currentTime))RD.sec=i.currentTime;const t=i.videoData?.title,d=RD.open;if(t&&d?.auto){d.t=String(t).slice(0,200);delete d.auto;setTimeout(()=>nameBook(true),0);save('docs',d);$('#rname').textContent=d.t;const n=D.notes.get(d.note);if(n&&/^Clip /.test(n.name||'')){n.name=d.t;save('notes',n);if(N.note===n)$('#nname').value=n.name}renderSide()}}
-function stamp(){const v=$('#rscroll video'),s=Math.floor(v?v.currentTime:RD.sec??-1);if(s<0)return toast('Bạn bấm phát clip trước, rồi app mới biết đang ở giây thứ mấy.');const h=Math.floor(s/3600);sendQuote(`[${h?h+':':''}${h?pad(Math.floor(s/60)%60):Math.floor(s/60)}:${pad(s%60)}]`,false)}
+function clipMsg(e){if(!RD.yt||e.source!==RD.yt.contentWindow||e.origin!=='https://www.youtube.com')return;let m;try{m=JSON.parse(e.data)}catch{return}const i=m?.info;if(i==null)return;{const p=m.event==='onStateChange'?i:i.playerState;if(Number.isFinite(p)&&p!==RD.ps){const was=RD.ps;RD.ps=p;if(p===2&&(was===1||was===3))pauseSoon(()=>RD.ps===2)}}if(Number.isFinite(i.currentTime))RD.sec=i.currentTime;const t=i.videoData?.title,d=RD.open;if(t&&d?.auto){d.t=String(t).slice(0,200);delete d.auto;setTimeout(()=>nameBook(true),0);save('docs',d);$('#rname').textContent=d.t;const n=D.notes.get(d.note);if(n&&/^Clip /.test(n.name||'')){n.name=d.t;save('notes',n);if(N.note===n)$('#nname').value=n.name}renderSide()}}
+// Mốc clip trong ghi chú: "Tên video / 12:34". Bấm nút thì chèn, hoặc tự chèn khi clip dừng (RD.nostamp: đã tắt)
+const clipSec=()=>{const v=$('#rscroll video');return Math.floor(v?v.currentTime:RD.sec??-1)};
+const stampText=s=>{const h=Math.floor(s/3600),m=Math.floor(s/60)%60,t=RD.open.t.trim();return `${t.length>80?t.slice(0,80).replace(/\s+\S*$/,'')+'…':t} / ${h?h+':'+pad(m):m}:${pad(s%60)}`};
+const inkN=()=>(D.ink.get(pg()?.id)?.s||[]).length;
+function putStamp(q){sendQuote(q,false,null,true);const L=RD.last,e=N.note&&!isMind(N.note)&&L?.page===pg()?.id&&areas().length&&elOf(L.k);if(e&&e.value.includes(q))return RD.st={q,page:L.page,k:L.k,v:e.value,n:inkN()};const o=N.note&&!isMind(N.note)&&!areas().length&&N.board.list().at(-1);RD.st=o?.k==='t'&&o.t===q?{q,page:pg().id,o}:null}
+function stamp(){
+  if(!RD.ck)return ask('Clip đang dừng ở phút nào? Ví dụ 12:34','',v=>{const m=v.match(/^(?:(\d{1,2}):)?(\d{1,3}):([0-5]?\d)$/);if(!m||m[1]&&+m[2]>59)return toast('Bạn ghi thời gian dạng 12:34 hoặc 1:05:20 nhé.');putStamp(stampText((+m[1]||0)*3600+ +m[2]*60+ +m[3]))}); // trang khác không cho app biết đang ở phút nào
+  const s=clipSec();if(s<0)return toast('Bạn bấm phát clip trước, rồi app mới biết đang ở giây thứ mấy.');putStamp(stampText(s));
+}
+let pauseT;function pauseSoon(still){clearTimeout(pauseT);const d=RD.open;pauseT=setTimeout(()=>{if(RD.open===d&&still())autoStamp()},600)} // tua clip cũng làm clip dừng chốc lát
+function autoStamp(){
+  const d=RD.open,s=clipSec();if(RD.nostamp||s<0||!N.note||d.plain||isMind(N.note)||document.body.dataset.page!=='note'||document.querySelector('dialog[open]'))return;
+  const a=areas().length;if(!a&&template(pg().tpl).fields.some(f=>f.t!=null))return; // giấy dạng bảng: chỉ chèn khi bấm nút
+  const q=stampText(s),m=RD.st;
+  if(m?.o&&m.page===pg().id){ // giấy trắng: mốc là một ô chữ nằm trên trang
+    const l=N.board.list();if(m.q===q&&l.includes(m.o))return;
+    if(l.at(-1)===m.o){const o={...m.o,t:q,p:[...m.o.p]};N.board.commit([o],[m.o]);N.board.draw();RD.st={...m,q,o};return}
+  }else if(m&&m.page===pg().id){const e=elOf(m.k),v=e?.value,i=v?v.lastIndexOf(m.q):-1;
+    if(i>=0&&m.q===q)return;
+    if(i>=0&&v===m.v&&inkN()===m.n){putField(e,v.slice(0,i)+q+v.slice(i+m.q.length),i+q.length+1);m.q=q;m.v=e.value;return}} // mốc trước chưa ghi gì: đổi giờ, không thêm dòng
+  putStamp(q);
+}
+function autoRow(){
+  const l=document.createElement('label');l.className='cauto';l.innerHTML='<input type="checkbox"><span>Dừng clip thì tự chèn tên và thời gian vào ghi chú</span>';
+  const b=l.firstChild;b.checked=!RD.nostamp;b.onchange=()=>{RD.nostamp=!b.checked;saveRD()};return l;
+}
 /* ---- File sách trên tài khoản: các mảnh 900 KB, không có trường s nên không lẫn vào luồng đồng bộ ---- */
 const PART=9e5,AUTO=25*1048576;let upT,upBusy=false;const partKey=(d,i)=>`file_${d.id}_${i}`;
 const upSoon=(ms=1500)=>{clearTimeout(upT);upT=setTimeout(upFiles,ms)};
