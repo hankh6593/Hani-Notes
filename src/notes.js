@@ -68,7 +68,7 @@ function fillView(v,all){ // đưa dữ liệu vào ô, giữ nguyên con trỏ 
   for(const e of v.fields.children){const x=p.f[e.dataset.k];if(e._f.kind==='check'){e.setAttribute('aria-pressed',!!x);continue}
     const t=typeof x==='string'?x:'',fs=toFs(toLines(t,p.fs?.[e.dataset.k],e.cell));if(e.value!==t||JSON.stringify(e.fs)!==JSON.stringify(fs)){const on=e===document.activeElement,a=e.selectionStart,b=e.selectionEnd;e.load(t,fs);e._u=[];e._r=[];if(on)e.setSelectionRange(Math.min(a,t.length),Math.min(b,t.length))}else if(!all)continue;else e.show(e.lines);if(e._f.kind==='cell')fit(e)}
 }
-function noteNames(){const n=N.note;if(document.activeElement!==$('#nname'))$('#nname').value=n.name||'';$('#nname').placeholder=plainName(n);tgHead()}
+function noteNames(){const n=N.note;if(document.activeElement!==$('#nname'))$('#nname').value=n.name||'';$('#nname').placeholder=plainName(n);tgHead();apBar()}
 function renderMind(){ // ghi chú mindmap có khung riêng, không có trang giấy
   noteNames();for(const v of N.views){if(act===v.board)act=null;v.sheet.remove()}N.views=[];N.page=0;N.shown=N.note.id;N.at=pg().id;mindOpen(N.note);toolbar();wandLeft();gaBar();
 }

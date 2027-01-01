@@ -577,6 +577,15 @@ dialog label.khck{display:flex;align-items:center;gap:10px;min-height:44px}.khck
 @media(max-width:760px){#gdwrap{padding:14px 14px 90px}#gdwrap h1{font-size:24px}[data-kieu=pro] #gdwrap h1{font-size:20px}#gdtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px}#gdlist h2{margin-top:20px}}
 @media(min-width:761px) and (max-height:940px){nav .ng .ic{width:20px;height:20px}}
 @media(min-width:761px) and (min-height:861px) and (max-height:940px){[data-kieu=pro] nav .ng .ic{width:18px;height:18px}[data-kieu=pro] nav .ng{gap:0}[data-kieu=pro] nav .ng button{gap:2px}}
+/* Ghi chú của cuộc hẹn: dải trên đầu ghi chú, ô trong hộp sửa, nút trên lịch */
+#apbar{display:flex;align-items:center;gap:6px;padding:4px 12px 8px;flex:none;min-width:0;font-size:14px;background:var(--bg)}#apbar[hidden],#tap[hidden]{display:none}#apbar button{min-height:38px;border-radius:calc(19px*var(--k));padding:0 13px;background:var(--field);color:var(--ink);font-weight:var(--w7)}#apbar button:not(:disabled):hover{background:var(--hover)}
+#apbar .apw{display:inline-flex;align-items:center;gap:7px;flex:none;white-space:nowrap}#apbar .ic{width:17px;height:17px;flex:none}#apbar .apl{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto;text-align:left}#apbar .apl b{flex:none;font-weight:var(--w8)}#apbar .apl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:var(--mute)}
+#tap{display:grid;gap:10px;margin:0 0 14px}#tap .btn{justify-self:start;display:inline-flex;align-items:center;gap:8px}#tap p{margin:0;color:var(--mute);font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.aplast{display:block;width:100%;text-align:left;background:var(--field);color:var(--ink);border-radius:calc(16px*var(--k));padding:11px 14px}.aplast:hover{background:var(--hover)}.aplast b{display:block;font-size:14px;font-weight:var(--w8);margin-bottom:3px}.aplast span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.apb{position:absolute;right:0;top:0;width:34px;height:34px;display:grid;place-items:center;color:inherit;opacity:.5;border-radius:calc(12px*var(--k))}.apb .ic{width:17px;height:17px}.apb:hover,.apb:focus-visible,.apb.has{opacity:1}.apb.has{color:var(--foc)}.ev.evt{padding-right:30px}.ev.short .apb{height:100%;width:30px}
+@container (max-width:90px){.ev .apb{display:none}.ev.evt{padding-right:5px}}
+.ib.apd{color:var(--mute)}.ib.apd.has{color:var(--foc)}.ups li{display:flex;align-items:center}.ups li>button:first-child{flex:1;min-width:0}.ups button.ib{width:44px;flex:none;padding:0;display:grid;place-items:center}
+@media(max-width:760px){#apbar{flex-wrap:wrap;padding:2px 8px 6px;font-size:13px}#apbar button{min-height:36px;padding:0 11px}#apbar .apl{flex:1 1 100%;order:5}}
 
 /* ---- Giao diện Chuyên nghiệp: chỉ đổi biến màu, độ bo góc (--k), độ đậm chữ (--w…) và vài chỗ riêng.
    Bo góc và độ đậm trong style.css được build.mjs đổi sang biến, nên phần mới thêm vào app tự ăn theo ---- */
@@ -939,7 +948,7 @@ const okKn=x=>(x.kb==null||['w','gram','book','ex'].includes(x.kb.k)&&okL(x.kb.l
   &&(x.an==null||Number.isFinite(x.c)&&okL(x.an.l,v=>v&&typeof v.text==='string'&&['parts','clauses','vocab'].every(k=>v[k]==null||okL(v[k],p=>p&&typeof p==='object'))&&(v.parts||[]).every(p=>typeof p.text==='string'&&(p.words==null||Array.isArray(p.words)))))
   &&(x.kn==null||typeof x.kn.t==='string'&&okS(x.kn.g)&&okS(x.kn.x)&&Number.isFinite(x.c));
 const OK={
-  tasks:x=>typeof x.t==='string'&&okDate(x.date)&&okDate(x.due)&&(x.start==null||Number.isFinite(x.start))&&Number.isFinite(x.est)&&(x.subs==null||Array.isArray(x.subs)&&x.subs.every(s=>s&&typeof s.t==='string'))&&(x.lb==null||Array.isArray(x.lb)&&x.lb.every(Number.isInteger))&&okDate(x.from)&&['tags','dl'].every(k=>x[k]==null||Array.isArray(x[k])&&x[k].every(v=>typeof v==='string'))&&(x.rem==null||Number.isFinite(x.rem))&&(x.rid==null||typeof x.rid==='string'&&(x.rd===''||okDate(x.rd))),
+  tasks:x=>typeof x.t==='string'&&okDate(x.date)&&okDate(x.due)&&(x.start==null||Number.isFinite(x.start))&&Number.isFinite(x.est)&&(x.subs==null||Array.isArray(x.subs)&&x.subs.every(s=>s&&typeof s.t==='string'))&&(x.lb==null||Array.isArray(x.lb)&&x.lb.every(Number.isInteger))&&okDate(x.from)&&['tags','dl'].every(k=>x[k]==null||Array.isArray(x[k])&&x[k].every(v=>typeof v==='string'))&&(x.rem==null||Number.isFinite(x.rem))&&['apn','ag','ap0'].every(k=>okS(x[k]))&&(x.rid==null||typeof x.rid==='string'&&(x.rd===''||okDate(x.rd))),
   books:x=>typeof x.n==='string'&&(x.o==null||Number.isFinite(x.o))&&okCv(x.cv),
   notes:x=>typeof x.book==='string'&&Array.isArray(x.pages)&&x.pages.length>0&&x.pages.every(p=>p&&typeof p.id==='string'&&typeof p.tpl==='string'&&p.f&&typeof p.f==='object'&&(p.mm==null||okMind(p.mm))&&(p.ms==null||okMs(p.ms))),
   plans:x=>typeof x.n==='string'&&Array.isArray(x.bks)&&x.bks.length>0&&x.bks.every(b=>b&&typeof b.id==='string'&&typeof b.n==='string')&&(!x.lb||typeof x.lb==='object'),
@@ -1222,7 +1231,7 @@ function renderCal(){
   box.innerHTML=`<div id="grid"><div class="heads" ${col}><span></span>${ds.map(d=>`<button class="${d===today()?'today':''}" data-day="${d}"><span>${DOW[day(d).getDay()]}</span><b>${day(d).getDate()}</b></button>`).join('')}
    <small>Cả ngày</small>${ds.map(d=>`<div class="allday" data-d="${d}">${ts.filter(t=>t.date===d&&t.start==null).map(chip).join('')}</div>`).join('')}</div>
    <div class="hours" ${col}><div class="gut">${Array.from({length:23},(_,i)=>`<small style="top:${(i+1)*HH}px">${pad(i+1)}:00</small>`).join('')}</div>
-   ${ds.map(d=>`<div class="col ${d===today()?'today':''}" data-d="${d}">${layout(ts.filter(t=>t.date===d&&t.start!=null)).map(g=>`<div class="ev ${cls(g.t)} ${g.t.est<45?'short':''}" tabindex="0" role="button" data-id="${esc(g.t.id)}" style="top:${g.s/60*HH}px;height:${Math.max(g.t.est,25)/60*HH-2}px;left:${g.c/g.n*100}%;width:calc(${100/g.n}% - 3px)">${g.t.ev?'':check(g.t)}<strong style="-webkit-line-clamp:${Math.max(1,Math.floor((Math.max(g.t.est,25)/60*HH-20)/17))}">${esc(g.t.t)}</strong><small>${span(g.s,g.s+g.t.est)}${subN(g.t)?` · ${subTag(g.t)}`:''}</small>${g.t.done||g.t.ev?'':'<button class="next" data-a="delay" title="Dời sang hôm sau">Mai</button>'}<span class="rs"></span></div>`).join('')}</div>`).join('')}</div></div>`;
+   ${ds.map(d=>`<div class="col ${d===today()?'today':''}" data-d="${d}">${layout(ts.filter(t=>t.date===d&&t.start!=null)).map(g=>`<div class="ev ${cls(g.t)} ${g.t.est<45?'short':''}" tabindex="0" role="button" data-id="${esc(g.t.id)}" style="top:${g.s/60*HH}px;height:${Math.max(g.t.est,25)/60*HH-2}px;left:${g.c/g.n*100}%;width:calc(${100/g.n}% - 3px)">${g.t.ev?'':check(g.t)}<strong style="-webkit-line-clamp:${Math.max(1,Math.floor((Math.max(g.t.est,25)/60*HH-20)/17))}">${esc(g.t.t)}</strong><small>${span(g.s,g.s+g.t.est)}${subN(g.t)?` · ${subTag(g.t)}`:''}</small>${g.t.done||g.t.ev?'':'<button class="next" data-a="delay" title="Dời sang hôm sau">Mai</button>'}${apBtn(g.t)}<span class="rs"></span></div>`).join('')}</div>`).join('')}</div></div>`;
   $('#grid').scrollTop=key===lastKey&&old!=null?old:Math.max(0,(Math.min(new Date().getHours(),15)-1.5))*HH;lastKey=key;nowLine();ciPlace();
 }
 function nowLine(){
@@ -1236,7 +1245,7 @@ setInterval(remind,20000);
 let drag=null,swallow=0;
 const snap=m=>Math.round(m/15)*15;
 function dragDown(e){
-  if(e.button)return;const el=e.target.closest('[data-id]');if(!el||e.target.closest('.ck,.next,.sub,.sbt'))return;
+  if(e.button)return;const el=e.target.closest('[data-id]');if(!el||e.target.closest('.ck,.next,.sub,.sbt,.apb'))return;
   if(e.pointerType!=='mouse'&&el.classList.contains('task')&&!e.target.closest('.grip'))return;
   const t=D.tasks.get(el.dataset.id);if(!t||t.done)return;const r=el.getBoundingClientRect();
   drag={t,el,x:e.clientX,y:e.clientY,id:e.pointerId,mode:e.target.closest('.rs')?'size':'move',off:el.classList.contains('ev')?e.clientY-r.top:12,on:0};
@@ -1277,7 +1286,7 @@ function editTask(t){
   editing=t;const f=$('#tform');f.reset();const isNew=!D.tasks.has(t.id);
   kind(!!t.ev,isNew);f.area.value=t.area||'';f.area.options[0].textContent=t.t?`Tự đoán: ${areaName(areaOf({...t,area:null}))}`:'Tự đoán';f.en.value=t.en||'';f.rem.value=t.rem??'';f.tags.value=(t.tags||[]).join(', ');f.t.value=t.t;f.note.value=t.note||'';f.due.value=t.due||'';f.est.value=t.est;f.date.value=t.date||'';f.start.value=t.start!=null?hm(t.start):'';
   {const c=t.cap&&D.days.get(t.cap);const nt=tkNote(t);$('#tcap').hidden=!c?.cap&&!t.m&&!nt;$('#tcap').innerHTML=c?.cap?capPics(c.cap):t.m?`<a href="${esc(mailUrl(t.m.id))}" target="_blank" rel="noopener noreferrer">Mở thư trong Gmail</a>`:nt?`<button type="button" class="lk" data-nl>${tkLocked(nt)?'Mở ghi chú có khoá':'Mở ghi chú '+esc(cutName(plainName(nt),40))}</button>`:''}
-  planFields(t);rpForm(t);$('#tdel').hidden=$('#tdelay').hidden=isNew;$('#timp').hidden=isNew;$('#tfocus').hidden=isNew||t.done||!!t.ev;$('#tmore').open=false;taskSum();$('#tdlg').showModal();$('#tdlg').scrollTop=0;if(isNew)f.t.focus();
+  planFields(t);rpForm(t);$('#tdel').hidden=$('#tdelay').hidden=isNew;$('#timp').hidden=isNew;$('#tfocus').hidden=isNew||t.done||!!t.ev;$('#tmore').open=false;taskSum();apDlg(t,isNew);$('#tdlg').showModal();$('#tdlg').scrollTop=0;if(isNew)f.t.focus();
 }
 function kind(ev,isNew=!D.tasks.has(editing.id)){const f=$('#tform');f._ev=ev;f.classList.toggle('isev',ev);ev?$('#tmain').append($('#testl')):$('#tmoref').prepend($('#testl'));document.querySelectorAll('#tkind button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k==='1')===ev));$('#thead').textContent=ev?(isNew?'Sự kiện mới':'Sửa sự kiện'):isNew?'Việc mới':'Sửa việc'}
 /* Ô thêm việc: cùng một mẫu cho trang Hôm nay và Lịch. Có giờ thì việc vào lịch hôm nay; không có giờ thì theo ngày `date` của trang */
@@ -1308,7 +1317,7 @@ function initCal(){
   page.addEventListener('click',e=>{
     if(Date.now()-swallow<60)return;const a=e.target.closest('[data-a]')?.dataset.a,el=e.target.closest('[data-id]'),t=el&&D.tasks.get(el.dataset.id);
     if(a==='rollall'){const l=live('tasks').filter(t=>!t.done&&t.date&&t.date<today());return change(l,`Đã dời ${l.length} việc sang hôm nay`,t=>{t.date=today();t.start=null;wasDelayed(t)})}
-    if(subClick(e,t))return;if(t){if(a==='done')return toggleDone(t);if(a==='delay')return delay(t);return editTask(t)}
+    if(subClick(e,t))return;if(t){if(a==='done')return toggleDone(t);if(a==='ap')return apOpen(t.id);if(a==='delay')return delay(t);return editTask(t)}
     const d=e.target.closest('[data-day]')?.dataset.day;if(d){cal.view='day';cal.at=d;return renderCal()}
     const c=e.target.closest('.col,.allday,.mcell');if(!c)return;
     newAt(c,e.clientY);
@@ -2221,7 +2230,7 @@ function tkEdit(e){ // sửa chữ của dòng đã nối: đợi ngừng gõ r�
       if(!same&&t.date===q.d&&t.start===q.m&&t.due===q.u){t.date=z.d=b.d;t.start=z.m=b.m;t.due=z.u=b.u;if(t.start!=null)t.est=Math.min(t.est,1440-t.start)}
       t.nl=z;save('tasks',t);any=true}if(any)refresh()},900));
 }
-function tkSoon(){clearTimeout(TK.t);TK.t=setTimeout(()=>{ // việc vừa đổi: vẽ lại ô tick ở các trang đang mở
+function tkSoon(){clearTimeout(TK.t);TK.t=setTimeout(()=>{apBar(); // việc vừa đổi: vẽ lại ô tick ở các trang đang mở
   for(const e of document.querySelectorAll('rich-box')){if(e._c||e.cell||!e.lines.some(l=>l.p.t))continue;const s=e===document.activeElement&&e.sel();if(s)e.show(e.lines,...s);else e.show(e.lines)}},0)}
 function tkHit(x,y,wide){ // tìm theo vị trí vì ô tick vẽ bằng CSS, và ở chế độ Viết tay có canvas che bên trên
   const v=N.views.find(v=>v.built&&v.on&&(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)(v.page.getBoundingClientRect()));if(!v)return null;const S=v.board.S,w=wide?9:4;
@@ -2249,6 +2258,94 @@ function initTick(){
   box.addEventListener('mousedown',e=>{if(N.mode==='type'&&TK.eat)e.preventDefault()},true); // tick thì không bật bàn phím, không dời con trỏ
   box.addEventListener('pointerup',e=>{const d=TK.down;TK.down=null;if(d&&e.timeStamp-d.t<600&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<9)tkAct(d.h)},true);
   $('#tcap').addEventListener('click',e=>{if(e.target.closest('[data-nl]')&&editing){const t=editing;$('#tdlg').close();tkOpen(t)}});
+}
+
+/* ---- Ghi chú của cuộc hẹn ----
+   Mỗi cuộc hẹn có một ghi chú riêng, nối ở phía việc: t.apn = id ghi chú (ghi chú khoá vẫn tìm được, vì vỏ của nó giữ nguyên id).
+   Ghi chú nhớ tên, tiêu đề, ngày app tự điền ở n.ap={n,t,d}: cuộc hẹn đổi tên hay dời giờ thì đổi theo, trừ chỗ người dùng đã tự sửa.
+   "Lần trước" là cuộc hẹn sớm hơn có ghi chú hoặc có bản ghi ở trang Họp, và cùng một trong các thứ sau: việc lặp lại, chuỗi trong Google Lịch, tên (không kể hoa thường), nhóm tự nối t.ag.
+   t.ap0: ghi chú thường mà người dùng tự chọn làm lần trước. Việc đã xoá vẫn được tính, để gỡ Google Lịch thì không mất dấu. Tất cả chạy trên máy, không AI. */
+const AP={id:null,f0:'',prev:[]},APB='bookhen';
+const apNote=t=>{const n=t?.apn&&raw('notes',t.apn);return n&&!n.del?n:null};
+const apTask=id=>{let r=null;for(const t of D.tasks.values())if(t.apn===id&&(!r||r.del&&!t.del))r=t;return r};
+const apName=s=>{s=String(s||'').normalize('NFC').toLocaleLowerCase('vi').replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();return s==='không có tên'?'':s};
+const apKeys=t=>[t.ag&&'g'+t.ag,t.rid&&'r'+t.rid,t.gc?.id&&'c'+t.gc.id.replace(/_\d{8}(T\d{6}Z?)?$/,''),apName(t.t)&&'n'+apName(t.t)].filter(Boolean);
+const apCan=t=>!!(t&&t.date&&(t.ev||t.start!=null||t.apn));
+const apWhen=t=>`${rel(t.date)}${t.start!=null?`, ${hm(t.start)} – ${hm(Math.min(1440,t.start+t.est))}`:''}`;
+/* ---- Nội dung ngắn của một lần gặp ---- */
+function apText(n){ // vài dòng đầu, bỏ tên và ngày app tự điền. Ghi chú có khoá thì không bao giờ hiện chữ ở ngoài
+  const l=n.pages.flatMap(p=>{const f={...p.f};for(const k of ['title','date','project','version'])delete f[k];return [pageText({...p,f}),handOf(p)]}).join('\n').split('\n').map(s=>s.trim()).filter(Boolean);
+  if(l.length)return cutName(l.slice(0,4).join(' · '),220).slice(1,-1);const k=n.pages.filter(p=>D.ink.get(p.id)?.s?.length).length;return k?`Viết tay, ${k} trang`:'';
+}
+const apMeets=()=>{const m=new Map;for(const r of meets()){const d=new Date(r.c),k=iso(d);if(!m.has(k))m.set(k,[]);m.get(k).push([d.getHours()*60+d.getMinutes(),r])}return m};
+const apMeet=(t,ms=apMeets())=>t.ev&&t.start!=null&&ms.get(t.date)?.find(([m])=>m>=t.start-10&&m<t.start+t.est)?.[1]||null; // cùng cách meet.js đoán tên cuộc họp
+const apSaid=(n,r)=>n?.lk?'Ghi chú có khoá':n&&apText(n)||(r?cutName(r.mt.sum||r.mt.n||r.mt.x.map(x=>x[1]).join(' ')||'Có bản ghi cuộc họp',220).slice(1,-1):'');
+function apPrev(t){ // các lần trước, mới nhất đứng đầu: {d, s:chữ, n:ghi chú, r:cuộc họp}
+  if(!t?.date)return [];const ms=apMeets(),pool=[];for(const x of D.tasks.values()){if(x===t||x.id===t.id||!x.date)continue;const n=apNote(x),r=x.del?null:apMeet(x,ms);if(n||r||x.ag)pool.push({x,n,r,k:apKeys(x)})}
+  const keys=new Set(apKeys(t)),in1=new Set;for(let go=true;go;){go=false;for(const p of pool)if(!in1.has(p)&&p.k.some(k=>keys.has(k))){in1.add(p);p.k.forEach(k=>keys.add(k));go=true}}
+  const out=[],had=new Set([t.apn]),add=(d,m,n,r)=>{if(n&&had.has(n.id))return;const s=apSaid(n,r);if(!s)return;if(n)had.add(n.id);out.push({d,m,s,n,r})},at=t.start??-1;
+  for(const {x,n,r} of in1)if(x.date<t.date||x.date===t.date&&(x.start??-1)<at)add(x.date,x.start??-1,n,r);
+  for(const id of [t,...[...in1].map(p=>p.x)].map(x=>x.ap0)){const n=id&&raw('notes',id);if(n&&!n.del)add(iso(new Date(n.c)),-1,n,null)}
+  return out.sort((a,b)=>b.d.localeCompare(a.d)||b.m-a.m);
+}
+const apDay=d=>`${DOW[day(d).getDay()]} ${dm(d)}${d.slice(0,4)!==today().slice(0,4)?'/'+d.slice(0,4):''}`;
+/* ---- Mở, tạo ---- */
+const apAuto=t=>({n:`${cutName(t.t,90).slice(1,-1)} · ${dm(t.date)}`,t:t.t,d:`${t.date.split('-').reverse().join('/')}${t.start!=null?' '+hm(t.start):''}`});
+function apFill(n,t){ // điền tên, tiêu đề, ngày giờ; chỗ người dùng đã sửa thì để yên
+  const o=n.ap||{},a=apAuto(t);let ch=false;if((n.name||'')===(o.n||'')&&n.name!==a.n){n.name=a.n;ch=true}
+  const fs=template(n.pages[0].tpl).fields,f=n.pages[0].f;for(const [k,v,w] of [['title',a.t,o.t],['date',a.d,o.d]])if(fs.some(x=>x.k===k)&&(f[k]||'')===(w||'')&&f[k]!==v){f[k]=v;ch=true}
+  if(ch||!n.ap)n.ap=a;return ch;
+}
+function apMake(t){
+  const p=apPrev(t).find(x=>x.n)?.n,o=p&&noteRd(p.id),tpl=o&&PICK.includes(o.pages[0].tpl)?o.pages[0].tpl:'linev';let b=p&&D.books.get(p.book);
+  if(!b||b.del){b=D.books.get(APB);if(!b||b.del){b={...(b||{id:APB,n:'Cuộc hẹn',c:Date.now()})};delete b.del;save('books',b)}} // id cố định để hai máy không tạo sổ trùng
+  const n=makeNote(b.id,tpl,true);delete n.pages[0].f.date;apFill(n,t);save('notes',n);t.apn=n.id;save('tasks',t);return n;
+}
+function apOpen(id){
+  const t=D.tasks.get(id);if(!t||t.del||!t.date)return;const was=document.body.dataset.page;let n=apNote(t),neu=!n;
+  if(neu){n=apMake(t);tgClear();N.q=$('#q').value=''}else{const r=noteRd(n.id);if(r&&!r.lk&&!isLocked(r)&&r.ap&&apFill(r,t))save('notes',r)}
+  show('note');openNote(n.id);
+  if(neu)toast(`Đã tạo ghi chú trong sổ "${D.books.get(n.book).n}"`,()=>{const x=D.tasks.get(id),m=noteRd(n.id);if(x?.apn===n.id){x.apn=null;save('tasks',x)}if(m){m.del=1;save('notes',m)}if(N.note?.id===n.id)N.note=null;renderSide();renderPage();show(was)});
+}
+/* Mở một lần trước: đang ở ghi chú của cuộc hẹn thì mở sang khung trái để vừa xem vừa viết, còn ở lịch thì mở thẳng */
+function apSee(p,side){if(!p.n){show('meet');return openMeet(p.r.id)}if(side&&N.note&&N.note.id!==p.n.id)return peekOpen(p.n.id);show('note');openNote(p.n.id)}
+/* ---- Nút trên lịch và trang Hôm nay ---- */
+const apBtn=(t,c='apb')=>t.del||!t.date||!t.ev&&!apNote(t)?'':`<button type="button" class="${c} ${apNote(t)?'has':''}" data-a="ap" title="${apNote(t)?'Mở ghi chú cuộc hẹn':'Ghi chú cho cuộc hẹn này'}" aria-label="${apNote(t)?'Mở ghi chú':'Ghi chú cho'} ${esc(t.t)}">${sv('note')}</button>`;
+/* ---- Trong hộp sửa cuộc hẹn ---- */
+const apForm=()=>{const f=$('#tform');return JSON.stringify([[...new FormData(f)].filter(x=>typeof x[1]==='string'),!!f._ev,rpKey(f),subs,[...f._lb]])};
+function apDlg(t,isNew){ // gọi ở cuối editTask
+  const e=$('#tap');AP.f0=apForm();AP.id=t.id;e.hidden=isNew||!apCan(t);if(e.hidden){e.textContent='';return}
+  const n=apNote(t),l=AP.prev=apPrev(t),p=l[0],now=n&&apSaid(n);
+  e.innerHTML=`<button type="button" class="btn ${t.ev||n?'pri':''}" data-ap="open">${icn('note')}${n?'Mở ghi chú':'Ghi chú cuộc hẹn'}</button>${now?`<p>${esc(now)}</p>`:''}${p?`<button type="button" class="aplast" data-ap="0"><b>Lần trước, ${apDay(p.d)}</b><span>${esc(p.s)}</span></button>`:''}`;
+}
+function apLeave(go){ // rời hộp sửa: có sửa gì chưa lưu thì lưu trước
+  const f=$('#tform');if(apForm()!==AP.f0){f.requestSubmit();if($('#tdlg').open)return}else $('#tdlg').close();go();
+}
+/* ---- Dải trên đầu ghi chú: cuộc hẹn nào, lần trước nói gì ---- */
+function apBar(){
+  const e=$('#apbar'),n=N.note,t=n&&apTask(n.id);if(!t||!t.date){e.hidden=true;e.textContent='';e._h='';AP.prev=[];return}
+  const l=AP.prev=apPrev(t),p=l[0],r=t.del?null:apMeet(t);AP.id=t.id;
+  const h=`<button type="button" class="apw" data-ap="edit" ${t.del?'disabled':'title="Sửa cuộc hẹn"'}>${icn('cal')}<span>${t.del?'Cuộc hẹn đã xoá, ':''}${(s=>t.del?s:s[0].toUpperCase()+s.slice(1))(apWhen(t))}</span></button>${r?`<button type="button" class="apw" data-ap="meet">${icn('mic')}<span>Bản ghi cuộc họp</span></button>`:''}${p?`<button type="button" class="apl" data-ap="0" title="Mở bên cạnh để xem"><b>Lần trước ${apDay(p.d)}</b><span>${esc(p.s)}</span></button><button type="button" class="apw" data-ap="more" aria-haspopup="true">${l.length>1?`${l.length} lần trước`:'Chọn khác'}</button>`:t.del?'':`<button type="button" class="apw" data-ap="pick">Chọn ghi chú lần trước</button>`}`;
+  e.hidden=false;if(e._h!==h)e.innerHTML=e._h=h;
+}
+function apLink(t,n){ // nối tay: cuộc hẹn t là lần sau của ghi chú n
+  const ids=new Map,keep=x=>{if(!ids.has(x.id))ids.set(x.id,[x.ag||null,x.ap0||null])},put=x=>save('tasks',x),x=apTask(n.id);keep(t);
+  if(x&&x!==t){keep(x);const g=x.ag||t.ag||uid(),old=t.ag;if(old&&old!==g)for(const y of D.tasks.values())if(y.ag===old){keep(y);y.ag=g;put(y)}if(x.ag!==g){x.ag=g;put(x)}t.ag=g}else t.ap0=n.id;put(t);apBar();
+  toast(`Đã nối với "${plainName(n)}"`,()=>{for(const [id,[g,o]] of ids){const y=D.tasks.get(id);y.ag=g;y.ap0=o;put(y)}apBar()});
+}
+function apPick(t){ // ghi chú của các cuộc hẹn đứng trước, rồi tới ghi chú khác
+  const own=new Set;for(const x of D.tasks.values())if(x.apn)own.add(x.apn);const l=liveNotes().filter(n=>n.id!==t.apn).sort((a,b)=>own.has(b.id)-own.has(a.id)||b.u-a.u),g=$('#ndlg'),q=$('#nfind');if(!l.length)return toast('Chưa có ghi chú nào khác để nối.');
+  $('#nplain').hidden=$('#nnew').hidden=true;$('#ntitle').textContent='Lần trước ghi ở đâu?';q.value='';q.hidden=l.length<8;
+  const draw=()=>{const k=foldS(q.value).trim();$('#nlist').innerHTML=l.filter(n=>!k||foldS(plainName(n)+' '+(D.books.get(n.book)?.n||'')).includes(k)).slice(0,80).map(n=>`<button data-n="${esc(n.id)}"><span><b>${esc(plainName(n))}</b><small>${esc(D.books.get(n.book)?.n||'')} · ${dm(iso(new Date(n.c)))}</small></span></button>`).join('')||'<p class="empty">Không tìm thấy ghi chú nào.</p>'};
+  q.oninput=draw;$('#nlist').hidden=false;draw();$('#nlist').scrollTop=0;g.onclose=()=>{$('#nnew').hidden=false};$('#nlist').onclick=e=>{const n=raw('notes',e.target.closest('[data-n]')?.dataset.n);if(n){g.close();const x=D.tasks.get(t.id);if(x)apLink(x,n)}};g.showModal();
+}
+function initAppt(){
+  $('#tcap').insertAdjacentHTML('afterend','<div id="tap" hidden></div>');$('#editor .ebar.head').insertAdjacentHTML('afterend','<div id="apbar" role="group" aria-label="Cuộc hẹn của ghi chú này" hidden></div>');
+  $('#tap').onclick=e=>{const k=e.target.closest('[data-ap]')?.dataset.ap,id=AP.id,p=AP.prev[+k];if(k==='open')apLeave(()=>apOpen(id));else if(p)apLeave(()=>apSee(p))};
+  $('#apbar').onclick=e=>{const b=e.target.closest('[data-ap]'),k=b?.dataset.ap,t=D.tasks.get(AP.id),l=AP.prev;if(!b||!t)return;
+    if(k==='edit')return editTask(t);if(k==='pick')return apPick(t);if(k==='meet'){const r=apMeet(t);return r&&apSee({r})}
+    if(k==='more')return menu(b,[...l.slice(0,12).map(p=>[`${apDay(p.d)}: ${cutName(p.s,34).slice(1,-1)}`,()=>apSee(p,true)]),...(t.del?[]:[['Chọn ghi chú khác…',()=>apPick(t)]])]);
+    if(l[+k])apSee(l[+k],true)};
 }
 
 /* ---- Gập ghi chú theo tiêu đề, và mục lục bên cạnh ----
@@ -2504,7 +2601,7 @@ function fillView(v,all){ // đưa dữ liệu vào ô, giữ nguyên con trỏ 
   for(const e of v.fields.children){const x=p.f[e.dataset.k];if(e._f.kind==='check'){e.setAttribute('aria-pressed',!!x);continue}
     const t=typeof x==='string'?x:'',fs=toFs(toLines(t,p.fs?.[e.dataset.k],e.cell));if(e.value!==t||JSON.stringify(e.fs)!==JSON.stringify(fs)){const on=e===document.activeElement,a=e.selectionStart,b=e.selectionEnd;e.load(t,fs);e._u=[];e._r=[];if(on)e.setSelectionRange(Math.min(a,t.length),Math.min(b,t.length))}else if(!all)continue;else e.show(e.lines);if(e._f.kind==='cell')fit(e)}
 }
-function noteNames(){const n=N.note;if(document.activeElement!==$('#nname'))$('#nname').value=n.name||'';$('#nname').placeholder=plainName(n);tgHead()}
+function noteNames(){const n=N.note;if(document.activeElement!==$('#nname'))$('#nname').value=n.name||'';$('#nname').placeholder=plainName(n);tgHead();apBar()}
 function renderMind(){ // ghi chú mindmap có khung riêng, không có trang giấy
   noteNames();for(const v of N.views){if(act===v.board)act=null;v.sheet.remove()}N.views=[];N.page=0;N.shown=N.note.id;N.at=pg().id;mindOpen(N.note);toolbar();wandLeft();gaBar();
 }
@@ -4369,7 +4466,7 @@ const rpEnd=()=>{const d=day(today());return iso(new Date(d.getFullYear(),d.getM
 const rpText=p=>{if(p.f==='d')return 'Mỗi ngày';if(p.f==='m')return `Ngày ${p.md} hằng tháng`;const l=[...p.wd].sort((a,b)=>(a||7)-(b||7));return l.join()==='1,2,3,4,5'?'T2 đến T6':l.length===7?'Mỗi ngày':`${l.map(i=>DOW[i]).join(', ')} hằng tuần`};
 const rpFirst=(p,d)=>{for(let i=0;i<62;i++,d=addD(d,1))if(rpHit(p,d))return d;return d};
 const rpFrom=t=>Object.fromEntries([...RPK.filter(k=>t[k]!=null&&t[k]!=='').map(k=>[k,structuredClone(t[k])]),['subs',(t.subs||[]).map(s=>({t:s.t,d:false}))]]);
-function rpTask(r,d,old){const p=r.rp;return {...newTask({...structuredClone(p.k),date:d,due:p.dd==null?null:addD(d,p.dd),rid:r.id,rd:d,c:r.c}),id:old?.id||`${r.id}~${d}`}}
+function rpTask(r,d,old){const p=r.rp;return {...newTask({...structuredClone(p.k),date:d,due:p.dd==null?null:addD(d,p.dd),rid:r.id,rd:d,c:r.c}),id:old?.id||`${r.id}~${d}`,...(old?.apn?{apn:old.apn}:{}),...(old?.ag?{ag:old.ag}:{}),...(old?.ap0?{ap0:old.ap0}:{})}}
 function rpFill(only){ // tạo các lượt còn thiếu, từ hôm nay tới hết tháng sau
   const T=today(),z=rpEnd(),by=new Map;let n=0;for(const t of D.tasks.values())if(t.rid){let m=by.get(t.rid);if(!m)by.set(t.rid,m=new Map);const o=m.get(t.rd);if(!o||o.del)m.set(t.rd,t)}
   for(const r of only?[only]:rules()){const p=r.rp,m=by.get(r.id)||new Map;
@@ -4511,14 +4608,14 @@ function renderDay(){
   // dòng thời gian
   const day0=timed(T).sort((a,b)=>a.start-b.start||b.est-a.est),all=live('tasks').filter(t=>t.date===T&&t.start==null&&t.ev);let c=C.ws,o='',now=false;const N=()=>{if(!now){now=true;o+=`<li class="now"><time>${hm(n)}</time><span>Bây giờ</span></li>`}};
   const gap=(a,b)=>{if(n>=a&&n<b){if(n-a>=30)o+=`<li class="gap past"><time>${hm(a)}</time><span>Trống ${dur(n-a)}</span></li>`;N();a=up15(n)}else if(n<a)N();if(b-a>=30)o+=b<=n?`<li class="gap past"><time>${hm(a)}</time><span>Trống ${dur(b-a)}</span></li>`:`<li class="gap"><time>${hm(a)}</time><button data-gap="${a}" data-len="${b-a}">Trống ${dur(b-a)}<span>${sv('plus')}</span></button></li>`};
-  day0.forEach((t,i)=>{if(t.start>c)gap(c,t.start);else if(n<t.start)N();const z=t.start+t.est,on=n>=t.start&&n<z,cl=day0.some((x,j)=>j!==i&&x.start<z&&x.start+x.est>t.start);if(on)now=true;o+=`<li class="it ${t.ev?'evt':''} ${t.done||(t.ev&&z<=n)?'done':''} ${on?'on':''} a${areaOf(t)}" data-id="${esc(t.id)}"><time>${hm(t.start)}</time><div>${t.ev?'':check(t)}<button data-a="edit"><strong>${esc(t.t)}</strong><small>${on?'<b>Đang diễn ra</b> ':''}${hm(t.start)} – ${hm(Math.min(1440,z))}${t.ev?' · sự kiện':subN(t)?` · ${subTag(t)}`:''}${cl?' <b class="late">trùng giờ</b>':''}</small></button>${t.ev||t.done?'':`<button class="ib" data-a="focus" title="Tập trung" aria-label="Tập trung vào ${esc(t.t)}">${sv('go')}</button>`}</div></li>`;c=Math.max(c,z)});
+  day0.forEach((t,i)=>{if(t.start>c)gap(c,t.start);else if(n<t.start)N();const z=t.start+t.est,on=n>=t.start&&n<z,cl=day0.some((x,j)=>j!==i&&x.start<z&&x.start+x.est>t.start);if(on)now=true;o+=`<li class="it ${t.ev?'evt':''} ${t.done||(t.ev&&z<=n)?'done':''} ${on?'on':''} a${areaOf(t)}" data-id="${esc(t.id)}"><time>${hm(t.start)}</time><div>${t.ev?'':check(t)}<button data-a="edit"><strong>${esc(t.t)}</strong><small>${on?'<b>Đang diễn ra</b> ':''}${hm(t.start)} – ${hm(Math.min(1440,z))}${t.ev?' · sự kiện':subN(t)?` · ${subTag(t)}`:''}${cl?' <b class="late">trùng giờ</b>':''}</small></button>${apBtn(t,'ib apd')}${t.ev||t.done?'':`<button class="ib" data-a="focus" title="Tập trung" aria-label="Tập trung vào ${esc(t.t)}">${sv('go')}</button>`}</div></li>`;c=Math.max(c,z)});
   if(c<C.we)gap(c,C.we);N();
   $('#dline').innerHTML=secHead('Lịch trình hôm nay','<button class="lk" data-a="urgent">Có việc đột xuất</button>')+all.map(t=>`<p class="alld" data-id="${esc(t.id)}"><button data-a="edit">Cả ngày: ${esc(t.t)}</button></p>`).join('')+`<ol>${o}</ol>`;
   const op=ts.filter(t=>!t.done).sort((a,b)=>score(b)-score(a)),dn=ts.filter(t=>t.done).sort((a,b)=>b.doneAt-a.doneAt);
   const un=openT().filter(t=>!t.date&&!ts.includes(t)).sort((a,b)=>score(b)-score(a)).slice(0,30);
   const kp=subKeep();$('#dlist').innerHTML=(old.length?`<h3>Còn từ hôm trước <button class="lk" data-a="rollall">Chuyển về hôm nay</button></h3><ul>${old.map(row).join('')}</ul>`:'')+(op.length?`${old.length?'<h3>Hôm nay</h3>':''}<ul>${op.map(row).join('')}</ul>`:`<p class="empty">${dn.length?'Hôm nay xong hết rồi!':'Chưa có việc nào cho hôm nay. Thêm ở ô phía trên, hoặc bấm Lên kế hoạch để lấy từ danh sách.'}</p>`)+(un.length?`<details class="un" ${cal.showUn?'open':''}><summary>Chưa xếp lịch (${un.length})</summary><ul>${un.map(t=>row(t).replace(stat(t),'<button class="st" data-a="today">Hôm nay</button>')).join('')}</ul></details>`:'')+(dn.length?`<details ${cal.showDone2?'open':''}><summary>Đã xong (${dn.length})</summary><ul>${dn.map(row).join('')}</ul></details>`:'');
   const dt=$('#dlist details:not(.un)'),du=$('#dlist .un');if(dt)dt.ontoggle=()=>cal.showDone2=dt.open;if(du)du.ontoggle=()=>cal.showUn=du.open;kp();
-  $('#dup').innerHTML=secHead('Sắp tới',`${mailStale()?'<button class="lk" data-a="gcal">Cập nhật Google Lịch</button>':''}<button class="lk" data-a="newev">Thêm sự kiện</button>`)+(up.length?`<ul class="ups">${up.filter((t,i)=>!t.rid||up.findIndex(x=>x.rid===t.rid)===i).slice(0,5).map(t=>`<li data-id="${esc(t.id)}"><button data-a="edit"><time>${t.date===T?'Hôm nay':t.date===addD(T,1)?'Mai':rel(t.date)}${t.start!=null?` ${hm(t.start)}`:''}</time><strong>${esc(t.t)}</strong></button></li>`).join('')}</ul>`:'<p class="empty">Không có sự kiện nào trong 7 ngày tới.</p>');
+  $('#dup').innerHTML=secHead('Sắp tới',`${mailStale()?'<button class="lk" data-a="gcal">Cập nhật Google Lịch</button>':''}<button class="lk" data-a="newev">Thêm sự kiện</button>`)+(up.length?`<ul class="ups">${up.filter((t,i)=>!t.rid||up.findIndex(x=>x.rid===t.rid)===i).slice(0,5).map(t=>`<li data-id="${esc(t.id)}"><button data-a="edit"><time>${t.date===T?'Hôm nay':t.date===addD(T,1)?'Mai':rel(t.date)}${t.start!=null?` ${hm(t.start)}`:''}</time><strong>${esc(t.t)}</strong></button>${apBtn(t,'ib apd')}</li>`).join('')}</ul>`:'<p class="empty">Không có sự kiện nào trong 7 ngày tới.</p>');
   $('#dtime').innerHTML=secHead('Thời gian',`<div class="seg">${[['d','Hôm nay'],['w','Tuần này']].map(([k,v])=>`<button data-dr="${k}" aria-pressed="${dayR===k}">${v}</button>`).join('')}</div>`)+timeBars(dayR==='d'?[T]:Array.from({length:7},(_,i)=>addD(monday(T),i)))+`<button class="lk" data-a="hours">Ngày của bạn: ${hm(C.ws)} – ${hm(C.we)}</button>`;
   const w=weekStat(monday(T)),wd=d.getDay();
   if(!$('#dweek .newg input')?.value)$('#dweek').innerHTML=secHead('Tuần này')+`<p>Xong <b>${w.done.length}</b> việc, tập trung <b>${dur(w.foc)}</b>.${wd===0||wd===6?' Cuối tuần rồi, xem lại một chút nhé.':''}</p>${goalList(w)}<button class="btn ${wd===0||wd===6?'pri':''}" data-a="week">Tổng kết tuần</button>`;
@@ -4576,7 +4673,7 @@ function initDay(){
     if(a==='rollall'){const l=openT().filter(t=>t.date&&t.date<today());return change(l,`Đã dời ${l.length} việc sang hôm nay`,t=>{t.date=today();t.start=null;wasDelayed(t)})}
     if(a==='pin'){const r=rec(today());r.top=topOf().l.map(t=>t.id);save('days',r);return renderDay()}if(a==='late')return askLate(leftovers());if(a==='keep'){const r=rec(today());r.keep=[...(r.keep||[]),...leftovers().map(t=>t.id)];save('days',r);return renderDay()}
     if(a==='urgent')return openUrgent();if(a==='gcal')return pullGoogle(true);if(a==='newev')return editTask(newTask({ev:true,date:today(),start:Math.min(1380,up15(nowMin())),est:60}));if(a==='week'){wkAt=monday(today());drawWeek();return $('#wkdlg').showModal()}if(a==='hours'){const f=$('#hform'),c=cfgOf();f.ws.value=hm(c.ws);f.we.value=hm(c.we);f.lu.checked=!!c.lu;return $('#hdlg').showModal()}
-    if(!t||subClick(e,t))return;if(a==='done')return toggleDone(t);if(a==='star')return star(t);if(a==='imp')return impFrom(t);if(a==='today')return change([t],`Đã chuyển "${t.t}" vào hôm nay`,t=>{t.date=today();t.start=null});if(a==='focus')return startFocus(t);if(a==='st')return change([t],'',t=>setPr(t,t.done?'0':t.pr?'2':'1'));if(a==='edit')editTask(t);
+    if(!t||subClick(e,t))return;if(a==='done')return toggleDone(t);if(a==='ap')return apOpen(t.id);if(a==='star')return star(t);if(a==='imp')return impFrom(t);if(a==='today')return change([t],`Đã chuyển "${t.t}" vào hôm nay`,t=>{t.date=today();t.start=null});if(a==='focus')return startFocus(t);if(a==='st')return change([t],'',t=>setPr(t,t.done?'0':t.pr?'2':'1'));if(a==='edit')editTask(t);
   });
   $('#wkprev').onclick=()=>{wkAt=addD(wkAt,-7);drawWeek()};$('#wknext').onclick=()=>{wkAt=addD(wkAt,7);drawWeek()};$('#wkx').onclick=()=>$('#wkdlg').close();$('#hx').onclick=()=>$('#hdlg').close();
   $('#hform').onsubmit=e=>{e.preventDefault();const f=e.target,m=v=>{const [h,n]=v.split(':').map(Number);return h*60+n},a=m(f.ws.value||'08:00'),z=m(f.we.value||'22:00');if(z-a<60)return toast('Giờ kết thúc phải sau giờ bắt đầu ít nhất 1 giờ.');const r=rec('cfg');r.cfg={...cfgOf(),ws:a,we:z,lu:f.lu.checked?1:0};save('days',r);$('#hdlg').close();renderDay()};
@@ -8592,6 +8689,7 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['keolich','Kéo việc vào lịch','Giữ sáu chấm ở đầu việc rồi kéo thả vào giờ muốn làm.','Trang Lịch, cột Việc cần làm.','thả giờ calendar sáu chấm','cal','#list .grip'],
   ['doi','Dời sang ngày mai','Bấm nút Mai ở cuối việc chưa kịp làm, việc tự sang hôm sau.','Trang Lịch, cột Việc cần làm.','hoãn trễ postpone','cal','#list [data-a=delay]'],
   ['viettaylich','Viết tay lên lịch','Viết thẳng bằng bút vào ô trống của ngày, ví dụ "họp 3h", rồi xem lại và lưu thành cuộc hẹn.','Trang Lịch, nút Viết tay (có bút thì viết luôn, không cần bật).','bút s pen cuộc hẹn','cal','#calpen','n'],
+  ['hencu','Ghi chú cho cuộc hẹn','Chạm hình tờ giấy trên cuộc hẹn để mở ghi chú riêng của nó; lần gặp sau app hiện sẵn lần trước nói gì.','Góc phải mỗi cuộc hẹn ở Lịch và Hôm nay, hoặc chạm vào cuộc hẹn.','lần trước gặp khách họp biên bản sự kiện lịch hẹn','cal','.ev .apb'],
   ['vieccon','Chia việc con','Bấm hình danh sách ở cuối việc, thêm từng bước nhỏ và tích dần.','Nút danh sách trên mỗi việc.','subtask bước nhỏ checklist','day','#dlist [data-a=subs]'],
   ['laplai','Việc lặp lại','Mở việc ra, chọn lặp hằng ngày, hằng tuần hoặc hằng tháng ở ô Lặp lại.','Chạm vào việc, rồi ô Lặp lại.','định kỳ thói quen mỗi tuần','day','#dlist .body'],
   ['taptrung','Chế độ tập trung','Bấm hình tam giác cạnh việc để chạy đồng hồ, chọn 25/5, 50/10 hoặc theo việc.','Hình tam giác cạnh mỗi việc ở Hôm nay.','pomodoro đồng hồ đếm giờ','day','#dtop [data-a=focus],#dlist [data-a=focus]'],
@@ -8771,7 +8869,7 @@ if(!ART&&(location.protocol==='https:'||location.hostname==='localhost')){ // b�
   try{await openStore()}catch(e){console.error(e);onStatus('error');$('#nostore').hidden=false}
   await Promise.all([400,600,700].map(w=>document.fonts.load(w+' 16px "Be Vietnam Pro"','Aạ'))).catch(()=>{});
   if((db||ART)&&!D.books.size)['Ghi chú chung','Từ vựng','Ngữ pháp','Requirement'].forEach((n,i)=>save('books',{id:'book'+i,n,c:i+1,u:0},true)); // id cố định để hai máy không tạo sổ trùng
-  initCal();initNotes();initTags();initMove();initTick();initSend();initLock();initFlap();initTable();initShelf();initMind();initHand();initChart();initPlans();initSubs();initCalc();initEq();initRead();initPeek();initSnap();initWand();initShort();initPlanner();initDay();initImp();initLinks();initMail();initMeet();initGa();initRepeat();initSay();initMeetTask();initCalPen();initVoc();initKn();initAsk();initSky();initPin();initPast();initTint();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});{const n=last&&noteRd(last);if(n&&!n.del)N.note=n}
+  initCal();initNotes();initTags();initMove();initTick();initAppt();initSend();initLock();initFlap();initTable();initShelf();initMind();initHand();initChart();initPlans();initSubs();initCalc();initEq();initRead();initPeek();initSnap();initWand();initShort();initPlanner();initDay();initImp();initLinks();initMail();initMeet();initGa();initRepeat();initSay();initMeetTask();initCalPen();initVoc();initKn();initAsk();initSky();initPin();initPast();initTint();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});{const n=last&&noteRd(last);if(n&&!n.del)N.note=n}
   document.querySelectorAll('nav [data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
   initMore();navInit();initFind();initLearn();initNet();initLookup();
   $('#bopen').onclick=()=>{backupInfo();$('#bdlg').showModal()};$('#bclose').onclick=()=>$('#bdlg').close();

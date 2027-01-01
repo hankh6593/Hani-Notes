@@ -12,7 +12,7 @@ const rpEnd=()=>{const d=day(today());return iso(new Date(d.getFullYear(),d.getM
 const rpText=p=>{if(p.f==='d')return 'Mỗi ngày';if(p.f==='m')return `Ngày ${p.md} hằng tháng`;const l=[...p.wd].sort((a,b)=>(a||7)-(b||7));return l.join()==='1,2,3,4,5'?'T2 đến T6':l.length===7?'Mỗi ngày':`${l.map(i=>DOW[i]).join(', ')} hằng tuần`};
 const rpFirst=(p,d)=>{for(let i=0;i<62;i++,d=addD(d,1))if(rpHit(p,d))return d;return d};
 const rpFrom=t=>Object.fromEntries([...RPK.filter(k=>t[k]!=null&&t[k]!=='').map(k=>[k,structuredClone(t[k])]),['subs',(t.subs||[]).map(s=>({t:s.t,d:false}))]]);
-function rpTask(r,d,old){const p=r.rp;return {...newTask({...structuredClone(p.k),date:d,due:p.dd==null?null:addD(d,p.dd),rid:r.id,rd:d,c:r.c}),id:old?.id||`${r.id}~${d}`}}
+function rpTask(r,d,old){const p=r.rp;return {...newTask({...structuredClone(p.k),date:d,due:p.dd==null?null:addD(d,p.dd),rid:r.id,rd:d,c:r.c}),id:old?.id||`${r.id}~${d}`,...(old?.apn?{apn:old.apn}:{}),...(old?.ag?{ag:old.ag}:{}),...(old?.ap0?{ap0:old.ap0}:{})}}
 function rpFill(only){ // tạo các lượt còn thiếu, từ hôm nay tới hết tháng sau
   const T=today(),z=rpEnd(),by=new Map;let n=0;for(const t of D.tasks.values())if(t.rid){let m=by.get(t.rid);if(!m)by.set(t.rid,m=new Map);const o=m.get(t.rd);if(!o||o.del)m.set(t.rd,t)}
   for(const r of only?[only]:rules()){const p=r.rp,m=by.get(r.id)||new Map;
