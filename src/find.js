@@ -70,6 +70,7 @@ function fdFind(q){
   G('kn','Knowledge','star',kns().map(r=>({t:r.kn.t,x:r.kn.x||'',s:r.kn.g||'',u:r.c,go:()=>askOpen({g:'kn',id:r.id})})));
   G('cap','Ghi nhanh','bolt',live('days').filter(r=>r.cap?.x).map(r=>({t:capLine(r.cap).slice(0,120),x:r.cap.x,s:vdate(r.c),u:r.c,go:()=>openCap({edit:r})})));
   G('imp','Thành tích','star',live('days').filter(r=>r.imp).map(r=>({t:r.imp.t,x:IFS.map(([k])=>r.imp[k]||'').join('\n'),s:vdate(day(r.imp.date).getTime()),u:r.c,go:()=>editImp(r)})));
+  {const l=gdFind(q).slice(0,20);if(l.length)out.push({id:'help',name:'Hướng dẫn',ic:'help',l:l.map(x=>({t:x.t,s:x.at,go:()=>gdOpen(x.id)}))})}
   for(const g of out)for(const x of g.l)if(g.id!=='note'&&g.id!=='page'){const l=line(x);x.h=l&&!toks.every(k=>foldS(x.t).includes(k))&&l!==x.s?l:''}else x.h=g.id==='note'&&x.x!==x.t?x.x:'';
   return {toks,out};
 }
