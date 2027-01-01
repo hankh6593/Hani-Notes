@@ -10,6 +10,7 @@ Dữ liệu nằm trong trình duyệt trên máy người dùng, không nằm t
 - Thư viện dùng để đọc sách (pdf.js, JSZip, DOMPurify) được đóng gói vào `lib/`, giấy phép ở `lib/LICENSES.txt`.
 - Sách người dùng thêm vào chỉ nằm trên máy và trong Firebase của họ. Đừng tải sách lên đây.
 - Dịch từ bằng Gemini (Firebase AI Logic) bật khi `src/firebase-config.json` có thêm `recaptcha`: khoá trang web của reCAPTCHA Enterprise. Khoá này công khai được. Chưa có khoá thì app dùng phần dịch sẵn có của Chrome nếu máy hỗ trợ.
+- Nhiều mẫu Gemini (`MODELS` trong `src/firebase-adapter.js`): lượt miễn phí tính riêng từng mẫu, mẫu này hết thì app tự chuyển sang mẫu sau và nhớ giờ nghỉ của từng mẫu ở localStorage `gemini-nghi`. Mã khác gọi qua `FB.ai` và `FB.hear`, không gọi thẳng mẫu nào.
 - Đọc chữ viết tay (`src/hand.js`): chỉ gửi nét của trang người dùng bấm "Đọc chữ" cho Gemini (web) hoặc Claude (artifact); chữ đọc được lưu cùng nét ở bản ghi `ink`, trường `hw`, và được tìm chung với ghi chú.
 - Ghi chú mindmap (`src/mind.js`): là ghi chú có một trang `tpl: 'mind'`. Chữ của từng ý ở `p.f['m.…']`, cây nhánh, nét viết tay và ảnh của từng ý ở `p.mm`.
 - Định dạng chữ gõ (`src/rich.js`): chữ thường vẫn ở `p.f`, còn phông, cỡ, màu, đậm nghiêng, tiêu đề và danh sách nằm riêng ở `p.fs` của từng trang. Ghi chú cũ không có `p.fs` thì mở như trước. Mã khác đọc và ghi ô qua `.value` như textarea. Bốn kiểu (chữ thường, tiêu đề 1 đến 3) người dùng tự sửa được, lưu ở bản ghi `kieu` của kho `days`, dùng chung cho mọi ghi chú.
