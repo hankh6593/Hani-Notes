@@ -96,44 +96,46 @@ function Board(o){
     list:()=>D.ink.get(o.id())?.s||[],
     put(s){const id=o.id(),r=D.ink.get(id)||{id,note:o.owner()};delete r.del;r.s=s;save('ink',r);if(o.note){handSoon();eqSoon()}},
     hist(){const id=o.id();if(!HIST.has(id))HIST.set(id,{u:[],r:[]});return HIST.get(id)},
-    commit(add,del,j){if(!add.length&&!del.length)return;const out=new Set(del);const first=o.note&&!B.list().length;B.put([...B.list().filter(s=>!out.has(s)),...add]);if(first)srcInk(o.id(),N.note);const h=B.hist();h.u.push({a:add,d:del,...(j?{j:1}:{})});h.r=[];act=B},
-    undo(re){B.unsel();const h=B.hist(),l=re?h.r:h.u;let x=l.pop();if(!x)return;for(;;){const out=new Set(re?x.d:x.a);B.put([...B.list().filter(s=>!out.has(s)),...(re?x.a:x.d)]);(re?h.u:h.r).push(x);if(!(re?l.at(-1)?.j:x.j&&l.length))break;x=l.pop()}B.draw();toolbar()},
+    commit(add,del,j){if(!add.length&&!del.length)return;const out=new Set(del);const first=o.note&&!B.list().length;B.put([...B.list().filter(s=>!out.has(s)),...add]);if(first)srcInk(o.id(),N.note);{const z=o.fo?.();if(z&&add.some(s=>foOff(z,s)===null))o.foOpen()}const h=B.hist();h.u.push({a:add,d:del,...(j?{j:1}:{})});h.r=[];act=B},
+    undo(re){B.unsel();const h=B.hist(),l=re?h.r:h.u;let x=l.pop();if(!x)return;for(;;){const out=new Set(re?x.d:x.a);B.put([...B.list().filter(s=>!out.has(s)),...(re?x.a:x.d)]);{const z=o.fo?.();if(z&&(re?x.a:x.d).some(s=>foOff(z,s)===null))o.foOpen()}(re?h.u:h.r).push(x);if(!(re?l.at(-1)?.j:x.j&&l.length))break;x=l.pop()}B.draw();toolbar()},
     fit(){
       const t=o.dims();if(!t||!sc.clientWidth)return;B.w=t.w;B.h=t.h;
-      S=Math.max(.15,Math.min((sc.clientWidth-24)/t.w,t.max||9))*B.zoom;page.style.width=t.w+'px';page.style.height=t.h+'px';page.style.transform=`scale(${S})`;page.style.setProperty('--s',S);o.sheet.style.width=t.w*S+'px';o.sheet.style.height=t.h*S+'px';
+      S=Math.max(.15,Math.min((sc.clientWidth-24)/t.w,t.max||9))*B.zoom;page.style.width=t.w+'px';page.style.height=t.h+'px';page.style.transform=`scale(${S})`;page.style.setProperty('--s',S);o.sheet.style.width=t.w*S+'px';{const z=o.fo?.();o.sheet.style.height=(z?.all?44:(t.h-(z?.crop||0))*S)+'px'}
       if(!seen()){B.S=S;for(const c of [base,liveC])c.width=c.height=0;under.textContent=over.textContent=top.textContent='';return}
       R=Math.min(S*(devicePixelRatio||1),Math.sqrt(9e6/(t.w*t.h)));B.S=S;
       for(const c of [base,liveC]){c.width=Math.round(t.w*R);c.height=Math.round(t.h*R);c.style.width=t.w+'px';c.style.height=t.h+'px'}
       o.fitted?.(S,R);B.draw();if(WD.cur?.b===B)requestAnimationFrame(wandPlace);
     },
     draw(){
-      if(!B.w||!seen())return;const l=B.list(),skip=new Set(B.sel?.old||[]);if(B.sel&&!B.sel.old.every(s=>l.includes(s))){B.sel=null;skip.clear();queueMicrotask(toolbar)}
-      gaPaint(wipe(base),l.filter(s=>!skip.has(s)),R);under.textContent=over.textContent=top.textContent='';page.classList.toggle('hasfl',B.fl=l.some(s=>s.k==='l'));
-      for(const s of l)if(isObj(s)&&!skip.has(s)&&s!==ed?.s)layer(s).append(objEl(s,B));for(const s of B.sel?.now||[])if(isObj(s))layer(s,1).append(objEl(s,B));
+      if(!B.w||!seen())return;const l=B.list(),skip=new Set(B.sel?.old||[]),z=o.fo?.(),up=z?new Map(l.map(s=>[s,foOff(z,s)])):null;if(B.sel&&!B.sel.old.every(s=>l.includes(s))){B.sel=null;skip.clear();queueMicrotask(toolbar)}
+      gaPaint(wipe(base),z?l.flatMap(s=>{const d=up.get(s);return d===null||isObj(s)||skip.has(s)?[]:[d?map(s,1,0,0,0,-d):s]}):l.filter(s=>!skip.has(s)),R);under.textContent=over.textContent=top.textContent='';page.classList.toggle('hasfl',B.fl=l.some(s=>s.k==='l'));
+      for(const s of l)if(isObj(s)&&!skip.has(s)&&s!==ed?.s&&up?.get(s)!==null){const e=objEl(s,B);if(s.k==='l'||up)e.style.top=(s.k==='m'?s.p[1]-s.w/2:s.p[1])-(up?.get(s)||0)+'px';layer(s).append(e)}for(const s of B.sel?.now||[])if(isObj(s))layer(s,1).append(objEl(s,B));
       if(ed)over.append(ed.el);B.drawSel();
     },
     drawSel(){
       const g=wipe(liveC),x=B.sel;box.hidden=!x;if(!x)return;paint(g,x.now,R);const [a,b,c,d]=bounds(x.now);box.style.cssText=`left:${a-6}px;top:${b-6}px;width:${c-a+12}px;height:${d-b+12}px`;
     },
-    select(l){B.settle();B.sel=l.length?{old:l,now:l}:null;act=B;B.draw();toolbar()},
+    select(l){if(l.length)o.foOpen?.();B.settle();B.sel=l.length?{old:l,now:l}:null;act=B;B.draw();toolbar()},
     settle(){const x=B.sel;if(x&&x.now!==x.old){const {old,now}=x;B.commit(now,old,x.lift);x.old=now;x.ch=1}},
     unsel(){if(ed)ed.done();const x=B.sel;if(x){B.settle();B.sel=null;B.drop(x);B.draw();toolbar()}},
     drop(x){ // thả thứ vừa dán, vừa kéo lên một tờ giấy lật thì nó dính vào mặt đang thấy của tờ đó
       if(x.lift&&!x.ch){B.undo();B.hist().r.pop();return}if(!x.ch||x.now.some(s=>s.k==='l'))return;const l=B.list(),to=new Map;
       for(const s of x.now){if(!flFree(s)||!l.includes(s))continue;const [a,b,c,d]=bounds([s]),f=flAt(l,(a+c)/2,(b+d)/2);if(f)to.set(f,[...(to.get(f)||[]),s])}
       if(to.size)B.commit([...to].map(([f,q])=>{const k=flSide(f);return flWith(f,k,[...(f[k]||[]),...q.map(s=>map(s,1,0,0,-f.p[0],-f.p[1]))])}),[...to].flatMap(([f,q])=>[f,...q]),1)},
-    add(l){const f=B.into;B.into=null;if(f&&l.length===1&&l[0].k==='i'){const [a,b,c,d]=bounds(l),k=Math.min(1,flW(f)*.7/(c-a),flH(f)*.7/(d-b));const x=(c-a)*k/2,y=(d-b)*k/2;l=[map(l[0],k,(a+c)/2,(b+d)/2,f.p[3]-x-10-(a+c)/2,Math.max(f.p[1]+y+4,f.p[4]-y-FROOM+8)-(b+d)/2)]}
+    add(l){o.foOpen?.();const f=B.into;B.into=null;if(f&&l.length===1&&l[0].k==='i'){const [a,b,c,d]=bounds(l),k=Math.min(1,flW(f)*.7/(c-a),flH(f)*.7/(d-b));const x=(c-a)*k/2,y=(d-b)*k/2;l=[map(l[0],k,(a+c)/2,(b+d)/2,f.p[3]-x-10-(a+c)/2,Math.max(f.p[1]+y+4,f.p[4]-y-FROOM+8)-(b+d)/2)]}
       B.commit(l,[]);T.tool='lasso';B.sel={old:l,now:l,ch:1};B.draw();toolbar();saveT()},
     erase(){const j=B.sel.lift,l=B.sel.now===B.sel.old?B.sel.old:(B.settle(),B.sel.old);B.sel=null;B.commit([],l,j);B.draw();toolbar()},
     recolor(c){const x=B.sel;x.now=x.now.map(s=>s.k==='i'||s.k==='g'&&s.y==='p'||(s.k==='l')!==FSW.includes(c)?s:{...s,c});B.settle();B.draw();toolbar()},
     scale(k){const x=B.sel,[a,b,c,d]=bounds(x.now),m=Math.max(c-a,d-b);k=Math.max(Math.min(1,18/m),Math.min(k,Math.max(1,Math.max(B.w,B.h)/m)));x.now=x.now.map(s=>map(s,k,(a+c)/2,(b+d)/2,0,0));B.settle();B.draw();toolbar()},
-    center(){B.into=null;const f=B.sel?.now;if(f?.length===1&&f[0].k==='l'){B.into=f[0];return [(f[0].p[0]+f[0].p[3])/2,(f[0].p[1]+f[0].p[4])/2]}const r=sc.getBoundingClientRect(),q=page.getBoundingClientRect();return [Math.max(40,Math.min(B.w-40,(r.left+r.width/2-q.left)/S)),Math.max(40,Math.min(B.h-40,(r.top+r.height/2-q.top)/S))]},
+    at(x,y){const z=o.fo?.();return z?y+foInv(z,x,y):y}, // chỗ nhìn thấy trên trang thành toạ độ thật
+    center(){B.into=null;const f=B.sel?.now;if(f?.length===1&&f[0].k==='l'){B.into=f[0];return [(f[0].p[0]+f[0].p[3])/2,(f[0].p[1]+f[0].p[4])/2]}const r=sc.getBoundingClientRect(),q=page.getBoundingClientRect(),x=Math.max(40,Math.min(B.w-40,(r.left+r.width/2-q.left)/S));return [x,Math.max(40,Math.min(B.h-40,B.at(x,(r.top+r.height/2-q.top)/S)))]},
     zoomTo(z,cx,cy){if(o.zoom)return o.zoom(z,cx,cy);const r=sc.getBoundingClientRect(),x=(cx??r.left+r.width/2)-r.left,y=(cy??r.top+r.height/2)-r.top,k=z/B.zoom,l=sc.scrollLeft,t=sc.scrollTop;B.zoom=z;B.fit();sc.scrollLeft=(l+x)*k-x;sc.scrollTop=(t+y)*k-y},
     busy:()=>!!(st||ed),
   };
-  const pt=e=>{const r=page.getBoundingClientRect();return [(e.clientX-r.left)/S,(e.clientY-r.top)/S]};
+  const pt=e=>{const r=page.getBoundingClientRect(),x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;return [x,st?.g!=null?y+st.g:B.at(x,y)]}; // st.g: trang đang gập thì cả nét dùng chung một độ dời
+  const lift=s=>st?.g?map(s,1,0,0,0,-st.g):s;
   const live=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(!st)return;const g=wipe(liveC);if(st.t==='lasso'){const p=st.p;g.setTransform(R,0,0,R,0,0);g.setLineDash([7/S,6/S]);g.lineWidth=2/S;g.strokeStyle='#1f8a6e';g.fillStyle='#86e0c42e';g.beginPath();g.moveTo(p[0],p[1]);for(let i=3;i<p.length;i+=3)g.lineTo(p[i],p[i+1]);g.fill();g.stroke();g.setLineDash([])}
-    else if(st.t==='tape'){st.el?.remove();if(st.p.length>3){st.el=objEl({k:'m',c:st.c,w:st.w,p:st.p});over.append(st.el)}}else if(st.t==='move')B.drawSel();else if(st.t!=='er')drawStroke(g,st,R)})};
+    else if(st.t==='tape'){st.el?.remove();if(st.p.length>3){st.el=objEl(lift({k:'m',c:st.c,w:st.w,p:st.p}));over.append(st.el)}}else if(st.t==='move')B.drawSel();else if(st.t!=='er')drawStroke(g,lift(st),R)})};
   function addPt(e){
     let [x,y]=pt(e);const p=st.p,n=p.length;if(st.snap)return;
     if(st.t==='tape'||st.t==='fig'||(st.hl&&T.straight)){if(n){const [A,Z]=st.t==='fig'?[0,0]:line([st.x,st.y],[x,y]);st.p=st.t==='fig'?FIG[T.shape]([st.x,st.y],[x,y]):[...flat([A,Z])]}else{st.x=x;st.y=y;p.push(r1(x),r1(y),.5)}return}
@@ -143,8 +145,8 @@ function Board(o){
       const P=me.p,q=me.hl?flat(line([P[0],P[1]],[P[P.length-3],P[P.length-2]])):toShape(P);if(q){me.p=q;me.ln=me.hl?undefined:1;me.snap=true;live()}},550)}
   }
   function rub(e){
-    const [x,y]=pt(e),l=B.list(),keep=[],f=flAt(l,x,y);let ch=false;if(f)return rubFlap(f,x-f.p[0],y-f.p[1]);
-    for(const s of l){if(s.k==='t'&&!s.eq||isPic(s)||!hits(s,x,y,T.erW)){keep.push(s);continue}ch=true;const parts=T.erPart&&!isObj(s)?cut(s,x,y,T.erW):[];if(st.add.has(s))st.add.delete(s);else st.gone.push(s);for(const q of parts){keep.push(q);st.add.add(q)}}
+    const [x,y]=pt(e),l=B.list(),keep=[],f=flAt(l,x,y),z=o.fo?.();let ch=false;if(f)return rubFlap(f,x-f.p[0],y-f.p[1]);
+    for(const s of l){if(s.k==='t'&&!s.eq||isPic(s)||!hits(s,x,y,T.erW)||z&&foOff(z,s)===null){keep.push(s);continue}ch=true;const parts=T.erPart&&!isObj(s)?cut(s,x,y,T.erW):[];if(st.add.has(s))st.add.delete(s);else st.gone.push(s);for(const q of parts){keep.push(q);st.add.add(q)}}
     if(ch){B.put(keep);B.draw()}
   }
   function rubFlap(f,x,y){ // tẩy trên giấy lật chỉ tẩy mặt đang thấy của tờ đó
@@ -166,8 +168,8 @@ function Board(o){
       if(touches.size===1&&T.penOnly){const [x,y]=pt(e),f=flAt(B.list(),x,y);poke=f&&(flCorner(f,x,y,S)||B.sel?.now.includes(f))?{f,x:e.clientX,y:e.clientY,t:e.timeStamp}:null}else poke=null; // chỉ nhận bút: ngón tay vẫn lật được giấy
       if(T.penOnly||touches.size>1){base.setPointerCapture(e.pointerId);return}
     }else if(e.button!==0&&!side(e))return;
-    if(st)return;base.setPointerCapture(e.pointerId);
-    const [x,y]=pt(e),b={id:e.pointerId,touch:e.pointerType==='touch',p:[],x,y,cx:e.clientX,cy:e.clientY,au:gaStamp()};if(e.pointerType==='pen'&&!e.pressure&&!er)b.air=e.timeStamp;
+    if(st)return;if(o.fo?.()&&(!er&&['lasso','wand','chart','text'].includes(T.tool)||pt(e)[1]>B.h-6))o.foOpen(e);base.setPointerCapture(e.pointerId);
+    const [x,y]=pt(e),b={id:e.pointerId,touch:e.pointerType==='touch',p:[],x,y,cx:e.clientX,cy:e.clientY,au:gaStamp()};if(o.fo?.()&&!er)b.g=y-(e.clientY-page.getBoundingClientRect().top)/S;if(e.pointerType==='pen'&&!e.pressure&&!er)b.air=e.timeStamp;
     if(!er&&B.sel){const [a,c,d,f]=bounds(B.sel.now),g=22/S;if(Math.hypot(x-d-6,y-f-6)<g*1.3){st={...b,t:'move',size:true,from:B.sel.now,o:[a,c],d0:Math.max(8,Math.hypot(d-a,f-c))};return}if(x>a-g/2&&x<d+g/2&&y>c-g/2&&y<f+g/2){st={...b,t:'move',from:B.sel.now};return}B.unsel()}
     if(er){B.unsel();st={...b,t:'er',gone:[],add:new Set};if(e.pointerType!=='pen'||e.pressure)rub(e);return}
     const fl=flAt(B.list(),x,y);if(fl&&flCorner(fl,x,y,S)){st={...b,t:'flip',fl};return}
@@ -215,9 +217,9 @@ function Board(o){
       if(tap||s.p.length<12){const h=B.list().findLast(q=>hits(q,s.x,s.y,8/S));B.select(h?[h]:[]);return}
       const poly=[];for(let i=0;i<s.p.length;i+=3)poly.push(s.p[i],s.p[i+1]);
       B.select(B.list().filter(q=>flPicked(q,poly)));return}
-    if(s.t==='tape'){if(tap){const h=B.list().findLast(q=>q.k==='m'&&hits(q,s.x,s.y,0));if(h)flip(h)}else if(s.p.length>3)B.commit([{k:'m',id:uid(),c:s.c,w:s.w,p:s.p}],[]);B.draw();toolbar();return}
+    if(s.t==='tape'){if(tap){const h=B.list().findLast(q=>q.k==='m'&&hits(q,s.x,s.y,0));if(h)flip(h)}else if(s.p.length>3)B.commit([{k:'m',id:uid(),c:s.c,w:s.w,p:s.p}].map(k=>s.g!=null&&o.fo?.()?foFix(o.fo(),k,s.g):k),[]);B.draw();toolbar();return}
     if(s.p.length){let p=s.p;if(!s.snap&&s.t==='pen'&&!(s.hl&&T.straight)&&s.end&&!tap)p.push(r1(s.end[0]),r1(s.end[1]),p[p.length-1]);if(s.auto&&!s.snap){const q=toShape(p);if(q){p=q;s.ln=1}}
-      const k={c:s.c,w:s.w,p,...s.au};if(s.hl)k.hl=1;else if(s.ln)k.ln=1;else if(s.k)k.k=s.k;if(s.t!=='fig'||!tap){const f=s.fl&&B.list().find(q=>q.id===s.fl.id);if(f){const d=flSide(f);B.commit([flWith(f,d,[...(f[d]||[]),map(k,1,0,0,-f.p[0],-f.p[1])])],[f])}else{B.commit([k],[]);o.drew?.(k)}}}
+      const k={c:s.c,w:s.w,p,...s.au};if(s.hl)k.hl=1;else if(s.ln)k.ln=1;else if(s.k)k.k=s.k;if(s.t!=='fig'||!tap){const f=s.fl&&B.list().find(q=>q.id===s.fl.id);if(f){const d=flSide(f);B.commit([flWith(f,d,[...(f[d]||[]),map(k,1,0,0,-f.p[0],-f.p[1])])],[f])}else{const z=s.g!=null&&o.fo?.(),q=z?foFix(z,k,s.g):k;B.commit([q],[]);o.drew?.(q)}}}
     B.draw();toolbar();
   }
   function coast(){let {x,y}=v,t=performance.now();const step=n=>{const d=Math.min(40,n-t);t=n;sc.scrollLeft-=x*d;sc.scrollTop-=y*d;const k=Math.exp(-d/320);x*=k;y*=k;if(Math.hypot(x,y)>.03)glide=requestAnimationFrame(step)};glide=requestAnimationFrame(step)} // nhấc tay thì trang trôi thêm một chút
