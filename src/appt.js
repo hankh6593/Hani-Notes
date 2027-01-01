@@ -34,6 +34,10 @@ function apFill(n,t){ // điền tên, tiêu đề, ngày giờ; chỗ người 
   const fs=template(n.pages[0].tpl).fields,f=n.pages[0].f;for(const [k,v,w] of [['title',a.t,o.t],['date',a.d,o.d]])if(fs.some(x=>x.k===k)&&(f[k]||'')===(w||'')&&f[k]!==v){f[k]=v;ch=true}
   if(ch||!n.ap)n.ap=a;return ch;
 }
+function apSync(){ // ghi chú đang mở mà cuộc hẹn vừa đổi tên hay dời giờ: điền lại ngay
+  const n=N.note,t=n?.ap&&!isLocked(n)&&apTask(n.id);if(!t||t.del||!t.date||!apFill(n,t))return;save('notes',n);const v=N.views.find(v=>v.id===n.pages[0].id);
+  for(const e of v?.fields?.children||[])if(['title','date'].includes(e.dataset.k)&&e!==document.activeElement&&e.value!==n.pages[0].f[e.dataset.k])e.value=n.pages[0].f[e.dataset.k]||'';noteNames();renderSide();
+}
 function apMake(t){
   const p=apPrev(t).find(x=>x.n)?.n,o=p&&noteRd(p.id),tpl=o&&PICK.includes(o.pages[0].tpl)?o.pages[0].tpl:'linev';let b=p&&D.books.get(p.book);
   if(!b||b.del){b=D.books.get(APB);if(!b||b.del){b={...(b||{id:APB,n:'Cuộc hẹn',c:Date.now()})};delete b.del;save('books',b)}} // id cố định để hai máy không tạo sổ trùng

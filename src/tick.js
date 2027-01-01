@@ -42,7 +42,7 @@ function tkEdit(e){ // sửa chữ của dòng đã nối: đợi ngừng gõ r�
       if(!same&&t.date===q.d&&t.start===q.m&&t.due===q.u){t.date=z.d=b.d;t.start=z.m=b.m;t.due=z.u=b.u;if(t.start!=null)t.est=Math.min(t.est,1440-t.start)}
       t.nl=z;save('tasks',t);any=true}if(any)refresh()},900));
 }
-function tkSoon(){clearTimeout(TK.t);TK.t=setTimeout(()=>{apBar(); // việc vừa đổi: vẽ lại ô tick ở các trang đang mở
+function tkSoon(){clearTimeout(TK.t);TK.t=setTimeout(()=>{apSync();apBar(); // việc vừa đổi: vẽ lại ô tick ở các trang đang mở
   for(const e of document.querySelectorAll('rich-box')){if(e._c||e.cell||!e.lines.some(l=>l.p.t))continue;const s=e===document.activeElement&&e.sel();if(s)e.show(e.lines,...s);else e.show(e.lines)}},0)}
 function tkHit(x,y,wide){ // tìm theo vị trí vì ô tick vẽ bằng CSS, và ở chế độ Viết tay có canvas che bên trên
   const v=N.views.find(v=>v.built&&v.on&&(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)(v.page.getBoundingClientRect()));if(!v)return null;const S=v.board.S,w=wide?9:4;

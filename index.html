@@ -609,7 +609,7 @@ dialog label.khck{display:flex;align-items:center;gap:10px;min-height:44px}.khck
 #apbar .apw{display:inline-flex;align-items:center;gap:7px;flex:none;white-space:nowrap}#apbar .ic{width:17px;height:17px;flex:none}#apbar .apl{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto;text-align:left}#apbar .apl b{flex:none;font-weight:var(--w8)}#apbar .apl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:var(--mute)}
 #tap{display:grid;gap:10px;margin:0 0 14px}#tap .btn{justify-self:start;display:inline-flex;align-items:center;gap:8px}#tap p{margin:0;color:var(--mute);font-size:15px;line-height:1.45;overflow-wrap:anywhere}
 .aplast{display:block;width:100%;text-align:left;background:var(--field);color:var(--ink);border-radius:calc(16px*var(--k));padding:11px 14px}.aplast:hover{background:var(--hover)}.aplast b{display:block;font-size:14px;font-weight:var(--w8);margin-bottom:3px}.aplast span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
-.apb{position:absolute;right:0;top:0;width:34px;height:34px;display:grid;place-items:center;color:inherit;opacity:.5;border-radius:calc(12px*var(--k))}.apb .ic{width:17px;height:17px}.apb:hover,.apb:focus-visible,.apb.has{opacity:1}.apb.has{color:var(--foc)}.ev.evt{padding-right:30px}.ev.short .apb{height:100%;width:30px}
+.apb{position:absolute;right:0;top:0;width:34px;height:34px;display:grid;place-items:center;color:inherit;opacity:.5;border-radius:calc(12px*var(--k))}.apb .ic{width:17px;height:17px}.apb:hover,.apb:focus-visible,.apb.has{opacity:1}.apb.has{color:var(--foc)}.ev.evt{padding-right:30px}.ev.short .apb{height:100%;width:30px;background:inherit;opacity:1}.ev.short .apb:not(.has) .ic{opacity:.5}
 @container (max-width:90px){.ev .apb{display:none}.ev.evt{padding-right:5px}}
 .ib.apd{color:var(--mute)}.ib.apd.has{color:var(--foc)}.ups li{display:flex;align-items:center}.ups li>button:first-child{flex:1;min-width:0}.ups button.ib{width:44px;flex:none;padding:0;display:grid;place-items:center}
 @media(max-width:760px){#apbar{flex-wrap:wrap;padding:2px 8px 6px;font-size:13px}#apbar button{min-height:36px;padding:0 11px}#apbar .apl{flex:1 1 100%;order:5}}
@@ -1353,7 +1353,7 @@ function renderCal(){
   box.innerHTML=`<div id="grid"><div class="heads" ${col}><span></span>${ds.map(d=>`<button class="${d===today()?'today':''}" data-day="${d}"><span>${DOW[day(d).getDay()]}</span><b>${day(d).getDate()}</b>${amTag(d,ds.length<2)}</button>`).join('')}
    <small>Cả ngày</small>${ds.map(d=>`<div class="allday" data-d="${d}">${ts.filter(t=>t.date===d&&t.start==null).map(chip).join('')}</div>`).join('')}</div>
    <div class="hours" ${col}><div class="gut">${Array.from({length:23},(_,i)=>`<small style="top:${(i+1)*HH}px">${pad(i+1)}:00</small>`).join('')}</div>
-   ${ds.map(d=>`<div class="col ${d===today()?'today':''}" data-d="${d}">${layout(ts.filter(t=>t.date===d&&t.start!=null)).map(g=>`<div class="ev ${cls(g.t)} ${g.t.est<45?'short':''}" tabindex="0" role="button" data-id="${esc(g.t.id)}" style="top:${g.s/60*HH}px;height:${Math.max(g.t.est,25)/60*HH-2}px;left:${g.c/g.n*100}%;width:calc(${100/g.n}% - 3px)">${g.t.ev?'':check(g.t)}<strong style="-webkit-line-clamp:${Math.max(1,Math.floor((Math.max(g.t.est,25)/60*HH-20)/17))}">${esc(g.t.t)}</strong><small>${span(g.s,g.s+g.t.est)}${subN(g.t)?` · ${subTag(g.t)}`:''}${wtOn(g.t)?` · chờ ${esc(g.t.wait.w)}`:''}</small>${g.t.done||g.t.ev?'':'<button class="next" data-a="delay" title="Dời sang hôm sau">Mai</button>'}${apBtn(g.t)}<span class="rs"></span></div>`).join('')}</div>`).join('')}</div></div>`;
+   ${ds.map(d=>`<div class="col ${d===today()?'today':''}" data-d="${d}">${layout(ts.filter(t=>t.date===d&&t.start!=null)).map(g=>`<div class="ev ${cls(g.t)} ${g.t.est<45?'short':''}" tabindex="0" role="button" data-id="${esc(g.t.id)}" style="top:${g.s/60*HH}px;height:${Math.max(g.t.est,25)/60*HH-2}px;left:${g.c/g.n*100}%;width:calc(${100/g.n}% - 3px)">${g.t.ev?'':check(g.t)}<strong style="-webkit-line-clamp:${Math.max(1,Math.floor((Math.max(g.t.est,25)/60*HH-20)/17))}">${esc(g.t.t)}</strong><small>${span(g.s,g.s+g.t.est)}${subN(g.t)?` · ${subTag(g.t)}`:''}${wtOn(g.t)?` · chờ ${esc(g.t.wait.w)}`:''}</small>${g.t.done||g.t.ev?'':'<button class="next" data-a="delay" title="Dời sang hôm sau">Mai</button>'}${g.n>1&&ds.length>1?'':apBtn(g.t)}<span class="rs"></span></div>`).join('')}</div>`).join('')}</div></div>`;
   $('#grid').scrollTop=key===lastKey&&old!=null?old:Math.max(0,(Math.min(new Date().getHours(),15)-1.5))*HH;lastKey=key;nowLine();ciPlace();
 }
 function nowLine(){
@@ -2391,7 +2391,7 @@ function tkEdit(e){ // sửa chữ của dòng đã nối: đợi ngừng gõ r�
       if(!same&&t.date===q.d&&t.start===q.m&&t.due===q.u){t.date=z.d=b.d;t.start=z.m=b.m;t.due=z.u=b.u;if(t.start!=null)t.est=Math.min(t.est,1440-t.start)}
       t.nl=z;save('tasks',t);any=true}if(any)refresh()},900));
 }
-function tkSoon(){clearTimeout(TK.t);TK.t=setTimeout(()=>{apBar(); // việc vừa đổi: vẽ lại ô tick ở các trang đang mở
+function tkSoon(){clearTimeout(TK.t);TK.t=setTimeout(()=>{apSync();apBar(); // việc vừa đổi: vẽ lại ô tick ở các trang đang mở
   for(const e of document.querySelectorAll('rich-box')){if(e._c||e.cell||!e.lines.some(l=>l.p.t))continue;const s=e===document.activeElement&&e.sel();if(s)e.show(e.lines,...s);else e.show(e.lines)}},0)}
 function tkHit(x,y,wide){ // tìm theo vị trí vì ô tick vẽ bằng CSS, và ở chế độ Viết tay có canvas che bên trên
   const v=N.views.find(v=>v.built&&v.on&&(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)(v.page.getBoundingClientRect()));if(!v)return null;const S=v.board.S,w=wide?9:4;
@@ -2456,6 +2456,10 @@ function apFill(n,t){ // điền tên, tiêu đề, ngày giờ; chỗ người 
   const o=n.ap||{},a=apAuto(t);let ch=false;if((n.name||'')===(o.n||'')&&n.name!==a.n){n.name=a.n;ch=true}
   const fs=template(n.pages[0].tpl).fields,f=n.pages[0].f;for(const [k,v,w] of [['title',a.t,o.t],['date',a.d,o.d]])if(fs.some(x=>x.k===k)&&(f[k]||'')===(w||'')&&f[k]!==v){f[k]=v;ch=true}
   if(ch||!n.ap)n.ap=a;return ch;
+}
+function apSync(){ // ghi chú đang mở mà cuộc hẹn vừa đổi tên hay dời giờ: điền lại ngay
+  const n=N.note,t=n?.ap&&!isLocked(n)&&apTask(n.id);if(!t||t.del||!t.date||!apFill(n,t))return;save('notes',n);const v=N.views.find(v=>v.id===n.pages[0].id);
+  for(const e of v?.fields?.children||[])if(['title','date'].includes(e.dataset.k)&&e!==document.activeElement&&e.value!==n.pages[0].f[e.dataset.k])e.value=n.pages[0].f[e.dataset.k]||'';noteNames();renderSide();
 }
 function apMake(t){
   const p=apPrev(t).find(x=>x.n)?.n,o=p&&noteRd(p.id),tpl=o&&PICK.includes(o.pages[0].tpl)?o.pages[0].tpl:'linev';let b=p&&D.books.get(p.book);
@@ -7237,7 +7241,7 @@ function initCards(){
   addEventListener('keydown',e=>{if(!CV.on||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('dialog,#twbox,input,textarea'))return;const d={ArrowDown:1,ArrowRight:1,PageDown:1,' ':1,ArrowUp:-1,ArrowLeft:-1,PageUp:-1}[e.key];if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!$('#pop').hidden)closePop();else cvShut()}else if(d&&!(e.key===' '&&e.target.closest?.('button'))){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)cvGo(d)}},true);
   addEventListener('resize',()=>{if(CV.on)for(const d of [0,1,-1])if(CV.el[d]){cvMove(CV.el[d],d*s.clientHeight);cvFit(CV.el[d])}});addEventListener('pagehide',()=>{if(CV.on&&CV.put){CV.put();btSave(CV.d.id,{dn:today()});flush()}});
   $('#dread').onclick=e=>{const k=e.target.closest('[data-bt]')?.dataset.bt,id=BT.id,d=D.docs.get(id),b=btOf(id);if(!k||!d)return;if(k==='more'){BT.wide=true;btDraw()}else if(k==='cards')cvOpen(id);else if(k==='pick')btPick(e.target.closest('button'));
-    else if(k==='next'){const z=b.z;btRead(d,b);cvOpen(id,z)}else if(k==='done'){const was={pos:d.pos,pct:d.pct};btRead(d,b);renderDay();toast('Đã nhớ chỗ. Mai trang này hiện mẩu kế tiếp.',()=>{const x=D.docs.get(id);Object.assign(x,was);CV.back=id;save('docs',x);btSave(id,{...b});renderDay()});btSoon(id)}};
+    else if(k==='next'){const z=b.z;btRead(d,b);cvOpen(id,z)}else if(k==='done'){const was={pos:d.pos,pct:d.pct};btRead(d,b);renderDay();toast('Đã nhớ chỗ. Mai trang này hiện mẩu kế tiếp.',()=>{const x=D.docs.get(id);Object.assign(x,was);CV.back=id;save('docs',x);btSave(id,{dn:'',...b});renderDay()});btSoon(id)}};
 }
 /* ---- Đọc 1 phút ở trang Hôm nay ---- */
 const BT={id:null,wide:false,miss:new Set,job:'',q:new Map,err:new Set},btOf=id=>{const r=D.days.get('mau-'+id);return r&&!r.del?r.bt:null};
