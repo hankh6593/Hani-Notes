@@ -19,11 +19,11 @@ function mindOutline(n){ // dàn ý bằng chữ, mỗi bậc lùi vào hai dấ
   const p=n.pages[0],l=[mindRoot(n)],one=i=>mindTxt(p,i).replace(/\s*\n\s*/g,' ').trim(),flow=p.tpl==='flow',go=(x,d)=>{for(const c of flow?[...x.kids].sort((a,b)=>!!b.x.e-!!a.x.e):x.kids){const t=one(c.i);if(t)l.push('  '.repeat(d)+(c.x.l?`[${c.x.l}] `:'')+t+(flow&&c.x.to||[]).map(([i,w])=>one(i)?` (${w?w+': ':''}nối tới "${one(i)}")`:'').join(''));if(flow&&!c.x.e){const s=diaNext(c),o=c.kids.filter(k=>k.x.e);go({kids:o},d+1);go({kids:s},t&&(c.x.q||s.length>1)?d+1:d)}else go(c,t?d+1:d)}};go(mindTree(p).get('r'),1);return l.filter(Boolean).join('\n');
 }
 /* ---- Sửa cây, có hoàn tác ---- */
-const mindKeep=()=>JSON.stringify([Object.fromEntries(Object.entries(MI.p.f).filter(([k])=>k.startsWith('m.'))),MI.p.mm||[],MI.p.tpl]);
+const mindKeep=()=>JSON.stringify([Object.fromEntries(Object.entries(MI.p.f).filter(([k])=>k.startsWith('m.'))),MI.p.mm||[],MI.p.tpl,MI.p.ms||[]]);
 const mindHist=()=>{const k=MI.p.id;if(!MI.hist.has(k))MI.hist.set(k,{u:[],r:[]});return MI.hist.get(k)};
 function mindSaved(pre){const now=mindKeep();if(now===pre)return;const h=mindHist();h.u.push(pre);if(h.u.length>60)h.u.shift();h.r=[];h.now=now;save('notes',MI.n)}
 function mindDo(fn){mindDone();const pre=mindKeep();fn();mindSaved(pre);mindDraw()}
-function mindPut(s){const [f,mm,tpl]=JSON.parse(s),p=MI.p;p.tpl=tpl;for(const k in p.f)if(k.startsWith('m.'))delete p.f[k];Object.assign(p.f,f);p.mm=mm}
+function mindPut(s){const [f,mm,tpl,ms]=JSON.parse(s),p=MI.p;p.tpl=tpl;if(ms?.length)p.ms=ms;else delete p.ms;for(const k in p.f)if(k.startsWith('m.'))delete p.f[k];Object.assign(p.f,f);p.mm=mm}
 function mindUndo(re){mindDone();const h=mindHist(),from=re?h.r:h.u,to=re?h.u:h.r;if(!from.length)return;const was=mindKd();to.push(mindKeep());mindPut(from.pop());h.now=mindKeep();save('notes',MI.n);sideSoon();mindDraw();if(mindKd()!==was)mindFit(.62)}
 const mindUnder=n=>n.kids.flatMap(c=>[c,...mindUnder(c)]);
 function mindMake(up,after,o={}){ // up: ý mẹ. after: đứng ngay sau ý này. Trả về id ý mới
@@ -78,7 +78,7 @@ function mindEl(n){
 }
 const mindSeen=()=>{const out=[],all=mindKd()!=='mind',go=n=>{out.push(n);if(all||!n.x?.z)n.kids.forEach(go)};go(MI.T.get('r'));return out};
 function mindPlace(){ // đo từng ý rồi xếp; ý giữa ở (0,0)
-  if(!MI.T||$('#mind').hidden)return;const l=mindSeen(),pos=MI.pos=new Map,GX=54,GY=14,box=new Map(l.map(n=>{const e=MI.els.get(n.i);return [n.i,[e.offsetWidth,e.offsetHeight]]}));if(DK[mindKd()])return diaPlace(l,box);MI.ext=MI.regAt=null;const open=n=>n.x?.z?[]:n.kids,tall=new Map;
+  if(!MI.T||$('#mind').hidden)return;const l=mindSeen(),pos=MI.pos=new Map,GX=54,GY=14,box=new Map(l.map(n=>{const e=MI.els.get(n.i);return [n.i,[e.offsetWidth,e.offsetHeight]]}));if(DK[mindKd()]){diaPlace(l,box);return msDraw()}MI.ext=MI.regAt=null;const open=n=>n.x?.z?[]:n.kids,tall=new Map;
   const size=n=>{const k=open(n),h=Math.max(box.get(n.i)[1],k.reduce((s,c)=>s+size(c),0)+GY*Math.max(0,k.length-1));tall.set(n.i,h);return h};
   const lay=(kids,s,x,cy)=>{const all=kids.reduce((a,c)=>a+tall.get(c.i),0)+GY*Math.max(0,kids.length-1);let y=cy-all/2;for(const c of kids){const h=tall.get(c.i),[w,q]=box.get(c.i),mid=y+h/2;pos.set(c.i,{x:s>0?x:x-w,y:mid-q/2,w,h:q});lay(open(c),s,s>0?x+w+GX:x-w-GX,mid);y+=h+GY}};
   const r=MI.T.get('r'),[w,h]=box.get('r');size(r);pos.set('r',{x:-w/2,y:-h/2,w,h});for(const s of [1,-1])lay(r.kids.filter(c=>c.s===s),s,s*(w/2+GX+10),0);
@@ -86,30 +86,30 @@ function mindPlace(){ // đo từng ý rồi xếp; ý giữa ở (0,0)
   let d='',z='';for(const n of l){if(!n.up)continue;const a=pos.get(n.up.i),b=pos.get(n.i),s=n.s,x1=n.up.up?s>0?a.x+a.w:a.x:0,y1=a.y+a.h/2,x2=s>0?b.x:b.x+b.w,y2=b.y+b.h/2,m=(n.up.up?x1:s*(a.w/2-6))+(x2-(n.up.up?x1:s*(a.w/2-6)))*.5;
     d+=`<path d="M${r1(x1)} ${r1(y1)}C${r1(m)} ${r1(y1)} ${r1(m)} ${r1(y2)} ${r1(x2)} ${r1(y2)}" stroke="${MCOL[n.c][1]}" stroke-width="${n.d===1?4:n.d===2?3:2.2}"/>`;
     if(n.kids.length&&(n.x.z||n.i===MI.sel)){const c=mindUnder(n).length;z+=`<button class="mz" data-z="${esc(n.i)}" tabindex="-1" aria-label="${n.x.z?`Mở ${c} ý bên trong`:'Gập nhánh này'}" style="--ml:${MCOL[n.c][1]};transform:translate(${s>0?b.x+b.w+3:b.x-31}px,${y2-14}px)">${n.x.z?c:'−'}</button>`}}
-  $('#medges').innerHTML=d;$('#mfolds').innerHTML=z;
+  $('#medges').innerHTML=d;$('#mfolds').innerHTML=z;msDraw();
 }
 function mindDraw(){
-  if(!MI.p)return;const p=MI.p;if($('#mstage').clientWidth)MI.one=$('#mstage').clientWidth<560;$('#mind').dataset.k=p.tpl;$('#mind').classList.toggle('one',MI.one);MI.T=mindTree(p);if(!MI.T.has(MI.join))MI.join=null;if(!MI.T.has(MI.sel))MI.sel=null;for(let u=MI.T.get(MI.sel)?.up;u;u=u.up)if(u.x?.z)MI.sel=u.i;
-  const l=mindSeen(),on=new Set(l.map(n=>n.i));for(const [i,e] of MI.els)if(!on.has(i)){if(MI.ed===i)MI.ed=null;MI.els.delete(i);e.remove()}l.forEach(mindEl);mindPlace();mindBar();
+  if(!MI.p)return;const p=MI.p;if($('#mstage').clientWidth)MI.one=$('#mstage').clientWidth<560;$('#mind').dataset.k=p.tpl;$('#mind').classList.toggle('one',MI.one);MI.T=mindTree(p);if(!MI.T.has(MI.join))MI.join=null;if(!MI.T.has(MI.sel))MI.sel=null;if(MI.sel)MI.ss=null;for(let u=MI.T.get(MI.sel)?.up;u;u=u.up)if(u.x?.z)MI.sel=u.i;
+  const l=mindSeen(),on=new Set(l.map(n=>n.i));for(const [i,e] of MI.els)if(!on.has(i)){if(MI.ed===i)MI.ed=null;MI.els.delete(i);e.remove()}l.forEach(mindEl);mindPlace();if(!msGet(MI.ss))MI.ss=null;mindBar();
   $('#nname').placeholder=plainName(MI.n);
 }
 function mindBar(){
   const n=MI.T.get(MI.sel),h=mindHist(),r=$('#mind');$('#mundo').disabled=!h.u.length;$('#mredo').disabled=!h.r.length;$('#mall').hidden=mindKd()!=='mind';$('#mall').disabled=!MI.T.get('r').kids.some(c=>c.kids.length);r.setAttribute('aria-activedescendant',n?'mn-'+n.i:'');
   const b=(a,i,t,c='')=>`<button class="mb ${c}" data-m="${a}" title="${t}" aria-label="${t}">${icn(i)}<span>${t}</span></button>`;
-  const html=(MI.pal&&n?.up?`<div class="mpal">${MCOL.map((c,i)=>`<button data-mc="${i}" style="--mf:${c[0]};--ml:${c[1]}" aria-label="Màu ${i+1}" aria-pressed="${n.c===i}"></button>`).join('')}</div>`:'')+`<div class="mrow">${DK[mindKd()]?diaBar(n):n?b('kid','plus','Nhánh con','pri')+(n.up?b('next','list','Ý ngang hàng'):'')+b('edit','text','Sửa chữ')+(n.up?b('pen','pen','Viết tay')+b('img','img','Ảnh')+`<button class="mb" data-m="col" title="Màu" aria-label="Màu" aria-expanded="${MI.pal}"><i class="mdot" style="--mf:${MCOL[n.c][0]};--ml:${MCOL[n.c][1]}"></i><span>Màu</span></button>`+b('del','trash','Xoá'):''):b('kid','plus','Thêm nhánh','pri')+`<p>${MI.T.size>1?'Chạm một ý để thêm nhánh hoặc sửa':'Chạm vào ý giữa để đổi tên chủ đề'}</p>`}</div>`;if(html!==MI.bar)$('#mbar').innerHTML=MI.bar=html;
+  const html=(MI.pal&&n?.up?`<div class="mpal">${MCOL.map((c,i)=>`<button data-mc="${i}" style="--mf:${c[0]};--ml:${c[1]}" aria-label="Màu ${i+1}" aria-pressed="${n.c===i}"></button>`).join('')}</div>`:'')+`<div class="mrow">${MI.ss&&!n?msBar():DK[mindKd()]?diaBar(n)+(MI.join?'':msBtn()):n?b('kid','plus','Nhánh con','pri')+(n.up?b('next','list','Ý ngang hàng'):'')+b('edit','text','Sửa chữ')+(n.up?b('pen','pen','Viết tay')+b('img','img','Ảnh')+`<button class="mb" data-m="col" title="Màu" aria-label="Màu" aria-expanded="${MI.pal}"><i class="mdot" style="--mf:${MCOL[n.c][0]};--ml:${MCOL[n.c][1]}"></i><span>Màu</span></button>`+b('del','trash','Xoá'):'')+msBtn():b('kid','plus','Thêm nhánh','pri')+msBtn()+`<p>${MI.T.size>1?'Chạm một ý để thêm nhánh hoặc sửa':'Chạm vào ý giữa để đổi tên chủ đề'}</p>`}</div>`;if(html!==MI.bar)$('#mbar').innerHTML=MI.bar=html;
 }
 /* ---- Khung nhìn ---- */
-function mindView(){$('#mworld').style.transform=`translate(${MI.x}px,${MI.y}px) scale(${MI.k})`;$('#mind').style.setProperty('--gx',MI.x+'px');$('#mind').style.setProperty('--gy',MI.y+'px');$('#mind').style.setProperty('--gs',Math.max(14,28*MI.k)+'px');$('#mzv').textContent=Math.round(MI.k*100)+'%';if(MI.p)MI.views.set(MI.p.id,[MI.x,MI.y,MI.k])}
+function mindView(){$('#mworld').style.transform=`translate(${MI.x}px,${MI.y}px) scale(${MI.k})`;$('#mind').style.setProperty('--gx',MI.x+'px');$('#mworld').style.setProperty('--mk',MI.k);$('#mind').style.setProperty('--gy',MI.y+'px');$('#mind').style.setProperty('--gs',Math.max(14,28*MI.k)+'px');$('#mzv').textContent=Math.round(MI.k*100)+'%';if(MI.p)MI.views.set(MI.p.id,[MI.x,MI.y,MI.k])}
 function mindZoom(k,cx,cy){const e=$('#mstage');cx??=e.clientWidth/2;cy??=e.clientHeight/2;k=Math.max(.2,Math.min(3,k));MI.x=cx-(cx-MI.x)*k/MI.k;MI.y=cy-(cy-MI.y)*k/MI.k;MI.k=k;mindView()}
 function mindFit(min=.2){ // cả mindmap vừa khung; nhỏ quá khó đọc thì đặt ý giữa vào giữa
   const e=$('#mstage'),W=e.clientWidth,H=e.clientHeight;if(!W||!MI.pos.size)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of MI.pos.values()){a=Math.min(a,q.x);b=Math.min(b,q.y);c=Math.max(c,q.x+q.w);d=Math.max(d,q.y+q.h)}b-=34;if(MI.ext){a=Math.min(a,MI.ext[0]);b=Math.min(b,MI.ext[1]);c=Math.max(c,MI.ext[2]);d=Math.max(d,MI.ext[3])}
   const k=Math.min(1.15,(W-48)/(c-a),(H-104)/(d-b)),big=k>=min;MI.k=Math.max(min,k);MI.x=big?W/2-(a+c)/2*MI.k:MI.one?20-a*MI.k:W/2;MI.y=(H-64)/2-(big?(b+d)/2:0)*MI.k;if(!big&&mindKd()!=='mind'){MI.y=20-b*MI.k;if(MI.one||mindKd()!=='fish')MI.x=W/2;else{MI.x=W-20-c*MI.k;MI.y=(H-64)/2}}MI.seen=W;mindView();
 }
-function mindShow(id){ // kéo khung vừa đủ để thấy ý này, chừa thanh nút và bàn phím ảo
-  const q=MI.pos.get(id);if(!q)return;const e=$('#mstage'),r=e.getBoundingClientRect(),v=window.visualViewport,vb=v?v.offsetTop+v.height:innerHeight,H=Math.max(120,Math.min(r.height,vb-r.top)-(vb<r.bottom-40?12:84)),W=r.width,m=18,x=q.x*MI.k+MI.x,y=q.y*MI.k+MI.y,w=q.w*MI.k,h=q.h*MI.k;
+function mindShow(id,q=MI.pos.get(id)){ // kéo khung vừa đủ để thấy ý này, chừa thanh nút và bàn phím ảo
+  if(!q)return;const e=$('#mstage'),r=e.getBoundingClientRect(),v=window.visualViewport,vb=v?v.offsetTop+v.height:innerHeight,H=Math.max(120,Math.min(r.height,vb-r.top)-(vb<r.bottom-40?12:84)),W=r.width,m=18,x=q.x*MI.k+MI.x,y=q.y*MI.k+MI.y,w=q.w*MI.k,h=q.h*MI.k;
   if(x<m||w>W-2*m)MI.x+=m-x;else if(x+w>W-m)MI.x-=x+w-W+m;if(y<m||h>H-2*m)MI.y+=m-y;else if(y+h>H-m)MI.y-=y+h-H+m;mindView();
 }
-function mindPick(id,show=true){if(MI.ed&&MI.ed!==id)mindDone();if(MI.sel!==id)MI.pal=false;MI.sel=id;mindDraw();if(id&&show)mindShow(id)}
+function mindPick(id,show=true){if(MI.ed&&MI.ed!==id)mindDone();if(MI.sel!==id)MI.pal=false;MI.sel=id;MI.ss=null;mindDraw();if(id&&show)mindShow(id)}
 /* ---- Gõ chữ ngay trong ý ---- */
 function mindEdit(id,pre){
   if(MI.ed===id)return;mindDone();const n=MI.T.get(id);if(!n)return;MI.sel=id;MI.ed=id;MI.pre=pre||mindKeep();mindDraw();const t=MI.els.get(id).lastElementChild;t.hidden=false;t.contentEditable='true';try{t.contentEditable='plaintext-only'}catch{}t.enterKeyHint='done';t.spellcheck=false;t.setAttribute('role','textbox');t.setAttribute('aria-label','Chữ của ý này');
@@ -152,8 +152,8 @@ function initMindPad(){
 }
 /* ---- Mở và chạm ---- */
 function mindOpen(n){ // renderPage gọi mỗi khi mở ghi chú hoặc dữ liệu đổi; giữ nguyên khung nhìn và ô đang gõ
-  const on=isMind(n);$('#editor').classList.toggle('mind',on);if(!on){if(MI.p){mindDone();MI.n=MI.p=MI.T=null}$('#mind').hidden=true;return}
-  const p=n.pages[0],same=MI.p?.id===p.id;if(!same){mindDone();MI.els.forEach(e=>e.remove());MI.els.clear();Object.assign(MI,{sel:null,pal:false,drop:null,join:null})}
+  const on=isMind(n);$('#editor').classList.toggle('mind',on);if(!on){if(MI.p){mindDone();msClear();MI.n=MI.p=MI.T=null}$('#mind').hidden=true;return}
+  const p=n.pages[0],same=MI.p?.id===p.id;if(!same){mindDone();msClear();MI.els.forEach(e=>e.remove());MI.els.clear();Object.assign(MI,{sel:null,pal:false,drop:null,join:null})}
   MI.n=n;MI.p=p;$('#mind').hidden=false;$('#mind').setAttribute('aria-label',mindName(p.tpl));$('#hwbtn').hidden=true;const h=MI.hist.get(p.id);if(h&&!MI.ed&&(h.u.length||h.r.length)&&h.now!==mindKeep())MI.hist.delete(p.id); // máy khác vừa sửa: hoàn tác sẽ xoá mất phần đó
   mindDraw();if(!same&&!$('#mstage').clientWidth)MI.seen=0;else if(!same){const v=MI.views.get(p.id);if(v&&MI.seen===$('#mstage').clientWidth){[MI.x,MI.y,MI.k]=v;mindView()}else mindFit(.62)}
 }
@@ -212,23 +212,23 @@ function initMind(){
   initMindPad();const e=$('#mind'),g=$('#mstage'),P=MI.pts,at=v=>{const r=g.getBoundingClientRect();return [v.clientX-r.left,v.clientY-r.top]};
   g.addEventListener('pointerdown',v=>{
     if(v.target.closest('.ed .mt'))return;if(v.pointerType==='pen')MI.pen=v.pointerId;else if(v.pointerType==='touch'&&MI.pen)return;if(v.button>1)return;P.set(v.pointerId,at(v));
-    if(P.size===2){if(MI.st?.on)mindDragEnd(false);MI.st=null;MI.hush=true;const [a,b]=[...P.values()];MI.pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,k:MI.k,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};return}if(P.size>2)return;
+    if(P.size===2){if(MI.st?.on&&MI.st.n)mindDragEnd(false);MI.st=null;MI.hush=true;const [a,b]=[...P.values()];if(MI.sm)msSave();MI.pinch=msPinch(a,b)||{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,k:MI.k,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};return}if(P.size>2)return;
     MI.hush=false;const i=v.target.closest('.mn')?.dataset.i,n=i&&i!=='r'&&!MI.join&&!diaFx(MI.p,i)&&MI.T.get(i),grab=n&&v.button===0&&(v.pointerType==='mouse'||i===MI.sel); // chạm tay: phải chọn ý trước rồi mới kéo được, để không kéo nhầm khi muốn dời khung
-    MI.st={id:v.pointerId,x:v.clientX,y:v.clientY,ox:MI.x,oy:MI.y,n:grab?n:null,on:false}});
+    MI.st={id:v.pointerId,x:v.clientX,y:v.clientY,ox:MI.x,oy:MI.y,n:grab?n:null,k:msDown(v),on:false}});
   const move=v=>{
     if(P.has(v.pointerId))P.set(v.pointerId,at(v));const z=MI.pinch;
-    if(z&&P.size>=2){const [a,b]=[...P.values()],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;MI.x+=x-z.x;MI.y+=y-z.y;z.x=x;z.y=y;return mindZoom(z.k*Math.hypot(a[0]-b[0],a[1]-b[1])/z.d,x,y)}
+    if(z&&P.size>=2){const [a,b]=[...P.values()],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;if(z.ms){if(MI.sm){MI.sm.w=msW(0,z.ms*Math.hypot(a[0]-b[0],a[1]-b[1])/z.d);msDraw()}return}MI.x+=x-z.x;MI.y+=y-z.y;z.x=x;z.y=y;return mindZoom(z.k*Math.hypot(a[0]-b[0],a[1]-b[1])/z.d,x,y)}
     const d=MI.st;if(!d||d.id!==v.pointerId)return;const dx=v.clientX-d.x,dy=v.clientY-d.y;if(!d.on){if(Math.hypot(dx,dy)<(v.pointerType==='mouse'?5:9))return;d.on=true;MI.hush=true;try{g.setPointerCapture(v.pointerId)}catch{}if(d.n){mindDone();if(!MI.T.has(d.n.i)){MI.st=null;return}d.n=MI.T.get(d.n.i);MI.els.get(d.n.i).classList.add('lift');const h=$('#mghost');h.textContent=mindTxt(MI.p,d.n.i).slice(0,60)||'Ý viết tay';h.hidden=false}}
-    if(!d.n){MI.x=d.ox+dx;MI.y=d.oy+dy;return mindView()}const r=e.getBoundingClientRect();$('#mghost').style.transform=`translate(${v.clientX-r.left+12}px,${v.clientY-r.top+12}px)`;
+    if(d.k)return msMove(d,dx/MI.k,dy/MI.k);if(!d.n){MI.x=d.ox+dx;MI.y=d.oy+dy;return mindView()}const r=e.getBoundingClientRect();$('#mghost').style.transform=`translate(${v.clientX-r.left+12}px,${v.clientY-r.top+12}px)`;
     const s=g.getBoundingClientRect(),q=26,px=v.clientX<s.left+q?8:v.clientX>s.right-q?-8:0,py=v.clientY<s.top+q?8:v.clientY>s.bottom-q?-8:0;if(px||py){MI.x+=px;MI.y+=py;mindView()}MI.drop=mindDropAt(v.clientX,v.clientY);mindMark()};
   g.addEventListener('pointermove',move);
-  const up=v=>{if(MI.pen===v.pointerId)MI.pen=false;P.delete(v.pointerId);if(MI.pinch&&P.size<2){MI.pinch=null;MI.st=null;return}const d=MI.st;if(!d||d.id!==v.pointerId)return;if(d.on&&d.n)return mindDragEnd(v.type==='pointerup');MI.st=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  const up=v=>{if(MI.pen===v.pointerId)MI.pen=false;P.delete(v.pointerId);if(MI.pinch&&P.size<2){if(MI.pinch.ms)msSave();MI.pinch=null;MI.st=null;return}const d=MI.st;if(!d||d.id!==v.pointerId)return;if(d.on&&d.n)return mindDragEnd(v.type==='pointerup');if(d.on&&d.k){MI.st=null;if(v.type==='pointerup')return msSave();MI.sm=null;return mindDraw()}MI.st=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
   g.addEventListener('click',v=>{ // chạm một lần để chọn, chạm lần nữa để sửa
-    if(MI.hush){MI.hush=false;return}const z=v.target.closest('.mz');if(z)return mindFold(z.dataset.z);const w=v.target.closest('.madd,.mlb');if(w?.dataset.add){MI.sel=w.dataset.add;return mindAdd('kid')}if(w)return diaLabel(w.dataset.lb);const i=v.target.closest('.mn')?.dataset.i;if(MI.join){if(i)return diaJoin(i);MI.join=null;return mindDraw()}if(i&&i===MI.ed)return;if(!i){MI.pal=false;const [x,y]=at(v),g=MI.regAt?.((x-MI.x)/MI.k,(y-MI.y)/MI.k);return mindPick(g&&g!==MI.sel&&!MI.ed?g:null,false)}if(MI.sel!==i)return mindPick(i,false);const n=MI.T.get(i);if(n.up&&!diaFx(MI.p,i)&&(N.mode==='draw'||n.x.k&&!mindTxt(MI.p,i)))mindPad(i);else mindEdit(i)});
+    if(MI.hush){MI.hush=false;return}const sk=v.target.closest('.mst');if(sk&&!MI.join)return msPick(sk.dataset.s);const z=v.target.closest('.mz');if(z)return mindFold(z.dataset.z);const w=v.target.closest('.madd,.mlb');if(w?.dataset.add){MI.sel=w.dataset.add;return mindAdd('kid')}if(w)return diaLabel(w.dataset.lb);const i=v.target.closest('.mn')?.dataset.i;if(MI.join){if(i)return diaJoin(i);MI.join=null;return mindDraw()}if(i&&i===MI.ed)return;if(!i){MI.pal=false;const [x,y]=at(v),g=MI.regAt?.((x-MI.x)/MI.k,(y-MI.y)/MI.k);return mindPick(g&&g!==MI.sel&&!MI.ed?g:null,false)}if(MI.sel!==i)return mindPick(i,false);const n=MI.T.get(i);if(n.up&&!diaFx(MI.p,i)&&(N.mode==='draw'||n.x.k&&!mindTxt(MI.p,i)))mindPad(i);else mindEdit(i)});
   g.addEventListener('contextmenu',v=>{if(!v.target.closest('.ed'))v.preventDefault()});g.addEventListener('dragstart',v=>v.preventDefault());g.addEventListener('scroll',()=>{g.scrollLeft=g.scrollTop=0});
   g.addEventListener('wheel',v=>{v.preventDefault();const u=v.deltaMode?18:1;if(v.ctrlKey||v.metaKey)return mindZoom(MI.k*Math.exp(-v.deltaY*u*(Math.abs(v.deltaY)<40?.01:.002)),...at(v));MI.x-=(v.shiftKey?v.deltaY:v.deltaX)*u;MI.y-=(v.shiftKey?0:v.deltaY)*u;mindView()},{passive:false});
   for(const q of ['#mbar','.mfoot'])e.querySelector(q).addEventListener('mousedown',v=>v.preventDefault()); // bấm nút khi đang gõ: ô chữ chưa mất con trỏ trước khi nút chạy
-  $('#mbar').addEventListener('click',v=>{const c=v.target.closest('[data-mc]');if(c){mindSet(MI.sel,{c:+c.dataset.mc});return}const a=v.target.closest('[data-m]')?.dataset.m;if(!a)return;if(a==='kid'||a==='next'||a==='det')mindAdd(a);else if(a==='edit')mindEdit(MI.sel);else if(a==='ask')diaAsk();else if(a==='join'){mindDone();MI.join=MI.sel;mindDraw()}else if(a==='nojoin'){MI.join=null;mindDraw()}else if(a==='pen')mindPad(MI.sel);else if(a==='img')$('#mimg').click();else if(a==='del')mindDel();else if(a==='col'){MI.pal=!MI.pal;mindBar()}});
+  $('#mbar').addEventListener('click',v=>{const c=v.target.closest('[data-mc]');if(c){mindSet(MI.sel,{c:+c.dataset.mc});return}const a=v.target.closest('[data-m]')?.dataset.m;if(!a)return;if(a==='stk'||a.startsWith('ms'))return msAct(a,v.target);if(a==='kid'||a==='next'||a==='det')mindAdd(a);else if(a==='edit')mindEdit(MI.sel);else if(a==='ask')diaAsk();else if(a==='join'){mindDone();MI.join=MI.sel;mindDraw()}else if(a==='nojoin'){MI.join=null;mindDraw()}else if(a==='pen')mindPad(MI.sel);else if(a==='img')$('#mimg').click();else if(a==='del')mindDel();else if(a==='col'){MI.pal=!MI.pal;mindBar()}});
   $('#mimg').onchange=v=>{const f=v.target.files[0];v.target.value='';mindImg(f)};$('#mundo').onclick=()=>mindUndo();$('#mredo').onclick=()=>mindUndo(1);$('#mall').onclick=mindFoldAll;$('#mfit').onclick=()=>mindFit();$('#mzi').onclick=()=>mindZoom(MI.k*1.25);$('#mzo').onclick=()=>mindZoom(MI.k/1.25);$('#mtrash').onclick=()=>{mindDone();$('#ndel').click()};
   e.addEventListener('input',v=>{if(v.target.closest('.mt')&&!v.isComposing)mindType()});e.addEventListener('compositionend',v=>{if(v.target.closest('.mt'))setTimeout(mindType)});
   e.addEventListener('focusout',v=>{if(v.target.closest?.('.mt')&&MI.ed&&document.hasFocus()){mindType();mindDone()}});
@@ -238,7 +238,7 @@ function initMind(){
     if(v.isComposing||v.keyCode===229||v.target.closest('.mfoot,#mbar'))return;const k=v.key,mod=v.ctrlKey||v.metaKey,stop=()=>{v.preventDefault();v.stopPropagation()},back=()=>e.focus({preventScroll:true});
     if(MI.ed){if(k==='Enter'&&!v.shiftKey||k==='Escape'){stop();mindType();mindDone();back()}else if(k==='Tab'&&!v.shiftKey){stop();mindType();mindDone();mindAdd('kid')}return}
     if(mod&&k.toLowerCase()==='z'){stop();return mindUndo(v.shiftKey)}if(mod&&k.toLowerCase()==='y'){stop();return mindUndo(1)}if(mod||v.altKey)return;
-    if(k.startsWith('Arrow')){stop();mindArrow(k)}else if(k==='Escape'){MI.join=null;mindPick(null)}else if(!MI.sel)return;else if(k==='Tab'&&!v.shiftKey){stop();mindAdd('kid')}else if(k==='Enter'){stop();mindAdd('next')}else if(k==='Delete'||k==='Backspace'){stop();mindDel()}else if(k==='F2'||k===' '){stop();mindEdit(MI.sel)}else if(k.length===1)mindEdit(MI.sel)}); // gõ luôn là viết tiếp vào ý đang chọn
+    if(k.startsWith('Arrow')){stop();mindArrow(k)}else if(k==='Escape'){MI.join=null;mindPick(null)}else if(MI.ss&&(k==='Delete'||k==='Backspace')){stop();msDel()}else if(!MI.sel)return;else if(k==='Tab'&&!v.shiftKey){stop();mindAdd('kid')}else if(k==='Enter'){stop();mindAdd('next')}else if(k==='Delete'||k==='Backspace'){stop();mindDel()}else if(k==='F2'||k===' '){stop();mindEdit(MI.sel)}else if(k.length===1)mindEdit(MI.sel)}); // gõ luôn là viết tiếp vào ý đang chọn
   new ResizeObserver(()=>{const w=g.clientWidth;if(!w||!mindOn())return;if(!MI.seen){mindDraw();mindFit(.62)}else if((w<560)!==MI.one){mindDraw();mindFit(.62)}else if(w!==MI.seen){MI.x+=(w-MI.seen)/2;MI.seen=w;mindView()}if(MI.ed)mindShow(MI.ed)}).observe(g);
   window.visualViewport?.addEventListener('resize',()=>{if(MI.ed&&mindOn())mindShow(MI.ed)});
 }

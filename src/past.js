@@ -10,7 +10,7 @@ const timeOf=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
 const bornOf=id=>{const t=/^[a-z0-9]{12,}$/.test(id||'')?parseInt(id.slice(0,8),36):0;return t>1735689600000&&t<Date.now()+864e5?t:0}; // uid() bắt đầu bằng giờ tạo; id kiểu khác thì trả 0
 /* ---- Nhật ký ---- */
 const paHash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(Math.imul(h,33)^s.charCodeAt(i))|0;return h+':'+s.length};
-const paPage=p=>paHash(JSON.stringify([p.f,p.mm||0])),paInk=r=>r.del?'0:0':handSig(r.s);
+const paPage=p=>paHash(JSON.stringify([p.f,p.mm||0,...(p.ms?[p.ms]:[])])),paInk=r=>r.del?'0:0':handSig(r.s);
 function pastSeen(s,x){if(!x)return;if(s==='notes')for(const p of x.pages)PA.sig.set(p.id,paPage(p));else if(s==='ink'&&!x.d)PA.sig.set('i'+x.id,paInk(x))}
 function pastLog(s,x,quiet){ // gọi mỗi lần app lưu một bản ghi
   if(quiet||PA.hush||x.del)return pastSeen(s,x);

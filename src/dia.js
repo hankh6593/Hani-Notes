@@ -134,7 +134,7 @@ function diaTurn(to){
   const f={};for(const k in p.f)if(k==='m.r'||!k.startsWith('m.'))f[k]=p.f[k];const ids=new Set(out.map(x=>x.i));
   for(const [i] of old){const t=p.f['m.'+i],n=mv[i]||i;if(t==null)continue;if(ids.has(n))f['m.'+n]=t;else if(!back)p.sv.f['m.'+i]=t}
   if(back)for(const k in sv.f)f[k]??=sv.f[k];else for(const k in f0)f[k]??=f0[k];
-  p.f=f;p.mm=out;p.tpl=to;if(!back)p.sv.to=diaShape(out);Object.assign(MI,{sel:null,pal:false,join:null});mindSaved(pre);mindDraw();mindFit(.62);sideSoon();
+  if(p.ms)p.ms=p.ms.map(m=>({...m,a:mv[m.a]||m.a}));p.f=f;p.mm=out;p.tpl=to;if(!back)p.sv.to=diaShape(out);Object.assign(MI,{sel:null,pal:false,join:null});mindSaved(pre);mindDraw();mindFit(.62);sideSoon();
   toast(`Đã đổi sang ${mindName(to).toLowerCase()}`+(back||!many?'':to==='venn'?'. Vài ý nằm tạm ở phần giữa, bạn kéo sang bên cho đúng.':'. Vài ý nằm chung một ô, bạn kéo sang ô khác nếu cần.'),()=>{if(MI.p===p&&mindOn())mindUndo()});
 }
 function diaTurnAsk(){mindDone();const k=mindKd();$('#mtlist').innerHTML=['mind',...Object.keys(DK)].map(t=>`<button type="button" data-tk="${t}" ${t===k?'aria-current="true" disabled':''}>${icn(t)}<span><b>${mindName(t)}</b>${t===k?'<small>Đang dùng</small>':''}</span></button>`).join('');$('#mtdlg').showModal()}

@@ -23,7 +23,7 @@ function sdMind(host){ // mindmap và các kiểu ghi chú bằng hình: chép p
   const m=36;a-=m;b-=m;c+=m;d+=m;const w=Math.ceil(c-a),h=Math.ceil(d-b),box=document.createElement('div'),x=$('#mworld').cloneNode(true);
   box.id='mind';box.dataset.k=MI.p.tpl;box.className=MI.one?'one':'';box.style.cssText=`position:relative;display:block;width:${w}px;height:${h}px;overflow:hidden;background:var(--bg)`;x.style.transform=`translate(${-a}px,${-b}px)`;
   const no=DK[MI.p.tpl]?.y||'Ý mới';x.querySelectorAll('.mn').forEach(e=>{e.classList.remove('on','ed','aim','flash','lift');delete e.dataset.drop;const t=e.querySelector('.mt');if(t?.dataset.ph===no)delete t.dataset.ph});
-  x.querySelectorAll('#mfolds>*').forEach(e=>{if(!(e.matches('.mlb:not(.no)')||e.matches('.mz')&&/^\d+$/.test(e.textContent)))e.remove()});x.querySelectorAll('.hx.on').forEach(e=>e.classList.remove('on'));
+  x.querySelectorAll('.mst').forEach(e=>{e.classList.remove('on');e.querySelector('i').remove()});x.querySelectorAll('#mfolds>*').forEach(e=>{if(!(e.matches('.mlb:not(.no)')||e.matches('.mz')&&/^\d+$/.test(e.textContent)))e.remove()});x.querySelectorAll('.hx.on').forEach(e=>e.classList.remove('on'));
   box.append(x);host.append(box);return {el:box,w,h};
 }
 /* ---- Thành hình ---- */

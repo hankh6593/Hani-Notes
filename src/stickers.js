@@ -122,18 +122,19 @@ function stkPic(id){ // hình của sticker thành địa chỉ data:, '' nếu 
 
 /* ---- Bảng chọn ---- */
 const KV_={tab:null};
-function stkPop(at){
+function stkPop(at,add=stkAdd){
   const e=$('#pop'),r=at.getBoundingClientRect(),old=(T.stk||[]).filter(i=>STKS.has(i));if(KV_.tab==null||KV_.tab<0&&!old.length)KV_.tab=0;
   const draw=()=>{const l=KV_.tab<0?old:Object.keys(STK[KV_.tab][1]);
     e.innerHTML=`<div class="stk"><button class="ib dx" data-k="shut" title="Đóng" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button><b class="ptt">Sticker</b><div class="stkt">${old.length?`<button class="pill" data-k="-1" aria-pressed="${KV_.tab<0}">Vừa dùng</button>`:''}${STK.map((g,i)=>`<button class="pill" data-k="${i}" aria-pressed="${KV_.tab===i}">${g[0]}</button>`).join('')}</div><div class="stkg">${l.map(i=>{const s=STKS.get(i);return `<button data-s="${i}" class="${s.w>s.h*1.5?'w':''}" title="${s.n}" aria-label="${s.n}"><img src="${stkPic(i)}" alt="" draggable="false"></button>`}).join('')}</div></div>`;
     const t=e.querySelector('.stkt [aria-pressed=true]'),b=t.parentElement;b.scrollLeft=t.offsetLeft-(b.clientWidth-t.offsetWidth)/2};
   draw();e.hidden=false;e.style.left=Math.max(8,Math.min(innerWidth-e.offsetWidth-8,r.left+r.width/2-e.offsetWidth/2))+'px';popY(e,r);
-  e.onclick=x=>{const b=x.target.closest('button');if(!b)return;if(b.dataset.s)return stkAdd(b.dataset.s);if(b.dataset.k==='shut')return closePop();KV_.tab=+b.dataset.k;draw()};
+  e.onclick=x=>{const b=x.target.closest('button');if(!b)return;if(b.dataset.s)return add(b.dataset.s);if(b.dataset.k==='shut')return closePop();KV_.tab=+b.dataset.k;draw()};
 }
+function stkUsed(id){T.stk=[id,...(T.stk||[]).filter(i=>i!==id)].slice(0,16);saveT()}
 function stkAdd(id){
   closePop();if(N.mode==='type'&&N.note&&!$('#rtbar').hidden)setMode('draw');const B=act,s=STKS.get(id);if(!B||!B.w||!s)return;
   const [cx,cy]=B.center(),k=Math.min(B.w,B.h)*(STK[1][1][id]?.125:.17)/118,w=(s.w+18)*k,h=(s.h+18)*k,old=B.list().filter(q=>q.k==='i'),fit=(v,m,z)=>Math.max(m/2,Math.min(z-m/2,v));
   let x=fit(cx,w,B.w),y=fit(cy,h,B.h);const free=(x,y)=>!old.some(({p})=>x+w/2>p[0]&&x-w/2<p[3]&&y+h/2>p[1]&&y-h/2<p[4]); // tìm chỗ trống quanh giữa màn hình, hết chỗ thì đặt lệch một chút
   const at=[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].map(([i,j])=>[fit(cx+i*w*1.05,w,B.w),fit(cy+j*h*1.05,h,B.h)]).find(q=>free(...q));if(at)[x,y]=at;else{x=fit(cx+old.length%5*w*.2,w,B.w);y=fit(cy+old.length%5*h*.2,h,B.h)}
-  T.stk=[id,...(T.stk||[]).filter(i=>i!==id)].slice(0,16);B.unsel();B.add([{k:'i',src:'stk_'+id,w:0,p:[r1(x-w/2),r1(y-h/2),0,r1(x+w/2),r1(y+h/2),0]}]);
+  stkUsed(id);B.unsel();B.add([{k:'i',src:'stk_'+id,w:0,p:[r1(x-w/2),r1(y-h/2),0,r1(x+w/2),r1(y+h/2),0]}]);
 }
