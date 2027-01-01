@@ -1,9 +1,9 @@
 // Trang Hôm nay: tiến độ, dòng thời gian, việc chính, việc cần làm, sắp tới, phân bổ thời gian, tổng kết ngày. Tổng kết tuần nằm cuối file.
 let dayR='d';
 const sv=i=>`<svg class="ic" aria-hidden="true"><use href="#i-${i}"/></svg>`;
-const todays=()=>{const T=today(),z=day(addD(T,1)).getTime(),a=day(T).getTime();return live('tasks').filter(t=>!t.ev&&(t.date===T||(!t.date&&t.due===T)||(t.done&&t.doneAt>=a&&t.doneAt<z)))};
+const todays=()=>{const T=today(),z=day(addD(T,1)).getTime(),a=day(T).getTime();return live('tasks').filter(t=>!t.ev&&!wtOn(t)&&(t.date===T||(!t.date&&t.due===T)||(t.done&&t.doneAt>=a&&t.doneAt<z)))};
 const evNext=()=>{const T=today(),n=nowMin(),z=addD(T,7);return live('tasks').filter(t=>t.ev&&t.date&&t.date>=T&&t.date<=z&&(t.date>T||t.start==null||t.start>n)).sort((a,b)=>a.date.localeCompare(b.date)||(a.start??-1)-(b.start??-1))};
-const topOf=()=>{const l=(rec(today()).top||[]).map(id=>D.tasks.get(id)).filter(t=>t&&!t.del);return l.length?{l,mine:true}:{l:openT().filter(t=>!t.date||t.date<=today()).sort((a,b)=>score(b)-score(a)).slice(0,3),mine:false}};
+const topOf=()=>{const l=(rec(today()).top||[]).map(id=>D.tasks.get(id)).filter(t=>t&&!t.del&&!wtOn(t));return l.length?{l,mine:true}:{l:openT().filter(t=>!t.date||t.date<=today()).sort((a,b)=>score(b)-score(a)).slice(0,3),mine:false}};
 const secHead=(t,x='')=>`<header><h2>${t}</h2>${x}</header>`;
 const stat=t=>`<button class="st s${prOf(t)}" data-a="st" title="Đổi trạng thái">${t.done?'Xong':t.pr?'Đang làm':'Cần làm'}</button>`;
 function row(t){
@@ -19,7 +19,7 @@ function renderDay(){
   $('#den').innerHTML=`<div class="enl"><span>Năng lượng của bạn lúc này</span>${enSeg(en)}</div>${en?`<p class="ensug"><b>Hợp với:</b> ${ENS.find(x=>x[0]===en)[2]}.${sug.length?` ${sug.map(t=>`<button class="lk" data-id="${esc(t.id)}" data-a="edit">${esc(t.t)}</button>`).join('')}`:' Chưa có việc nào loại này.'}</p>`:''}`;
   const L=leftovers(),old=openT().filter(t=>t.date&&t.date<T);
   $('#dask').hidden=!L.length;$('#dask').innerHTML=L.length?`<div><b>Còn ${L.length} việc chưa xong hôm nay</b><p>Bạn có muốn chuyển sang ngày mai không? App sẽ tìm giờ trống cho từng việc.</p><ul>${L.slice(0,4).map(t=>`<li>${esc(t.t)} <small>${dur(t.est)}</small></li>`).join('')}${L.length>4?`<li><small>và ${L.length-4} việc nữa</small></li>`:''}</ul></div><div class="acts"><button class="btn" data-a="keep">Để đó</button><button class="btn pri" data-a="late">Tìm giờ ngày mai</button></div>`:'';
-  const top=topOf();
+  wtDraw();const top=topOf();
   $('#dtop').innerHTML=secHead('Việc chính',!top.mine&&top.l.length?'<button class="lk" data-a="pin">Chọn các việc này</button>':'')+(top.l.length?`${top.mine?'':'<p class="hint">App gợi ý theo hạn và ưu tiên.</p>'}<ol>${top.l.map(t=>`<li class="${t.done?'done':''}" data-id="${esc(t.id)}">${check(t)}<button data-a="edit"><strong>${esc(t.t)}</strong><small>${dur(t.est)}${t.due?` · hạn ${rel(t.due)}`:''}${subN(t)?` · ${subTag(t)}`:''}</small></button>${t.done?'':`<button class="ib" data-a="focus" title="Tập trung" aria-label="Tập trung vào ${esc(t.t)}">${sv('go')}</button>`}</li>`).join('')}</ol>`:'<p class="empty">Bấm ngôi sao cạnh một việc để chọn, tối đa 3 việc.</p>');
   // dòng thời gian
   const day0=timed(T).sort((a,b)=>a.start-b.start||b.est-a.est),all=live('tasks').filter(t=>t.date===T&&t.start==null&&t.ev);let c=C.ws,o='',now=false;const N=()=>{if(!now){now=true;o+=`<li class="now"><time>${hm(n)}</time><span>Bây giờ</span></li>`}};
@@ -46,7 +46,7 @@ function timeBars(ds){
 let wkAt=null;
 function weekStat(m){
   const ds=Array.from({length:7},(_,i)=>addD(m,i)),z=addD(m,7),a=day(m).getTime(),b=day(z).getTime(),all=live('tasks').filter(t=>!t.ev),inW=d=>d&&d>=m&&d<z;
-  const done=all.filter(t=>t.done&&t.doneAt>=a&&t.doneAt<b),late=all.filter(t=>(t.dl||[]).some(inW)),plan=all.filter(t=>(inW(t.date)&&t.date<=today())||late.includes(t)),ok=plan.filter(t=>t.done&&t.doneAt<b);
+  const done=all.filter(t=>t.done&&t.doneAt>=a&&t.doneAt<b),late=all.filter(t=>(t.dl||[]).some(inW)),plan=all.filter(t=>!wtOn(t)&&(inW(t.date)&&t.date<=today())||late.includes(t)),ok=plan.filter(t=>t.done&&t.doneAt<b);
   const F=ds.map(focDay),tops=ds.flatMap(d=>(rec(d).top||[]).map(id=>D.tasks.get(id))).filter((t,i,l)=>t&&!t.del&&l.indexOf(t)===i),goals=rec('w'+m).goals||[];
   return {m,ds,done,late,plan,ok,pct:plan.length?Math.round(ok.length/plan.length*100):null,F,foc:F.reduce((s,x)=>s+x,0),by:ds.map(d=>done.filter(t=>iso(new Date(t.doneAt))===d).length),tops,goals};
 }
@@ -77,7 +77,7 @@ function goalEvents(el,redraw){
   el.addEventListener('change',e=>{const i=e.target.dataset.gi;if(i!=null)g(e.target.closest('[data-w]').dataset.w,l=>l[i].d=e.target.checked)});
   el.addEventListener('click',e=>{const b=e.target.closest('[data-gx]');if(b)g(b.closest('[data-w]').dataset.w,l=>l.splice(+b.dataset.gx,1))});
 }
-function star(t){const r=rec(today()),l=[...(r.top||[])].filter(id=>{const x=D.tasks.get(id);return x&&!x.del}),i=l.indexOf(t.id);if(i>=0)l.splice(i,1);else if(l.length>=3)return toast('Đã đủ 3 việc chính. Bỏ bớt một việc rồi chọn thêm nhé.');else l.push(t.id);r.top=l;save('days',r);renderDay()}
+function star(t){const r=rec(today()),l=[...(r.top||[])].filter(id=>{const x=D.tasks.get(id);return x&&!x.del&&!wtOn(x)}),i=l.indexOf(t.id);if(i>=0)l.splice(i,1);else if(l.length>=3)return toast('Đã đủ 3 việc chính. Bỏ bớt một việc rồi chọn thêm nhé.');else l.push(t.id);r.top=l;save('days',r);renderDay()}
 function initDay(){
   const p=$('#daypage');goalEvents(p,renderDay);goalEvents($('#wkdlg'),()=>{drawWeek();renderDay()});
   $('#dplan').onclick=()=>planDay();$('#dadd').innerHTML=$('#add').innerHTML.replace(/ id="new?\w*"| id="duet"/g,'');$('#dadd').t.placeholder='Thêm việc cho hôm nay';quickAdd($('#dadd'),today);
@@ -89,7 +89,7 @@ function initDay(){
     if(a==='rollall'){const l=openT().filter(t=>t.date&&t.date<today());return change(l,`Đã dời ${l.length} việc sang hôm nay`,t=>{t.date=today();t.start=null;wasDelayed(t)})}
     if(a==='pin'){const r=rec(today());r.top=topOf().l.map(t=>t.id);save('days',r);return renderDay()}if(a==='late')return askLate(leftovers());if(a==='keep'){const r=rec(today());r.keep=[...(r.keep||[]),...leftovers().map(t=>t.id)];save('days',r);return renderDay()}
     if(a==='urgent')return openUrgent();if(a==='gcal')return pullGoogle(true);if(a==='newev')return editTask(newTask({ev:true,date:today(),start:Math.min(1380,up15(nowMin())),est:60}));if(a==='week'){wkAt=monday(today());drawWeek();return $('#wkdlg').showModal()}if(a==='hours'){const f=$('#hform'),c=cfgOf();f.ws.value=hm(c.ws);f.we.value=hm(c.we);f.lu.checked=!!c.lu;return $('#hdlg').showModal()}
-    if(!t||subClick(e,t))return;if(a==='done')return toggleDone(t);if(a==='ap')return apOpen(t.id);if(a==='star')return star(t);if(a==='imp')return impFrom(t);if(a==='today')return change([t],`Đã chuyển "${t.t}" vào hôm nay`,t=>{t.date=today();t.start=null});if(a==='focus')return startFocus(t);if(a==='st')return change([t],'',t=>setPr(t,t.done?'0':t.pr?'2':'1'));if(a==='edit')editTask(t);
+    if(!t||subClick(e,t))return;if(a==='done')return toggleDone(t);if(a==='wasked')return wtAsked(t);if(a==='wgot')return wtGot(t);if(a==='ap')return apOpen(t.id);if(a==='star')return star(t);if(a==='imp')return impFrom(t);if(a==='today')return change([t],`Đã chuyển "${t.t}" vào hôm nay`,t=>{t.date=today();t.start=null});if(a==='focus')return startFocus(t);if(a==='st')return change([t],'',t=>setPr(t,t.done?'0':t.pr?'2':'1'));if(a==='edit')editTask(t);
   });
   $('#wkprev').onclick=()=>{wkAt=addD(wkAt,-7);drawWeek()};$('#wknext').onclick=()=>{wkAt=addD(wkAt,7);drawWeek()};$('#wkx').onclick=()=>$('#wkdlg').close();$('#hx').onclick=()=>$('#hdlg').close();
   $('#hform').onsubmit=e=>{e.preventDefault();const f=e.target,m=v=>{const [h,n]=v.split(':').map(Number);return h*60+n},a=m(f.ws.value||'08:00'),z=m(f.we.value||'22:00');if(z-a<60)return toast('Giờ kết thúc phải sau giờ bắt đầu ít nhất 1 giờ.');const r=rec('cfg');r.cfg={...cfgOf(),ws:a,we:z,lu:f.lu.checked?1:0};save('days',r);$('#hdlg').close();renderDay()};

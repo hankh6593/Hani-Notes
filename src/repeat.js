@@ -18,7 +18,7 @@ function rpFill(only){ // tạo các lượt còn thiếu, từ hôm nay tới h
   for(const r of only?[only]:rules()){const p=r.rp,m=by.get(r.id)||new Map;
     for(let d=p.from>T?p.from:T;d<=z&&(!p.end||d<=p.end);d=addD(d,1)){if(!rpHit(p,d))continue;const o=m.get(d);if(o&&!(o.del&&o.rx))continue;const t=rpTask(r,d,o);if(o)save('tasks',{...t,u:o.u});else save('tasks',{...t,u:p.v},true);m.set(d,t);n++}
     // Việc làm mỗi ngày: đã tới lượt mới thì bỏ lượt cũ chưa làm, để không dồn đống
-    if(rpDense(p)){const cur=[...m.keys()].filter(d=>d<=T&&rpHit(p,d)).sort().at(-1);for(const [d,t] of m)if(d<cur&&!t.del&&!t.done&&!t.ev&&!t.pr&&t.date<T){t.del=1;save('tasks',t);n++}}
+    if(rpDense(p)){const cur=[...m.keys()].filter(d=>d<=T&&rpHit(p,d)).sort().at(-1);for(const [d,t] of m)if(d<cur&&!t.del&&!t.done&&!t.ev&&!t.pr&&!t.wait&&t.date<T){t.del=1;save('tasks',t);n++}}
   }
   return n;
 }

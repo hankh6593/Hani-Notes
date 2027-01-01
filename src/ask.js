@@ -61,7 +61,7 @@ function askMeets(){
 function askMore(){
   const out=[],at=s=>day(s).getTime(),add=o=>{for(const x of cutText(o.x))out.push({k:'more',...o,x})};
   for(const t of live('tasks')){if(t.rid)continue;const c=t.c||t.u,p=t.plan&&D.plans.get(t.plan),a=t.date?at(t.date):t.due?at(t.due):c;
-    add({id:t.id,g:'task',t:t.t,w:t.ev?'Sự kiện':'Việc',a:Math.min(a,t.doneAt||a),z:Math.max(a,t.doneAt||a),d:[t.date&&'ngày '+vdate(at(t.date)),t.due&&'hạn '+vdate(at(t.due)),t.ev?'':t.done?'đã xong'+(t.doneAt?' '+vdate(t.doneAt):''):'chưa xong'].filter(Boolean).join(', '),x:[t.t,p&&!p.del?'Dự án: '+p.n:'',t.note||'',...(t.subs||[]).map(s=>'- '+s.t)].filter(Boolean).join('\n')})}
+    add({id:t.id,g:'task',t:t.t,w:t.ev?'Sự kiện':'Việc',a:Math.min(a,t.doneAt||a),z:Math.max(a,t.doneAt||a),d:[t.date&&'ngày '+vdate(at(t.date)),t.due&&'hạn '+vdate(at(t.due)),wtOn(t)&&`đang chờ ${t.wait.w} trả lời từ ngày ${vdate(at(t.wait.d))}`,t.ev?'':t.done?'đã xong'+(t.doneAt?' '+vdate(t.doneAt):''):'chưa xong'].filter(Boolean).join(', '),x:[t.t,p&&!p.del?'Dự án: '+p.n:'',t.note||'',...(t.subs||[]).map(s=>'- '+s.t)].filter(Boolean).join('\n')})}
   for(const r of live('days')){const one=(g,t,w,x,a=r.c)=>x&&x.trim()&&add({id:r.id,g,t,w,x,a,z:a,d:vdate(a)});
     if(r.cap?.x)one('cap',capLine(r.cap).slice(0,80)||'Ghi nhanh','Ghi nhanh',r.cap.x);
     if(r.note&&okDate(r.id))one('day',`Ghi lại ngày ${vdate(at(r.id))}`,'Tổng kết ngày',r.note,at(r.id));
