@@ -1,7 +1,7 @@
 /* ---- Mình có 3 phút: bấm nút ở đầu trang Hôm nay, app đưa đúng một thứ làm được ngay, khỏi phải nghĩ ----
    Ba loại thay phiên nhau: 't' việc nhỏ, 'b' mẩu sách đang đọc, 'w' năm từ vựng. Loại vừa đưa lần trước nhớ ở localStorage `baphut` (riêng từng máy), lần này tới loại kế tiếp.
    Không đếm giờ, không đếm số lần, không chuỗi ngày: người dùng đã từ chối mấy thứ đó. Chạy trên máy, không AI. */
-const M3={k:'',seen:new Set,cur:null,run:0},M3K=['t','b','w'],M3N=5;
+const M3={k:'',seen:new Set,cur:null,run:0},M3K=['t','b','w'],M3N=5,M3B=3;
 /* ---- Việc nhỏ: chắc chắn ngắn thì đứng trước, đoán theo tên thì đứng sau ---- */
 const M3Q=/^(goi|nhan|tra loi|rep|reply|email|mail|gui|hoi|xac nhan|dat|huy|thanh toan|chuyen khoan|chuyen tien|dong tien|nop|in|scan|chup|tai|dang ky|check|kiem tra|mua|nhac|tuoi|don|cam on)\b/;
 function m3Tasks(){
@@ -53,8 +53,8 @@ function m3Draw(top){
   else if(c.end)h=`<div class="m3end"><svg class="bun" aria-hidden="true"><use href="#i-bunny"/></svg><h2 id="m3h">Xong rồi!</h2><p>Vậy là đủ cho 3 phút này.</p></div>${m3Acts('<button class="btn pri" data-m3="shut">Đóng</button><button class="btn" data-m3="other">Thêm một cái nữa</button>')}`;
   else if(c.k==='t')h=m3Task(c);
   else if(c.k==='w'){while(c.i<c.q.length&&!(h=m3Word(c)))c.i++;if(!h){c.end=1;return m3Draw(true)}}
-  else h=`<small class="m3k">${icn('book')}${esc(c.sub)}</small><h2 id="m3h">${esc(c.title)}</h2><div class="m3t"></div>${m3Acts('<button class="btn pri" data-m3="read">Đọc xong rồi</button>',m3Other+'<button class="btn" data-m3="open">Đọc tiếp trong sách</button>')}`;
-  e.innerHTML=h;if(c?.k==='b'&&!c.end)c.draw(e.querySelector('.m3t'));if(top)$('#m3dlg').scrollTop=0;e.querySelector('.btn.pri')?.focus({preventScroll:true});
+  else h=`<small class="m3k">${icn('book')}Mẩu sách ${c.i+1} trên ${M3B}</small><p class="m3s" id="m3h">${esc(D.docs.get(c.d)?.t||'')}</p><div class="m3t">${btHtml(c.b)}</div>${m3Acts(`<button class="btn pri" data-m3="more">${c.i<M3B-1?'Đọc tiếp':'Đọc xong rồi'}</button>`,!c.i?m3Other:c.i<M3B-1?'<button class="btn" data-m3="read">Dừng ở đây</button>':'')}`;
+  e.innerHTML=h;if(c?.k==='b'&&!c.end)bhOn(e.querySelector('.m3t'));if(top)$('#m3dlg').scrollTop=0;e.querySelector('.btn.pri')?.focus({preventScroll:true});
 }
 function m3Grade(ok){ // từ tới lượt thì tính vào lịch ôn; quên thì từ nào cũng cho gặp lại sớm
   const c=M3.cur,x=c.q[c.i],r=D.days.get(x.id),p=r?.vo?.pr?.[x.k];if(p&&(x.due||!ok)){vGrade(p,ok?4:1);save('days',r);vocChanged()}
@@ -63,7 +63,7 @@ function m3Grade(ok){ // từ tới lượt thì tính vào lịch ôn; quên th
 function m3Act(a){
   const c=M3.cur,d=$('#m3dlg');if(a==='shut')return d.close();if(a==='other')return m3Next();if(!c)return;
   if(a==='show'){c.open=true;return m3Draw()}if(a==='yes'||a==='no')return m3Grade(a==='yes');
-  if(a==='edit'){d.close();return editTask(c.t)}if(a==='open'){d.close();return c.go()}if(a==='read')c.read();
+  if(a==='edit'){d.close();return editTask(c.t)}if(a==='more')return m3More();if(a==='read')m3Read(c);
   if(a==='done'){const t=D.tasks.get(c.t.id);if(t&&!t.del){if(c.ask)wtAsked(t);else if(c.i!=null){if(!t.subs?.[c.i]?.d)subTick(t,c.i)}else if(!t.done)toggleDone(t)}}
   c.end=1;m3Draw(true);
 }
@@ -72,5 +72,12 @@ function initThree(){
   $('#dthree').onclick=m3Open;$('#m3dlg').addEventListener('click',e=>{const s=e.target.closest('[data-vsay]');if(s)return vSpeak(s.dataset.vsay);const b=e.target.closest('[data-m3]');if(b)m3Act(b.dataset.m3)});
   $('#m3dlg').addEventListener('close',()=>{M3.run++;if(!$('#daypage').hidden)renderDay()});
 }
-/* ---- Mẩu sách: lấy từ cách cắt của phần đọc lướt thẻ ---- */
-async function m3Book(){return null}
+/* ---- Mẩu sách (cắt ở src/cards.js, mỗi mẩu chừng 1 phút): ba mẩu liền nhau của cuốn đang đọc. Đọc tới đâu nhớ chỗ tới đó ---- */
+async function m3Book(){
+  for(const d of btBooks().slice(0,5)){const id='b'+d.id;if(M3.seen.has(id))continue;const b=await btGet(d.id);if(b)return {id,d:d.id,b,i:0};M3.seen.add(id)}
+}
+const m3Read=c=>{const d=D.docs.get(c.d);if(d&&!d.del)btRead(d,c.b)};
+async function m3More(){ // đọc xong một mẩu, qua mẩu kế
+  const c=M3.cur,run=++M3.run;m3Read(c);c.i++;if(c.i<M3B){document.querySelectorAll('#m3b .btn').forEach(b=>b.disabled=true);const b=await btGet(c.d).catch(()=>null);if(run!==M3.run)return;if(b){c.b=b;return m3Draw(true)}}
+  c.end=1;m3Draw(true);
+}
