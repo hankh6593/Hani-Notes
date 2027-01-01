@@ -28,7 +28,7 @@ const BXS={
   week:()=>`Xong ${weekStat(monday(today())).done.length} việc`,
   sum:()=>rec(today()).note?'Đã ghi':'Chưa ghi gì'};
 function bxDraw(){ // gọi cuối renderDay, khi các khung đã vẽ xong
-  const off=bxOff(),seen=e=>!e.hidden&&!e.classList.contains('bxoff');
+  const off=bxOff(),seen=e=>!e.hidden&&!e.classList.contains('bxoff');if(o3On())off.delete('top'); // đang chỉ để ba việc thì phải thấy ba việc đó
   document.querySelectorAll('#daypage [data-bx]').forEach(e=>{const k=e.dataset.bx;e.classList.toggle('bxoff',off.has(k));
     if(e.tagName==='DETAILS'){e.hidden=e.querySelector('section').hidden;if(seen(e)){const s=e.querySelector('summary small'),h=BXS[k]();if(s._h!==h)s.innerHTML=s._h=h}}});
   const c=$('#dcols'),[a,,z]=c.children;c.classList.toggle('noline',![...a.children].some(seen));c.classList.toggle('noside',![...z.children].some(seen));

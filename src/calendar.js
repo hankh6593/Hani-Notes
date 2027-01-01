@@ -164,7 +164,7 @@ function quickAdd(f,date){
     const t=newTask({t:v,urgent:f.urgent.checked,due:f.due.value||null,est:s==null?est:Math.min(est,1440-s),date:s==null&&!rv?wa?null:date():T,start:s,...(wa?{wait:wtNew(wa)}:{})});f.wait.value='';
     if(rv){const r=rpSet(t,{f:rv==='k'?'w':rv,wd:rv==='k'?[1,2,3,4,5]:[day(T).getDay()],md:day(T).getDate()}),x=r.rp.from;f.t.value='';f.rp.value='';f.urgent.checked=false;f.due.value=f.start.value='';f.est.value='30';quickText(f);refresh();f.t.focus();return toast(`"${v}" sẽ lặp: ${rpText(r.rp)}, bắt đầu ${rel(x)}`,()=>rpUndoNew(r),['Sửa',()=>editTask(D.tasks.get(t.id))])}
     save('tasks',t);
-    f.t.value='';f.urgent.checked=false;f.due.value=f.start.value='';f.est.value='30';quickText(f);refresh();f.t.focus();if(fuAsk([t],`Đã thêm "${v}"`,()=>{t.del=1;save('tasks',t);refresh()}))return;if(s!=null)toast(`Đã xếp vào lịch hôm nay lúc ${hm(s)}.`);else if(wa)toast(`Đã thêm vào mục Đang chờ. Sau ${WTN} ngày chưa thấy gì, app nhắc bạn hỏi lại ${wa}.`)};
+    f.t.value='';f.urgent.checked=false;f.due.value=f.start.value='';f.est.value='30';quickText(f);refresh();f.t.focus();if(f.id==='dadd'&&o3Hid(t))return toast(`Đã cất "${v}" vào Kho việc.`,null,['Làm hôm nay',()=>star(D.tasks.get(t.id))]);if(fuAsk([t],`Đã thêm "${v}"`,()=>{t.del=1;save('tasks',t);refresh()}))return;if(s!=null)toast(`Đã xếp vào lịch hôm nay lúc ${hm(s)}.`);else if(wa)toast(`Đã thêm vào mục Đang chờ. Sau ${WTN} ngày chưa thấy gì, app nhắc bạn hỏi lại ${wa}.`)};
 }
 function initCal(){
   quickAdd($('#add'),()=>null);

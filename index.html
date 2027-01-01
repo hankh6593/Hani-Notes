@@ -700,6 +700,12 @@ b.bh{font-weight: 700}b.bh.v{font-weight: 600} /* dấu cách sau hai chấm là
 #bxrows>div{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#bxdlg h2{font-size:22px}
 @media(max-width:480px){#bxrows>div{grid-template-columns:1fr 1fr}#bxrows label .ic{display:none}#bxrows label{padding:6px 8px}}
 @media(min-width:761px) and (max-width:900px){#dhello h1{font-size:22px}}
+/* Chỉ để ba việc hôm nay (src/only.js) */
+#dlist .o3s{background:var(--field);border-radius:calc(20px*var(--k));padding:2px 14px!important;margin:0 0 8px!important}.o3s li{display:flex;gap:12px;align-items:center;min-height:54px}.o3s li+li{border-top:1px solid var(--line)}.o3s li.urgent .ck{border-color:var(--red)}.o3s li>button:not(.ck){flex:1;min-width:0;text-align:left;padding:7px 0}.o3s strong{display:block;font-weight:var(--w8);line-height:1.3;overflow-wrap:anywhere}.o3s small{font-size:14px;color:var(--mute)}.o3s small b{font-weight:var(--w7)}
+#dlist .o3k{margin-top:12px;border-radius:calc(20px*var(--k));box-shadow:0 0 0 1px var(--line);padding:0 12px}#dlist .o3k>summary{display:flex;align-items:center;gap:12px;min-height:58px;cursor:pointer;list-style:none;color:var(--ink);margin:0}.o3k>summary::-webkit-details-marker{display:none}.o3k>summary .ic{width:22px;height:22px;flex:none;color:var(--foc)}.o3k>summary span{font-weight:var(--w8);font-size:16px;line-height:1.3}.o3k>summary small{display:block;font-weight:var(--w6);font-size:14px;color:var(--mute)}.o3k[open]{padding-bottom:10px}
+.o3f{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}.o3f p{margin:0;flex:1 1 220px}
+#o3dlg{width:min(560px,calc(100vw - 24px))}#o3h{margin:0 0 4px;padding-right:48px;font-size:24px;line-height:1.25}#o3l{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}#o3l label{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 14px;border-radius:calc(18px*var(--k));background:var(--field);cursor:pointer}#o3l label:has(:checked){box-shadow:inset 0 0 0 2px var(--acc)}#o3l label.off{opacity:.6}#o3l input{width:22px;height:22px;flex:none;accent-color:var(--acc)}#o3l b{display:block;font-weight:var(--w8);line-height:1.3;overflow-wrap:anywhere}#o3l small{font-size:14px;color:var(--mute)}#o3a{margin-top:6px;min-height:44px}
+#o3dlg .acts{position:sticky;bottom:-22px;margin:10px -22px -22px;padding:12px 22px 18px;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}#o3m{margin:0;flex:1 1 180px;font-size:15px;color:var(--mute)}#o3dlg .acts .btn{min-height:48px;padding:0 20px}@media(max-width:480px){#o3dlg .acts .btn{flex:1 1 100%}}
 
 /* ---- Giao diện Chuyên nghiệp: chỉ đổi biến màu, độ bo góc (--k), độ đậm chữ (--w…) và vài chỗ riêng.
    Bo góc và độ đậm trong style.css được build.mjs đổi sang biến, nên phần mới thêm vào app tự ăn theo ---- */
@@ -749,7 +755,7 @@ b.bh{font-weight: 700}b.bh.v{font-weight: 600} /* dấu cách sau hai chấm là
  <header id="dhead"><div id="dhello"></div><div id="dnum" data-bx="num"></div><div id="dgo"><button class="btn" id="dthree" data-bx="three">Mình có 3 phút</button><button class="btn pri" id="dplan">Lên kế hoạch ngày</button></div><button class="ib" id="dbx" title="Chọn khung ẩn, hiện" aria-label="Chọn khung ẩn, hiện trên trang Hôm nay"><svg class="ic" aria-hidden="true"><use href="#i-tune"/></svg></button></header>
  <section id="dwask" hidden></section><section id="dask" hidden></section><button id="dinbox" data-bx="inbox" hidden></button>
  <div id="dcols"><div><section id="dline" data-bx="line"></section></div>
- <div><section id="dtop" data-bx="top"></section><section id="dtasks" data-bx="tasks"><header><h2>Việc cần làm</h2></header><form id="dadd" class="quick"></form><div id="dlist"></div></section></div>
+ <div><section id="dtop" data-bx="top"></section><section id="dtasks" data-bx="tasks"><header><h2>Việc cần làm</h2><button class="lk" id="do3" hidden></button></header><form id="dadd" class="quick"></form><div id="dlist"></div></section></div>
  <div id="dside"><details class="bx" data-bx="wait"><section id="dwait" hidden></section></details><details class="bx" data-bx="up"><section id="dup"></section></details><details class="bx" data-bx="count"><section id="dcount"></section></details><details class="bx" data-bx="read"><section id="dread" hidden></section></details><details class="bx" data-bx="book"><section id="dbook" hidden></section></details><details class="bx" data-bx="en"><section id="den"></section></details><details class="bx" data-bx="time"><section id="dtime"></section></details><details class="bx" data-bx="week"><section id="dweek"></section></details><details class="bx" data-bx="sum"><section id="dref"><p id="dsum"></p><textarea id="dnote" placeholder="Hôm nay điều gì ổn, điều gì muốn làm khác đi?" aria-label="Ghi lại về hôm nay"></textarea></section></details></div></div>
  <button id="dbx2"><svg class="ic" aria-hidden="true"><use href="#i-tune"/></svg>Chọn khung ẩn, hiện</button>
 </div></main>
@@ -1447,7 +1453,7 @@ function quickAdd(f,date){
     const t=newTask({t:v,urgent:f.urgent.checked,due:f.due.value||null,est:s==null?est:Math.min(est,1440-s),date:s==null&&!rv?wa?null:date():T,start:s,...(wa?{wait:wtNew(wa)}:{})});f.wait.value='';
     if(rv){const r=rpSet(t,{f:rv==='k'?'w':rv,wd:rv==='k'?[1,2,3,4,5]:[day(T).getDay()],md:day(T).getDate()}),x=r.rp.from;f.t.value='';f.rp.value='';f.urgent.checked=false;f.due.value=f.start.value='';f.est.value='30';quickText(f);refresh();f.t.focus();return toast(`"${v}" sẽ lặp: ${rpText(r.rp)}, bắt đầu ${rel(x)}`,()=>rpUndoNew(r),['Sửa',()=>editTask(D.tasks.get(t.id))])}
     save('tasks',t);
-    f.t.value='';f.urgent.checked=false;f.due.value=f.start.value='';f.est.value='30';quickText(f);refresh();f.t.focus();if(fuAsk([t],`Đã thêm "${v}"`,()=>{t.del=1;save('tasks',t);refresh()}))return;if(s!=null)toast(`Đã xếp vào lịch hôm nay lúc ${hm(s)}.`);else if(wa)toast(`Đã thêm vào mục Đang chờ. Sau ${WTN} ngày chưa thấy gì, app nhắc bạn hỏi lại ${wa}.`)};
+    f.t.value='';f.urgent.checked=false;f.due.value=f.start.value='';f.est.value='30';quickText(f);refresh();f.t.focus();if(f.id==='dadd'&&o3Hid(t))return toast(`Đã cất "${v}" vào Kho việc.`,null,['Làm hôm nay',()=>star(D.tasks.get(t.id))]);if(fuAsk([t],`Đã thêm "${v}"`,()=>{t.del=1;save('tasks',t);refresh()}))return;if(s!=null)toast(`Đã xếp vào lịch hôm nay lúc ${hm(s)}.`);else if(wa)toast(`Đã thêm vào mục Đang chờ. Sau ${WTN} ngày chưa thấy gì, app nhắc bạn hỏi lại ${wa}.`)};
 }
 function initCal(){
   quickAdd($('#add'),()=>null);
@@ -4555,7 +4561,7 @@ function why(t,d,en){
   if(rec(d).top?.includes(t.id))w.push('bạn đã chọn là việc chính');if(enOf(t)===en)w.push(`hợp lúc năng lượng ${enName(en).toLowerCase()}`);return w.filter(Boolean).slice(0,3).join(', ')||'còn giờ trống';
 }
 const CAP={h:420,m:300,l:180},EORD={h:'hml',m:'mlh',l:'lmh'};
-function candidates(d){const T=today(),now=nowMin();return openT().filter(t=>t.date===d?t.start==null||(d===T&&t.start+t.est<=now):!t.date||t.date<d).sort((a,b)=>score(b,d)-score(a,d)||a.est-b.est)}
+function candidates(d){const T=today(),now=nowMin();return openT().filter(t=>!(d===T&&o3Hid(t))&&(t.date===d?t.start==null||(d===T&&t.start+t.est<=now):!t.date||t.date<d)).sort((a,b)=>score(b,d)-score(a,d)||a.est-b.est)}
 function propose(d,en,order){
   const all=candidates(d),skip=new Set(all.map(t=>t.id)),busy=busyOn(d,skip),a=fromOf(d),z=cfgOf().we;let sum=timed(d).filter(t=>!skip.has(t.id)&&!t.ev&&!t.done&&t.start+t.est>a).reduce((s,t)=>s+t.est,0);
   const must=t=>score(t,d)>=100,pick=[],rest=[];for(const t of all)if(must(t)||sum+t.est<=CAP[en]){pick.push(t);sum+=t.est}else rest.push(t);
@@ -4606,7 +4612,7 @@ function askClash(e){
   const l=clashOf(e);if(!l.length)return false;const {rows,no}=moveRows(l,e.date);for(const r of rows)r.why=`đang ở ${hm(D.tasks.get(r.id).start)}, vướng "${e.t}"`;
   PP={mode:'clash',d:e.date,rows,no,msg:`"${e.t}" ${rel(e.date)} lúc ${hm(e.start)}–${hm(e.start+e.est)} trùng ${l.length} việc. App tìm giờ mới cho các việc đó, việc khác giữ nguyên.`};drawPlan();if(!$('#plandlg').open)$('#plandlg').showModal();return true;
 }
-function leftovers(){const T=today(),n=nowMin(),k=rec(T).keep||[];return n<Math.max(960,cfgOf().we-240)?[]:openT().filter(t=>!k.includes(t.id)&&(t.date===T?t.start==null||t.start+t.est<=n:!t.date&&t.due===T)&&!rpNext(t)).sort((a,b)=>score(b)-score(a))}
+function leftovers(){const T=today(),n=nowMin(),k=rec(T).keep||[];return n<Math.max(960,cfgOf().we-240)?[]:openT().filter(t=>!k.includes(t.id)&&!o3Hid(t)&&(t.date===T?t.start==null||t.start+t.est<=n:!t.date&&t.due===T)&&!rpNext(t)).sort((a,b)=>score(b)-score(a))}
 function askLate(ts){const {rows,no}=moveRows(ts,addD(today(),1));for(const r of rows)r.why=why(D.tasks.get(r.id),today(),'');PP={mode:'late',d:addD(today(),1),rows,no,msg:'App đã tìm giờ trống cho từng việc. Bạn sửa lại giờ nếu muốn.'};drawPlan();$('#plandlg').showModal()}
 /* ---- Nhờ Claude: chép danh sách ra, dán câu trả lời về. Mỗi dòng: số | ngày | giờ | phút | tên | lý do ---- */
 let OUT=[];
@@ -4796,7 +4802,7 @@ const BXS={
   week:()=>`Xong ${weekStat(monday(today())).done.length} việc`,
   sum:()=>rec(today()).note?'Đã ghi':'Chưa ghi gì'};
 function bxDraw(){ // gọi cuối renderDay, khi các khung đã vẽ xong
-  const off=bxOff(),seen=e=>!e.hidden&&!e.classList.contains('bxoff');
+  const off=bxOff(),seen=e=>!e.hidden&&!e.classList.contains('bxoff');if(o3On())off.delete('top'); // đang chỉ để ba việc thì phải thấy ba việc đó
   document.querySelectorAll('#daypage [data-bx]').forEach(e=>{const k=e.dataset.bx;e.classList.toggle('bxoff',off.has(k));
     if(e.tagName==='DETAILS'){e.hidden=e.querySelector('section').hidden;if(seen(e)){const s=e.querySelector('summary small'),h=BXS[k]();if(s._h!==h)s.innerHTML=s._h=h}}});
   const c=$('#dcols'),[a,,z]=c.children;c.classList.toggle('noline',![...a.children].some(seen));c.classList.toggle('noside',![...z.children].some(seen));
@@ -4821,6 +4827,56 @@ function initBoxes(){
   $('#bxall').onclick=()=>{if(RD.nobite){RD.nobite=false;saveRD()}const r=rec('khung');r.off=[];save('days',r);renderDay();bxRows();$('#bxok').focus()};
 }
 
+/* ---- Chỉ để ba việc hôm nay: bấm một nút ở khung Việc cần làm, chọn tối đa ba việc, phần còn lại cất vào Kho việc ----
+   Chỉ là cách hiện, không đụng tới việc nào: bản ghi của ngày trong D.days có o3:1, ba việc chọn nằm ở `top` (chính là Việc chính). Sang ngày mới thì bản ghi khác nên mọi việc tự hiện lại.
+   Kho nằm gập ngay trong khung Việc cần làm, cố ý KHÔNG hiện số đếm. Việc tới hạn hôm nay, ngày mai hoặc đã quá hạn không bị cất (o3Soon); việc có giờ hẹn vẫn ở Lịch trình, khung đó đang ẩn thì cũng hiện ở đây.
+   Phần mới nào ở trang Hôm nay có liệt kê hay đếm việc thì bỏ qua việc có o3Hid(t). Chạy trên máy, không AI. */
+const O3N=3,O3={ids:new Set,all:false,more:false};
+const o3On=()=>!!rec(today()).o3,o3Pool=()=>{const T=today();return openT().filter(t=>!t.date||t.date<=T)};
+const o3Due=t=>!!t.due&&t.due<=addD(today(),1),o3Timed=t=>t.date===today()&&t.start!=null;
+const o3Hid=t=>o3On()&&!(rec(today()).top||[]).includes(t.id)&&!o3Due(t)&&!o3Timed(t);
+function o3Soon(){ // việc không được chọn nhưng phải cho thấy: hạn hôm nay, hạn mai, rồi tới quá hạn (mới nhất trước)
+  const T=today(),top=rec(T).top||[],k=t=>t.due===T?0:t.due>T?1:2,due=o3Pool().filter(t=>o3Due(t)&&!top.includes(t.id)).sort((a,b)=>k(a)-k(b)||b.due.localeCompare(a.due)||score(b)-score(a));
+  const at=bxOff().has('line')?live('tasks').filter(t=>t.date===T&&!t.done&&!wtOn(t)&&!top.includes(t.id)&&!due.includes(t)&&(t.ev?t.start==null||t.start+t.est>nowMin():t.start!=null)).sort((a,b)=>(a.start??-1)-(b.start??-1)):[];
+  return {at,due};
+}
+function o3List({old,op,un,dn},body){ // phần dưới ô thêm việc khi đang chỉ để ba việc
+  const {at,due}=o3Soon(),T=today(),l=O3.more?due:due.slice(0,3),li=t=>`<li class="${high(t)?'urgent':''}" data-id="${esc(t.id)}">${t.ev?'':check(t)}<button data-a="edit"><strong>${esc(t.t)}</strong><small>${[o3Timed(t)?hm(t.start):t.ev&&'Cả ngày',t.due&&!t.ev&&o3Due(t)&&(t.due<T?`<b class="late">Quá hạn từ ${rel(t.due)}</b>`:`<b>Hạn ${rel(t.due)}</b>`)].filter(Boolean).join(' · ')}</small></button></li>`;
+  const top=rec(T).top||[],f=x=>x.filter(t=>!top.includes(t.id)&&!due.includes(t)),r={old:f(old),op:f(op),un:f(un),dn:f(dn)};
+  return (at.length?`<h3>Có hẹn hôm nay</h3><ul class="o3s">${at.map(li).join('')}</ul>`:'')+(due.length?`<h3>Sắp tới hạn nên vẫn để đây</h3><ul class="o3s">${l.map(li).join('')}</ul>${l.length<due.length?'<button class="lk" data-a="o3more">Xem thêm việc gần hạn</button>':''}`:'')+
+   `<details class="o3k" ${cal.showKho?'open':''}><summary>${sv('book')}<span>Kho việc<small>Việc đã cất vẫn còn nguyên, chạm để mở</small></span></summary>${r.old.length+r.op.length+r.un.length+r.dn.length?body(r):'<p class="empty">Kho đang trống.</p>'}</details>`;
+}
+/* Nút ở đầu khung Việc cần làm: ít việc thì không cần nên tự ẩn */
+function o3Btn(){const b=$('#do3'),on=o3On();b.hidden=!on&&o3Pool().length<=O3N;b.dataset.a=on?'o3off':'o3';b.textContent=on?'Hiện lại hết':'Chỉ để ba việc'}
+const o3Fin=l=>o3On()&&l.length&&l.every(t=>t.done)?'<div class="o3f"><p><b>Xong hết việc đã chọn rồi!</b> Nghỉ được rồi, còn sức thì lấy thêm.</p><button class="btn" data-a="o3">Chọn thêm việc</button></div>':'';
+/* ---- Bảng chọn ba việc ---- */
+function o3Open(){
+  const T=today(),on=o3On(),p=o3Pool(),mine=(rec(T).top||[]).filter(id=>p.some(t=>t.id===id));if(!p.length)return toast('Không còn việc nào để chọn.');
+  O3.ids=new Set(mine.length||on?mine.slice(0,O3N):topOf().l.map(t=>t.id));O3.all=false;
+  O3.l=p.sort((a,b)=>O3.ids.has(b.id)-O3.ids.has(a.id)||score(b)-score(a)).map(t=>t.id); // giữ nguyên thứ tự lúc đang chọn
+  o3Draw();$('#o3dlg').showModal();$('#o3dlg').scrollTop=0;
+}
+function o3Draw(){
+  const full=O3.ids.size>=O3N,l=O3.l.map(id=>D.tasks.get(id)).filter(t=>t&&!t.del&&!t.done),v=O3.all?l:l.slice(0,8);
+  $('#o3l').innerHTML=v.map(t=>{const on=O3.ids.has(t.id);return `<li><label class="${!on&&full?'off':''}"><input type="checkbox" data-o3="${esc(t.id)}" ${on?'checked':''}><span><b>${esc(t.t)}</b><small>${[o3Timed(t)&&hm(t.start),t.due&&(t.due<today()?`quá hạn từ ${rel(t.due)}`:`hạn ${rel(t.due)}`),dur(t.est)].filter(Boolean).join(' · ')}</small></span></label></li>`}).join('');
+  $('#o3a').hidden=v.length===l.length;$('#o3ok').disabled=!O3.ids.size;$('#o3m').textContent=full?'Đủ ba việc rồi. Muốn đổi thì bỏ chọn một việc.':'Chọn một, hai hoặc ba việc.';
+}
+function o3Set(f,msg){ // đổi bản ghi của hôm nay, có hoàn tác
+  const T=today(),r=rec(T),old=[r.top,r.o3];f(r);save('days',r);renderDay();
+  toast(msg,()=>{const r=rec(T);[r.top,r.o3]=old;save('days',r);renderDay()});
+}
+function o3Save(){
+  $('#o3dlg').close();const was=o3On();cal.showKho=false;O3.more=false;
+  o3Set(r=>{r.top=[...(r.top||[]).filter(id=>{const t=D.tasks.get(id);return t&&!t.del&&t.done}),...O3.l.filter(id=>{const t=D.tasks.get(id);return O3.ids.has(id)&&t&&!t.del&&!t.done})];r.o3=1},was?'Đã đổi việc chính hôm nay.':'Phần còn lại đã nằm trong Kho việc.');
+  $('#dtop').scrollIntoView({block:'nearest'});
+}
+const o3Off=()=>o3Set(r=>{r.o3=0},'Mọi việc đã hiện lại.');
+function initOnly(){
+  document.body.insertAdjacentHTML('beforeend',`<dialog id="o3dlg" aria-labelledby="o3h"><h2 id="o3h">Hôm nay làm ba việc nào?</h2><p class="hint">Phần còn lại cất vào Kho việc, mai tự hiện lại. Việc có giờ hẹn và việc sắp tới hạn vẫn để bạn thấy.</p><ul id="o3l"></ul><button type="button" class="lk" id="o3a">Xem thêm việc khác</button><div class="acts"><p id="o3m" role="status"></p><button type="button" class="btn pri" id="o3ok">Cất phần còn lại</button></div></dialog>`);
+  $('#o3l').onchange=e=>{const id=e.target.dataset.o3;if(!id)return;if(!e.target.checked)O3.ids.delete(id);else if(O3.ids.size<O3N)O3.ids.add(id);o3Draw();document.querySelector(`[data-o3="${CSS.escape(id)}"]`)?.focus()};
+  $('#o3a').onclick=()=>{O3.all=true;o3Draw()};$('#o3ok').onclick=o3Save;
+}
+
 // Trang Hôm nay: tiến độ, dòng thời gian, việc chính, việc cần làm, sắp tới, phân bổ thời gian, tổng kết ngày. Tổng kết tuần nằm cuối file.
 let dayR='d';
 const sv=i=>`<svg class="ic" aria-hidden="true"><use href="#i-${i}"/></svg>`;
@@ -4835,16 +4891,16 @@ function row(t){
   return `<li class="task ${hue(t)} ${high(t)?'urgent':''} ${t.done?'done':''}" data-id="${esc(t.id)}">${check(t)}<button class="body" data-a="edit"><span>${esc(t.t)}</span><small>${t.start!=null&&t.date===today()?`<b>${hm(t.start)}</b>`:''}${chips(t)}</small></button>${subBtn(t)}${stat(t)}${t.done?`<button class="ib cup ${impOf(t.id)?'on':''}" data-a="imp" title="Ghi thành tích" aria-label="Ghi thành tích ${esc(t.t)}">${sv('cup')}</button>`:`<button class="ib star ${top?'on':''}" data-a="star" aria-pressed="${top}" title="Việc chính hôm nay" aria-label="Chọn làm việc chính">${sv('star')}</button><button class="ib" data-a="focus" title="Tập trung" aria-label="Tập trung vào ${esc(t.t)}">${sv('go')}</button>`}${subBox(t)}</li>`;
 }
 function renderDay(){
-  if($('#daypage').hidden)return;const T=today(),d=new Date,n=nowMin(),R=rec(T),C=cfgOf(),ts=todays(),done=ts.filter(t=>t.done).length,pc=ts.length?Math.round(done/ts.length*100):0,up=evNext(),h=d.getHours();
+  if($('#daypage').hidden)return;const T=today(),d=new Date,n=nowMin(),R=rec(T),C=cfgOf(),ts=todays(),O=o3On(),cn=O?[...new Set([...topOf().l,...ts.filter(t=>t.done)])]:ts,done=cn.filter(t=>t.done).length,pc=cn.length?Math.round(done/cn.length*100):0,up=evNext(),h=d.getHours();
   const [g,e]=h<11?['Chào buổi sáng!','☀️']:h<14?['Chào buổi trưa!','🌤️']:h<18?['Chào buổi chiều!','🌤️']:['Chào buổi tối!','🌙'];
   $('#dhello').innerHTML=`<div><h1>${g} <span aria-hidden="true">${e}</span></h1><p>${['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][d.getDay()]}, ${d.getDate()} tháng ${d.getMonth()+1}</p></div>`;
-  $('#dnum').innerHTML=`<p><b>${pc}%</b><span><b>${done}/${ts.length}</b> việc đã xong</span><span>tập trung <b>${dur(focDay(T))}</b></span></p><div class="pbar" role="progressbar" aria-label="Tiến độ hôm nay" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div>`;
-  const en=R.en||'',sug=en?openT().filter(t=>enOf(t)===en&&(!t.date||t.date<=T)).sort((a,b)=>score(b)-score(a)).slice(0,3):[];
+  $('#dnum').innerHTML=`<p><b>${pc}%</b><span><b>${done}/${cn.length}</b> việc đã xong</span><span>tập trung <b>${dur(focDay(T))}</b></span></p><div class="pbar" role="progressbar" aria-label="Tiến độ hôm nay" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div>`;
+  const en=R.en||'',sug=en?openT().filter(t=>enOf(t)===en&&!o3Hid(t)&&(!t.date||t.date<=T)).sort((a,b)=>score(b)-score(a)).slice(0,3):[];
   $('#den').innerHTML=`${enSeg(en)}${en?`<p class="ensug"><b>Hợp với:</b> ${ENS.find(x=>x[0]===en)[2]}.${sug.length?` ${sug.map(t=>`<button class="lk" data-id="${esc(t.id)}" data-a="edit">${esc(t.t)}</button>`).join('')}`:' Chưa có việc nào loại này.'}</p>`:''}`;
   const L=leftovers(),old=openT().filter(t=>t.date&&t.date<T);
   $('#dask').hidden=!L.length;$('#dask').innerHTML=L.length?`<div><b>Còn ${L.length} việc chưa xong hôm nay</b><p>Bạn có muốn chuyển sang ngày mai không? App sẽ tìm giờ trống cho từng việc.</p><ul>${L.slice(0,4).map(t=>`<li>${esc(t.t)} <small>${dur(t.est)}</small></li>`).join('')}${L.length>4?`<li><small>và ${L.length-4} việc nữa</small></li>`:''}</ul></div><div class="acts"><button class="btn" data-a="keep">Để đó</button><button class="btn pri" data-a="late">Tìm giờ ngày mai</button></div>`:'';
   wtDraw();cdDraw();glDay();btDraw();const top=topOf();
-  $('#dtop').innerHTML=secHead('Việc chính',!top.mine&&top.l.length?'<button class="lk" data-a="pin">Chọn các việc này</button>':'')+(top.l.length?`${top.mine?'':'<p class="hint">App gợi ý theo hạn và ưu tiên.</p>'}<ol>${top.l.map(t=>`<li class="${t.done?'done':''}" data-id="${esc(t.id)}">${check(t)}<button data-a="edit"><strong>${esc(t.t)}</strong><small>${dur(t.est)}${t.due?` · hạn ${rel(t.due)}`:''}${subN(t)?` · ${subTag(t)}`:''}</small></button>${t.done?'':`<button class="ib" data-a="focus" title="Tập trung" aria-label="Tập trung vào ${esc(t.t)}">${sv('go')}</button>`}</li>`).join('')}</ol>`:'<p class="empty">Bấm ngôi sao cạnh một việc để chọn, tối đa 3 việc.</p>');
+  $('#dtop').innerHTML=secHead('Việc chính',O?'<button class="lk" data-a="o3">Đổi việc</button>':!top.mine&&top.l.length?'<button class="lk" data-a="pin">Chọn các việc này</button>':'')+(top.l.length?`${top.mine?'':'<p class="hint">App gợi ý theo hạn và ưu tiên.</p>'}<ol>${top.l.map(t=>`<li class="${t.done?'done':''}" data-id="${esc(t.id)}">${check(t)}<button data-a="edit"><strong>${esc(t.t)}</strong><small>${dur(t.est)}${t.due?` · hạn ${rel(t.due)}`:''}${subN(t)?` · ${subTag(t)}`:''}</small></button>${t.done?'':`<button class="ib" data-a="focus" title="Tập trung" aria-label="Tập trung vào ${esc(t.t)}">${sv('go')}</button>`}</li>`).join('')}</ol>${o3Fin(top.l)}`:'<p class="empty">Bấm ngôi sao cạnh một việc để chọn, tối đa 3 việc.</p>');
   // dòng thời gian
   const day0=timed(T).sort((a,b)=>a.start-b.start||b.est-a.est),all=live('tasks').filter(t=>t.date===T&&t.start==null&&t.ev);let c=C.ws,o='',now=false;const N=()=>{if(!now){now=true;o+=`<li class="now"><time>${hm(n)}</time><span>Bây giờ</span></li>`}};
   const gap=(a,b)=>{if(n>=a&&n<b){if(n-a>=30)o+=`<li class="gap past"><time>${hm(a)}</time><span>Trống ${dur(n-a)}</span></li>`;N();a=up15(n)}else if(n<a)N();if(b-a>=30)o+=b<=n?`<li class="gap past"><time>${hm(a)}</time><span>Trống ${dur(b-a)}</span></li>`:`<li class="gap"><time>${hm(a)}</time><button data-gap="${a}" data-len="${b-a}">Trống ${dur(b-a)}<span>${sv('plus')}</span></button></li>`};
@@ -4853,13 +4909,14 @@ function renderDay(){
   $('#dline').innerHTML=secHead('Lịch trình hôm nay','<button class="lk" data-a="urgent">Có việc đột xuất</button>')+all.map(t=>`<p class="alld" data-id="${esc(t.id)}"><button data-a="edit">Cả ngày: ${esc(t.t)}</button></p>`).join('')+`<ol>${o}</ol>`;
   const op=ts.filter(t=>!t.done).sort((a,b)=>score(b)-score(a)),dn=ts.filter(t=>t.done).sort((a,b)=>b.doneAt-a.doneAt);
   const un=openT().filter(t=>!t.date&&!ts.includes(t)).sort((a,b)=>score(b)-score(a)).slice(0,30);
-  const kp=subKeep();$('#dlist').innerHTML=(old.length?`<h3>Còn từ hôm trước <button class="lk" data-a="rollall">Chuyển về hôm nay</button></h3><ul>${old.map(row).join('')}</ul>`:'')+(op.length?`${old.length?'<h3>Hôm nay</h3>':''}<ul>${op.map(row).join('')}</ul>`:`<p class="empty">${dn.length?'Hôm nay xong hết rồi!':'Chưa có việc nào cho hôm nay. Thêm ở ô phía trên, hoặc bấm Lên kế hoạch để lấy từ danh sách.'}</p>`)+(un.length?`<details class="un" ${cal.showUn?'open':''}><summary>Chưa xếp lịch (${un.length})</summary><ul>${un.map(t=>row(t).replace(stat(t),'<button class="st" data-a="today">Hôm nay</button>')).join('')}</ul></details>`:'')+(dn.length?`<details ${cal.showDone2?'open':''}><summary>Đã xong (${dn.length})</summary><ul>${dn.map(row).join('')}</ul></details>`:'');
-  const dt=$('#dlist details:not(.un)'),du=$('#dlist .un');if(dt)dt.ontoggle=()=>cal.showDone2=dt.open;if(du)du.ontoggle=()=>cal.showUn=du.open;kp();
+  const kp=subKeep(),ct=n=>O?'':` (${n})`,body=({old,op,un,dn})=>(old.length?`<h3>Còn từ hôm trước <button class="lk" data-a="rollall">Chuyển về hôm nay</button></h3><ul>${old.map(row).join('')}</ul>`:'')+(op.length?`${old.length?'<h3>Hôm nay</h3>':''}<ul>${op.map(row).join('')}</ul>`:O?'':`<p class="empty">${dn.length?'Hôm nay xong hết rồi!':'Chưa có việc nào cho hôm nay. Thêm ở ô phía trên, hoặc bấm Lên kế hoạch để lấy từ danh sách.'}</p>`)+(un.length?`<details class="un" ${cal.showUn?'open':''}><summary>Chưa xếp lịch${ct(un.length)}</summary><ul>${un.map(t=>row(t).replace(stat(t),'<button class="st" data-a="today">Hôm nay</button>')).join('')}</ul></details>`:'')+(dn.length?`<details ${cal.showDone2?'open':''}><summary>Đã xong${ct(dn.length)}</summary><ul>${dn.map(row).join('')}</ul></details>`:'');
+  const li={old,op,un,dn};$('#dlist').innerHTML=O?o3List(li,body):body(li);o3Btn();
+  const dt=$('#dlist details:not(.un):not(.o3k)'),du=$('#dlist .un'),dk=$('#dlist .o3k');if(dk)dk.ontoggle=()=>cal.showKho=dk.open;if(dt)dt.ontoggle=()=>cal.showDone2=dt.open;if(du)du.ontoggle=()=>cal.showUn=du.open;kp();
   $('#dup').innerHTML=bxHead(`${mailStale()?'<button class="lk" data-a="gcal">Cập nhật Google Lịch</button>':''}<button class="lk" data-a="newev">Thêm sự kiện</button>`)+(up.length?`<ul class="ups">${up.filter((t,i)=>!t.rid||up.findIndex(x=>x.rid===t.rid)===i).slice(0,5).map(t=>`<li data-id="${esc(t.id)}"><button data-a="edit"><time>${t.date===T?'Hôm nay':t.date===addD(T,1)?'Mai':rel(t.date)}${t.start!=null?` ${hm(t.start)}`:''}</time><strong>${esc(t.t)}</strong></button>${apBtn(t,'ib apd')}</li>`).join('')}</ul>`:'<p class="empty">Không có sự kiện nào trong 7 ngày tới.</p>');
   $('#dtime').innerHTML=bxHead(`<div class="seg">${[['d','Hôm nay'],['w','Tuần này']].map(([k,v])=>`<button data-dr="${k}" aria-pressed="${dayR===k}">${v}</button>`).join('')}</div>`)+timeBars(dayR==='d'?[T]:Array.from({length:7},(_,i)=>addD(monday(T),i)))+`<button class="lk" data-a="hours">Ngày của bạn: ${hm(C.ws)} – ${hm(C.we)}</button>`;
   const w=weekStat(monday(T)),wd=d.getDay();
   if(!$('#dweek .newg input')?.value)$('#dweek').innerHTML=`<p>Xong <b>${w.done.length}</b> việc, tập trung <b>${dur(w.foc)}</b>.${wd===0||wd===6?' Cuối tuần rồi, xem lại một chút nhé.':''}</p>${goalList(w)}<button class="btn ${wd===0||wd===6?'pri':''}" data-a="week">Tổng kết tuần</button>`;
-  const dl=live('tasks').filter(t=>t.dl?.includes(T)).length;$('#dsum').textContent=ts.length||focDay(T)?`Bạn đã xong ${done}/${ts.length} việc, tập trung ${dur(focDay(T))}${dl?`, dời ${dl} việc`:''}.`:'Hôm nay chưa ghi nhận việc nào.';
+  const dl=live('tasks').filter(t=>t.dl?.includes(T)).length;$('#dsum').textContent=cn.length||focDay(T)?`Bạn đã xong ${done}/${cn.length} việc, tập trung ${dur(focDay(T))}${dl?`, dời ${dl} việc`:''}.`:'Hôm nay chưa ghi nhận việc nào.';
   if(document.activeElement!==$('#dnote'))$('#dnote').value=R.note||'';bxDraw();
 }
 function timeBars(ds){
@@ -4901,7 +4958,7 @@ function goalEvents(el,redraw){
   el.addEventListener('change',e=>{const i=e.target.dataset.gi;if(i!=null)g(e.target.closest('[data-w]').dataset.w,l=>l[i].d=e.target.checked)});
   el.addEventListener('click',e=>{const b=e.target.closest('[data-gx]');if(b)g(b.closest('[data-w]').dataset.w,l=>l.splice(+b.dataset.gx,1))});
 }
-function star(t){const r=rec(today()),l=[...(r.top||[])].filter(id=>{const x=D.tasks.get(id);return x&&!x.del&&!wtOn(x)}),i=l.indexOf(t.id);if(i>=0)l.splice(i,1);else if(l.length>=3)return toast('Đã đủ 3 việc chính. Bỏ bớt một việc rồi chọn thêm nhé.');else l.push(t.id);r.top=l;save('days',r);renderDay()}
+function star(t){const r=rec(today()),l=[...(r.top||[])].filter(id=>{const x=D.tasks.get(id);return x&&!x.del&&!wtOn(x)}),i=l.indexOf(t.id);if(i>=0)l.splice(i,1);else if(l.filter(id=>!D.tasks.get(id).done).length>=3)return o3On()?toast('Đã đủ 3 việc chính.',null,['Đổi việc',o3Open]):toast('Đã đủ 3 việc chính. Bỏ bớt một việc rồi chọn thêm nhé.');else l.push(t.id);r.top=l;save('days',r);renderDay();if(i<0&&o3On())toast(`Đã đưa "${t.t}" lên Việc chính`,()=>star(t))}
 function initDay(){
   const p=$('#daypage');goalEvents(p,renderDay);goalEvents($('#wkdlg'),()=>{drawWeek();renderDay()});
   $('#dplan').onclick=()=>planDay();$('#dadd').innerHTML=$('#add').innerHTML.replace(/ id="new?\w*"| id="duet"/g,'');$('#dadd').t.placeholder='Thêm việc cho hôm nay';quickAdd($('#dadd'),today);
@@ -4910,6 +4967,7 @@ function initDay(){
     const q=s=>e.target.closest(s);let b;if(b=q('[data-en]'))return setEn(b.dataset.en);if(b=q('[data-dr]')){dayR=b.dataset.dr;return renderDay()}
     if(b=q('[data-gap]'))return editTask(newTask({date:today(),start:+b.dataset.gap,est:Math.min(60,+b.dataset.len)}));
     const a=q('[data-a]')?.dataset.a,t=D.tasks.get(q('[data-id]')?.dataset.id);
+    if(a==='o3')return o3Open();if(a==='o3off')return o3Off();if(a==='o3more'){O3.more=true;return renderDay()}
     if(a==='rollall'){const l=openT().filter(t=>t.date&&t.date<today());return change(l,`Đã dời ${l.length} việc sang hôm nay`,t=>{t.date=today();t.start=null;wasDelayed(t)})}
     if(a==='pin'){const r=rec(today());r.top=topOf().l.map(t=>t.id);save('days',r);return renderDay()}if(a==='late')return askLate(leftovers());if(a==='keep'){const r=rec(today());r.keep=[...(r.keep||[]),...leftovers().map(t=>t.id)];save('days',r);return renderDay()}
     if(a==='urgent')return openUrgent();if(a==='gcal')return pullGoogle(true);if(a==='newev')return editTask(newTask({ev:true,date:today(),start:Math.min(1380,up15(nowMin())),est:60}));if(a==='week'){wkAt=monday(today());drawWeek();return $('#wkdlg').showModal()}if(a==='hours')return fuSet();
@@ -9725,6 +9783,7 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['mang','Cái nào cần mạng','Nút có hình sóng wifi nhỏ thì cần mạng, còn lại mất mạng vẫn dùng được.','Nút đám mây, rồi Cái nào cần mạng.','wifi offline internet','set','#netopen']]],
  ['day','Hôm nay và lịch','cal',[
   ['homnay','Việc chính hôm nay','Mở app là thấy ba việc nên làm trước; bấm vòng tròn khi làm xong.','Trang Hôm nay, khung Việc chính.','ưu tiên top 3 hoàn thành','day','#dtop'],
+  ['baviec','Chỉ để ba việc hôm nay','Nhiều việc quá thì bấm nút này rồi chọn ba việc, phần còn lại cất vào Kho việc và mai tự hiện lại. Việc có giờ hẹn hoặc sắp tới hạn vẫn hiện.','Trang Hôm nay, đầu khung Việc cần làm. Nút chỉ hiện khi có hơn ba việc.','ngợp quá tải nhiều việc kho việc cất bớt giấu ẩn tập trung','day','#do3'],
   ['khung','Chọn khung ở trang Hôm nay','Bỏ chọn khung ít dùng cho trang gọn lại, dữ liệu vẫn còn nguyên. Khung nhỏ thì chạm vào tên để mở hoặc gập.','Trang Hôm nay, nút hai thanh gạt ở góc trên, hoặc cuối trang.','ẩn hiện cất gập tuỳ chỉnh sắp xếp dọn gọn năng lượng thời gian tổng kết','day','#dbx'],
   ['baphut','Mình có 3 phút','Rảnh một chút mà không biết làm gì thì bấm nút này, app đưa đúng một thứ vừa sức: một mẩu sách, năm từ vựng hoặc một việc nhỏ.','Trang Hôm nay, nút Mình có 3 phút trên cùng.','rảnh chờ đợi ngắn nhanh năm từ mẩu sách việc nhỏ 5 phút','day','#dthree'],
   ['themviec','Thêm việc','Gõ tên việc rồi bấm dấu cộng; bấm Thêm chi tiết nếu muốn đặt giờ, thời lượng, ưu tiên.','Trang Hôm nay hoặc Lịch, ô Việc cần làm.','tạo việc task to do','day','#dadd .qmore'],
@@ -9925,7 +9984,7 @@ if(!ART&&(location.protocol==='https:'||location.hostname==='localhost')){ // b�
   try{await openStore()}catch(e){console.error(e);onStatus('error');$('#nostore').hidden=false}
   await Promise.all([400,600,700].map(w=>document.fonts.load(w+' 16px "Be Vietnam Pro"','Aạ'))).catch(()=>{});
   if((db||ART)&&!D.books.size)['Ghi chú chung','Từ vựng','Ngữ pháp','Requirement'].forEach((n,i)=>save('books',{id:'book'+i,n,c:i+1,u:0},true)); // id cố định để hai máy không tạo sổ trùng
-  initCal();initNotes();initTags();initMove();initTick();initAppt();initSend();initLock();initFlap();initTable();initShelf();initMind();initHand();initChart();initPlans();initSubs();initWait();initCalc();initEq();initRead();initGoal();initCards();initPeek();initSnap();initWand();initShort();initPlanner();initDay();initBoxes();initImp();initCount();initThree();initLinks();initMail();initMeet();initGa();initRepeat();initSay();initMeetTask();initCalPen();initFree();initFull();initVoc();initKn();initAsk();initSky();initPin();initPast();initTint();initFeed();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});{const n=last&&noteRd(last);if(n&&!n.del)N.note=n}
+  initCal();initNotes();initTags();initMove();initTick();initAppt();initSend();initLock();initFlap();initTable();initShelf();initMind();initHand();initChart();initPlans();initSubs();initWait();initCalc();initEq();initRead();initGoal();initCards();initPeek();initSnap();initWand();initShort();initPlanner();initDay();initBoxes();initOnly();initImp();initCount();initThree();initLinks();initMail();initMeet();initGa();initRepeat();initSay();initMeetTask();initCalPen();initFree();initFull();initVoc();initKn();initAsk();initSky();initPin();initPast();initTint();initFeed();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});{const n=last&&noteRd(last);if(n&&!n.del)N.note=n}
   document.querySelectorAll('nav [data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
   initMore();navInit();initFind();initLearn();initHold();initNet();initLookup();
   $('#bopen').onclick=()=>{backupInfo();$('#bdlg').showModal()};$('#bclose').onclick=()=>$('#bdlg').close();

@@ -29,7 +29,7 @@ function why(t,d,en){
   if(rec(d).top?.includes(t.id))w.push('bạn đã chọn là việc chính');if(enOf(t)===en)w.push(`hợp lúc năng lượng ${enName(en).toLowerCase()}`);return w.filter(Boolean).slice(0,3).join(', ')||'còn giờ trống';
 }
 const CAP={h:420,m:300,l:180},EORD={h:'hml',m:'mlh',l:'lmh'};
-function candidates(d){const T=today(),now=nowMin();return openT().filter(t=>t.date===d?t.start==null||(d===T&&t.start+t.est<=now):!t.date||t.date<d).sort((a,b)=>score(b,d)-score(a,d)||a.est-b.est)}
+function candidates(d){const T=today(),now=nowMin();return openT().filter(t=>!(d===T&&o3Hid(t))&&(t.date===d?t.start==null||(d===T&&t.start+t.est<=now):!t.date||t.date<d)).sort((a,b)=>score(b,d)-score(a,d)||a.est-b.est)}
 function propose(d,en,order){
   const all=candidates(d),skip=new Set(all.map(t=>t.id)),busy=busyOn(d,skip),a=fromOf(d),z=cfgOf().we;let sum=timed(d).filter(t=>!skip.has(t.id)&&!t.ev&&!t.done&&t.start+t.est>a).reduce((s,t)=>s+t.est,0);
   const must=t=>score(t,d)>=100,pick=[],rest=[];for(const t of all)if(must(t)||sum+t.est<=CAP[en]){pick.push(t);sum+=t.est}else rest.push(t);
@@ -80,7 +80,7 @@ function askClash(e){
   const l=clashOf(e);if(!l.length)return false;const {rows,no}=moveRows(l,e.date);for(const r of rows)r.why=`đang ở ${hm(D.tasks.get(r.id).start)}, vướng "${e.t}"`;
   PP={mode:'clash',d:e.date,rows,no,msg:`"${e.t}" ${rel(e.date)} lúc ${hm(e.start)}–${hm(e.start+e.est)} trùng ${l.length} việc. App tìm giờ mới cho các việc đó, việc khác giữ nguyên.`};drawPlan();if(!$('#plandlg').open)$('#plandlg').showModal();return true;
 }
-function leftovers(){const T=today(),n=nowMin(),k=rec(T).keep||[];return n<Math.max(960,cfgOf().we-240)?[]:openT().filter(t=>!k.includes(t.id)&&(t.date===T?t.start==null||t.start+t.est<=n:!t.date&&t.due===T)&&!rpNext(t)).sort((a,b)=>score(b)-score(a))}
+function leftovers(){const T=today(),n=nowMin(),k=rec(T).keep||[];return n<Math.max(960,cfgOf().we-240)?[]:openT().filter(t=>!k.includes(t.id)&&!o3Hid(t)&&(t.date===T?t.start==null||t.start+t.est<=n:!t.date&&t.due===T)&&!rpNext(t)).sort((a,b)=>score(b)-score(a))}
 function askLate(ts){const {rows,no}=moveRows(ts,addD(today(),1));for(const r of rows)r.why=why(D.tasks.get(r.id),today(),'');PP={mode:'late',d:addD(today(),1),rows,no,msg:'App đã tìm giờ trống cho từng việc. Bạn sửa lại giờ nếu muốn.'};drawPlan();$('#plandlg').showModal()}
 /* ---- Nhờ Claude: chép danh sách ra, dán câu trả lời về. Mỗi dòng: số | ngày | giờ | phút | tên | lý do ---- */
 let OUT=[];

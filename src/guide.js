@@ -15,6 +15,7 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['mang','Cái nào cần mạng','Nút có hình sóng wifi nhỏ thì cần mạng, còn lại mất mạng vẫn dùng được.','Nút đám mây, rồi Cái nào cần mạng.','wifi offline internet','set','#netopen']]],
  ['day','Hôm nay và lịch','cal',[
   ['homnay','Việc chính hôm nay','Mở app là thấy ba việc nên làm trước; bấm vòng tròn khi làm xong.','Trang Hôm nay, khung Việc chính.','ưu tiên top 3 hoàn thành','day','#dtop'],
+  ['baviec','Chỉ để ba việc hôm nay','Nhiều việc quá thì bấm nút này rồi chọn ba việc, phần còn lại cất vào Kho việc và mai tự hiện lại. Việc có giờ hẹn hoặc sắp tới hạn vẫn hiện.','Trang Hôm nay, đầu khung Việc cần làm. Nút chỉ hiện khi có hơn ba việc.','ngợp quá tải nhiều việc kho việc cất bớt giấu ẩn tập trung','day','#do3'],
   ['khung','Chọn khung ở trang Hôm nay','Bỏ chọn khung ít dùng cho trang gọn lại, dữ liệu vẫn còn nguyên. Khung nhỏ thì chạm vào tên để mở hoặc gập.','Trang Hôm nay, nút hai thanh gạt ở góc trên, hoặc cuối trang.','ẩn hiện cất gập tuỳ chỉnh sắp xếp dọn gọn năng lượng thời gian tổng kết','day','#dbx'],
   ['baphut','Mình có 3 phút','Rảnh một chút mà không biết làm gì thì bấm nút này, app đưa đúng một thứ vừa sức: một mẩu sách, năm từ vựng hoặc một việc nhỏ.','Trang Hôm nay, nút Mình có 3 phút trên cùng.','rảnh chờ đợi ngắn nhanh năm từ mẩu sách việc nhỏ 5 phút','day','#dthree'],
   ['themviec','Thêm việc','Gõ tên việc rồi bấm dấu cộng; bấm Thêm chi tiết nếu muốn đặt giờ, thời lượng, ưu tiên.','Trang Hôm nay hoặc Lịch, ô Việc cần làm.','tạo việc task to do','day','#dadd .qmore'],
