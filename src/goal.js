@@ -31,7 +31,7 @@ const glSmall=d=>{const g=glOn(d);if(!g)return '';if(g.done)return ` · đọc x
 /* ---- Trang Hôm nay ---- */
 function glDay(){
   const T=today(),l=docs('book').filter(d=>{const g=glOn(d);return g&&(!g.done||g.done===T)}).sort((a,b)=>!!a.goal.done-!!b.goal.done||a.goal.by.localeCompare(b.goal.by)),e=$('#dbook');e.hidden=!l.length;
-  e.innerHTML=l.length?secHead('Sách đang đọc')+`<ul>${l.map(d=>{const g=d.goal,s=glStat(d),[c,t]=g.done?['good','Đã đọc xong']:glPace(s),pc=g.done?100:Math.min(100,Math.floor(s.done/(s.tot||1)*100)),ab=glAbout(d);
+  e.innerHTML=l.length?`<ul>${l.map(d=>{const g=d.goal,s=glStat(d),[c,t]=g.done?['good','Đã đọc xong']:glPace(s),pc=g.done?100:Math.min(100,Math.floor(s.done/(s.tot||1)*100)),ab=glAbout(d);
     const how=g.done?(g.done<g.by?`Sớm hơn hẹn ${glDays(g.done,g.by)} ngày.`:g.done===g.by?'Đúng ngày đã hẹn.':`Trễ hơn hẹn ${glDays(g.by,g.done)} ngày.`):s.end?'Bạn đã tới cuối sách.':s.todo?s.days<1?`Còn ${ab}${s.todo} trang nữa là hết sách.`:`Hôm nay đọc tới <b>${glWhere(d,s)}</b>, còn ${ab}${s.todo} trang.`:'Xong phần hôm nay rồi.';
     return `<li data-gl="${esc(d.id)}"><button class="glb" data-go><span class="cov ${hue(d)}">${/^data:image\/jpeg;base64,/.test(d.cover||'')?`<img src="${esc(d.cover)}" alt="">`:icn('book')}</span><span><strong>${esc(d.t)}</strong><span>${how}</span></span></button><div class="pbar" role="progressbar" aria-label="Đã đọc" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div><div class="glr"><em class="${c}">${t}</em>${g.done?'':`<small>Hẹn ${dm(g.by)}${glLeftDays(s)}</small>${s.end?'<button class="lk" data-end>Đã đọc xong</button>':'<button class="lk" data-set>Đổi hẹn</button>'}`}</div></li>`}).join('')}</ul>`:'';
 }
@@ -71,7 +71,6 @@ function glSave(){
 }
 function glEnd(id){const d=D.docs.get(id),g=glOn(d);if(!g)return;glPut(d,{...g,done:today()});toast(`Đã đọc xong ${cutName(d.t)}!`,()=>glPut(d,g))}
 function initGoal(){
-  $('#dup').insertAdjacentHTML('beforebegin','<section id="dbook" hidden></section>');
   $('#rnext').insertAdjacentHTML('afterend',`<button class="pill" id="rgoal">${icn('flag')}<span hidden></span></button>`);$('#rgoal').onclick=()=>glOpen(RD.open.id);
   document.body.insertAdjacentHTML('beforeend',`<dialog id="gldlg" aria-labelledby="glh"><h2 id="glh">Hẹn ngày đọc xong</h2><p id="glt"></p><form id="glf" novalidate><div id="glq" role="group" aria-label="Chọn nhanh">${[[7,'1 tuần'],[14,'2 tuần'],[30,'1 tháng'],[60,'2 tháng']].map(([n,t])=>`<button type="button" class="pill" data-d="${n}">${t}</button>`).join('')}</div><label>Đọc xong vào ngày<input type="date" id="glby"></label><div id="glmsg" role="status"></div><div class="acts"><button type="button" class="btn del" id="gloff">Bỏ hẹn</button><button type="button" class="btn" id="glend">Đã đọc xong</button><button class="btn pri" id="glok">Đặt hẹn</button></div></form></dialog>`);
   $('#glq').onclick=e=>{const n=e.target.dataset.d;if(n){$('#glby').value=addD(today(),+n);glView()}};$('#glby').oninput=glView;$('#glf').onsubmit=e=>{e.preventDefault();glSave()};

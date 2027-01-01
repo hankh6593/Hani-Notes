@@ -23,7 +23,7 @@ onStatus=s=>{saveState=s;showStatus()};onSaved=()=>pushSoon();
 onRemote=got=>{ // dữ liệu đổi từ tab khác hoặc máy khác
   khRemote(got);
   if(got.some(g=>['tasks','plans','days'].includes(g[0]))){renderDay();renderImp();drawMail();capChanged();drawMeet();gaBar();vocChanged();tkSoon();if(Y.ready&&got.some(g=>D[g[0]].get(g[1])?.rp))rpSoon()}
-  if(got.some(g=>g[0]==='docs')&&!CV.on)renderDay();if(got.some(g=>g[1]==='menu')){navDraw();if($('#navdlg').open)navRows()}
+  if(got.some(g=>g[0]==='docs')&&!CV.on)renderDay();if(got.some(g=>g[1]==='menu')){navDraw();if($('#navdlg').open)navRows()}if($('#bxdlg').open&&got.some(g=>g[1]==='khung'))bxRows();
   if(got.some(g=>['days','docs','notes','tasks'].includes(g[0])))renderLinks();
   if(got.some(g=>g[0]==='tasks'||g[0]==='plans')){if(!drag&&!$('#calpage').hidden)renderCal();if(!pd)renderPlans();frChanged()}
   if(got.some(g=>g[1]==='kieu'))richStyled();
@@ -47,7 +47,7 @@ if(!ART&&(location.protocol==='https:'||location.hostname==='localhost')){ // b�
   try{await openStore()}catch(e){console.error(e);onStatus('error');$('#nostore').hidden=false}
   await Promise.all([400,600,700].map(w=>document.fonts.load(w+' 16px "Be Vietnam Pro"','Aạ'))).catch(()=>{});
   if((db||ART)&&!D.books.size)['Ghi chú chung','Từ vựng','Ngữ pháp','Requirement'].forEach((n,i)=>save('books',{id:'book'+i,n,c:i+1,u:0},true)); // id cố định để hai máy không tạo sổ trùng
-  initCal();initNotes();initTags();initMove();initTick();initAppt();initSend();initLock();initFlap();initTable();initShelf();initMind();initHand();initChart();initPlans();initSubs();initWait();initCalc();initEq();initRead();initGoal();initCards();initPeek();initSnap();initWand();initShort();initPlanner();initDay();initImp();initCount();initThree();initLinks();initMail();initMeet();initGa();initRepeat();initSay();initMeetTask();initCalPen();initFree();initVoc();initKn();initAsk();initSky();initPin();initPast();initTint();initFeed();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});{const n=last&&noteRd(last);if(n&&!n.del)N.note=n}
+  initCal();initNotes();initTags();initMove();initTick();initAppt();initSend();initLock();initFlap();initTable();initShelf();initMind();initHand();initChart();initPlans();initSubs();initWait();initCalc();initEq();initRead();initGoal();initCards();initPeek();initSnap();initWand();initShort();initPlanner();initDay();initBoxes();initImp();initCount();initThree();initLinks();initMail();initMeet();initGa();initRepeat();initSay();initMeetTask();initCalPen();initFree();initVoc();initKn();initAsk();initSky();initPin();initPast();initTint();initFeed();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});{const n=last&&noteRd(last);if(n&&!n.del)N.note=n}
   document.querySelectorAll('nav [data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
   initMore();navInit();initFind();initLearn();initNet();initLookup();
   $('#bopen').onclick=()=>{backupInfo();$('#bdlg').showModal()};$('#bclose').onclick=()=>$('#bdlg').close();

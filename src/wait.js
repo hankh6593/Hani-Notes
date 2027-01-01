@@ -19,7 +19,7 @@ function wtGot(t){ // có trả lời: tới lượt mình làm tiếp, nên vi�
 function wtDraw(){
   const l=wtAll(),due=l.filter(wtDue).slice(0,3),rest=l.filter(t=>!due.includes(t)),a=$('#dwask'),b=$('#dwait');
   a.hidden=!due.length;a.innerHTML=due.length?`<h2>Lâu rồi chưa thấy trả lời</h2><ul>${due.map(t=>`<li data-id="${esc(t.id)}"><button data-a="edit"><strong>${esc(t.wait.w)}: ${esc(t.t)}</strong><small>${esc(wtText(t))}</small></button><div><button class="btn" data-a="wasked">Đã hỏi lại</button><button class="btn" data-a="wgot">Có trả lời rồi</button></div></li>`).join('')}</ul>`:'';
-  b.hidden=!rest.length;b.innerHTML=rest.length?secHead('Đang chờ')+`<ul>${rest.map(t=>`<li data-id="${esc(t.id)}">${check(t)}<button data-a="edit"><strong>${esc(t.t)}</strong><small>${esc(t.wait.w)}, ${esc(wtText(t))}${wtDue(t)?' <b class="late">nên hỏi lại</b>':''}</small></button><button class="st" data-a="wgot" aria-label="Có trả lời rồi: ${esc(t.t)}">Có trả lời</button></li>`).join('')}</ul>`:'';
+  b.hidden=!rest.length;b.innerHTML=rest.length?`<ul>${rest.map(t=>`<li data-id="${esc(t.id)}">${check(t)}<button data-a="edit"><strong>${esc(t.t)}</strong><small>${esc(t.wait.w)}, ${esc(wtText(t))}${wtDue(t)?' <b class="late">nên hỏi lại</b>':''}</small></button><button class="st" data-a="wgot" aria-label="Có trả lời rồi: ${esc(t.t)}">Có trả lời</button></li>`).join('')}</ul>`:'';
 }
 /* Phần Đang chờ trong hộp sửa việc */
 function wtForm(t){

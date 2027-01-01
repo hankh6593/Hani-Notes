@@ -1,0 +1,27 @@
+/* Khung trên trang Hôm nay (src/boxes.js) */
+.bxoff{display:none!important}
+#dhead{grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px 28px;padding:18px 24px}#dhello h1{font-size:28px}#dhello p{font-size:16px}
+#dhello{grid-column:1}#dgo{grid-column:3;grid-row:1}#dbx{grid-column:4;grid-row:1;width:48px;height:48px;margin-left:-16px}#dnum{grid-column:2;grid-row:1;display:block;min-width:0}
+#dnum p{margin:0;display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline;font-size:15px;color:var(--mute)}#dnum p>b{font-size:24px;font-weight:900;line-height:1.2;color:var(--ink)}#dnum span b{color:var(--ink)}
+#dcols{margin-top:4px;align-items:start}#dcols.noline{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}#dcols.noside{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}#dcols.noline.noside{grid-template-columns:minmax(0,820px);justify-content:center}
+#dcols.noline>div:first-child,#dcols.noside>div:last-child{display:none!important}
+#dside{display:grid;gap:10px;padding-top:20px;align-items:start}
+.bx{min-width:0;border-radius:20px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.bx>summary{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 14px 6px 16px;cursor:pointer;list-style:none;border-radius:20px}.bx>summary::-webkit-details-marker{display:none}.bx>summary .ic{flex:none;width:21px;height:21px;color:var(--foc)}
+.bx>summary .ic:last-child{width:17px;height:17px;color:var(--mute);transition:transform .15s}.bx[open]>summary .ic:last-child{transform:rotate(90deg)}
+#dcols .bx>summary h2{font-size:16px;flex:none}.bx>summary small{flex:1;min-width:0;text-align:right;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bx>summary small b{color:var(--ink)}.bx[open]>summary small{visibility:hidden}
+#dcols .bx>section{padding:0 16px 14px;margin:0;box-shadow:none;background:none;border-radius:0}#dcols .bx>section>header{justify-content:flex-start;flex-wrap:wrap;gap:0 18px;margin:0 0 4px}
+.bx .ens{flex-wrap:wrap}.bx .ens button{background:var(--field)}.bx .ensug{margin:10px 0 0}
+#dcols #dcount{flex-direction:column;flex-wrap:nowrap;gap:8px}#dcols #dcount .cdi{flex:none;display:flex;width:100%}#dcols #dcount .cdmore{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px}
+#dcols .bx .btx h3{display:block;margin:0 0 .3em;font-size:16px;color:inherit}.bx .btx{font-size:16px;margin-top:2px}.bx #dweek .btn{margin-top:4px}.bx #dnote{width:100%}
+#dbx2{display:flex;align-items:center;gap:9px;margin:22px auto 0;min-height:48px;padding:0 20px;color:var(--mute);font-weight:700}#dbx2:hover{color:var(--ink)}#dbx2 .ic{width:20px;height:20px}
+#bxrows label.gdhit{animation-iteration-count:3}
+@media(max-width:1180px){#dhead{grid-template-columns:minmax(0,1fr) auto auto}#dhello{grid-column:1}#dgo{grid-column:2}#dbx{grid-column:3}#dnum{grid-column:1/-1;grid-row:2}
+ #dhello h1{font-size:25px}#dplan,#dthree{min-height:48px;padding:0 16px;font-size:16px}
+ #dcols{grid-template-rows:auto 1fr}#dcols>div:nth-child(2){grid-column:2;grid-row:1/3}#dcols>#dside{grid-column:1;grid-row:2;grid-template-columns:minmax(0,1fr);gap:8px}
+ #dcols.noline{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}#dcols.noline>#dside{grid-row:1}#dcols.noline.noside>div:nth-child(2){grid-column:1}}
+@media(max-width:760px){#dhead{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px 16px}#dhello h1{font-size:23px}#dhello p{font-size:15px}#dbx{grid-column:2;margin:0 -6px 0 0}#dgo{grid-column:1/-1;grid-row:2}#dnum{grid-row:3}#dplan,#dthree{min-height:48px}
+ #dcols,#dcols.noline,#dcols.noside,#dcols.noline.noside{grid-template-columns:minmax(0,1fr)}#dcols>#dside,#dcols:not(.noline)>#dside,#dcols.noline>#dside{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:14px;grid-row:auto}#dcount .cdi:nth-of-type(3){display:flex}}
+#bxrows>div{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#bxdlg h2{font-size:22px}
+@media(max-width:480px){#bxrows>div{grid-template-columns:1fr 1fr}#bxrows label .ic{display:none}#bxrows label{padding:6px 8px}}
+@media(min-width:761px) and (max-width:900px){#dhello h1{font-size:22px}}

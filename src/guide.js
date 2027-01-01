@@ -15,6 +15,7 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['mang','Cái nào cần mạng','Nút có hình sóng wifi nhỏ thì cần mạng, còn lại mất mạng vẫn dùng được.','Nút đám mây, rồi Cái nào cần mạng.','wifi offline internet','set','#netopen']]],
  ['day','Hôm nay và lịch','cal',[
   ['homnay','Việc chính hôm nay','Mở app là thấy ba việc nên làm trước; bấm vòng tròn khi làm xong.','Trang Hôm nay, khung Việc chính.','ưu tiên top 3 hoàn thành','day','#dtop'],
+  ['khung','Chọn khung ở trang Hôm nay','Bỏ chọn khung ít dùng cho trang gọn lại, dữ liệu vẫn còn nguyên. Khung nhỏ thì chạm vào tên để mở hoặc gập.','Trang Hôm nay, nút hai thanh gạt ở góc trên, hoặc cuối trang.','ẩn hiện cất gập tuỳ chỉnh sắp xếp dọn gọn năng lượng thời gian tổng kết','day','#dbx'],
   ['baphut','Mình có 3 phút','Rảnh một chút mà không biết làm gì thì bấm nút này, app đưa đúng một thứ vừa sức: một mẩu sách, năm từ vựng hoặc một việc nhỏ.','Trang Hôm nay, nút Mình có 3 phút trên cùng.','rảnh chờ đợi ngắn nhanh năm từ mẩu sách việc nhỏ 5 phút','day','#dthree'],
   ['themviec','Thêm việc','Gõ tên việc rồi bấm dấu cộng; bấm Thêm chi tiết nếu muốn đặt giờ, thời lượng, ưu tiên.','Trang Hôm nay hoặc Lịch, ô Việc cần làm.','tạo việc task to do','day','#dadd .qmore'],
   ['noi','Nói thành việc','Bấm micro và nói một hơi, AI tách thành từng việc cho bạn xem lại rồi mới lưu.','Hình micro trong ô thêm việc.','giọng nói voice đọc','day','#dadd [data-say]','n'],
@@ -27,12 +28,12 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['viettaylich','Viết tay lên lịch','Viết thẳng bằng bút vào ô trống của ngày, ví dụ "họp 3h", rồi xem lại và lưu thành cuộc hẹn.','Trang Lịch, nút Viết tay (có bút thì viết luôn, không cần bật).','bút s pen cuộc hẹn','cal','#calpen','n'],
   ['hencu','Ghi chú cho cuộc hẹn','Chạm hình tờ giấy trên cuộc hẹn để mở ghi chú riêng của nó; lần gặp sau app hiện sẵn lần trước nói gì.','Góc phải mỗi cuộc hẹn ở Lịch và Hôm nay, hoặc chạm vào cuộc hẹn.','lần trước gặp khách họp biên bản sự kiện lịch hẹn','cal','.ev .apb'],
   ['giotrong','Tìm giờ trống để hẹn','Chọn cần bao lâu, app liệt kê các khung giờ trống trong tuần, bấm Chép để gửi cho khách hay đồng nghiệp; chữ chép ra không có tên việc.','Trang Lịch, nút Giờ trống (màn hình nhỏ là hình đồng hồ).','rảnh hẹn khách lịch hẹn khung giờ free availability chép gửi','cal','#frbtn'],
-  ['ngayqt','Đếm ngược ngày quan trọng','Thêm sinh nhật, ngày giỗ, hạn nộp hay ngày ký hợp đồng, chọn theo dương lịch hoặc âm lịch; app đếm còn mấy ngày.','Trang Hôm nay, dải ngay dưới lời chào.','sinh nhật deadline kỷ niệm hợp đồng countdown còn mấy ngày giỗ âm lịch','day','#dcount'],
+  ['ngayqt','Đếm ngược ngày quan trọng','Thêm sinh nhật, ngày giỗ, hạn nộp hay ngày ký hợp đồng, chọn theo dương lịch hoặc âm lịch; app đếm còn mấy ngày.','Trang Hôm nay, khung Ngày quan trọng.','sinh nhật deadline kỷ niệm hợp đồng countdown còn mấy ngày giỗ âm lịch','day','#dcount'],
   ['vieccon','Chia việc con','Bấm hình danh sách ở cuối việc, thêm từng bước nhỏ và tích dần.','Nút danh sách trên mỗi việc.','subtask bước nhỏ checklist','day','#dlist [data-a=subs]'],
   ['dangcho','Đang chờ người khác','Ở Thêm chi tiết, ghi bạn đang chờ ai; quá 3 ngày chưa thấy gì, app nhắc bạn hỏi lại ngay đầu trang Hôm nay.','Trang Hôm nay, ô thêm việc, hoặc chạm vào việc đã có.','chờ trả lời phản hồi hỏi lại nhắc khách waiting follow up','day','#dadd [name=wait],#dadd .qmore'],
   ['laplai','Việc lặp lại','Mở việc ra, chọn lặp hằng ngày, hằng tuần hoặc hằng tháng ở ô Lặp lại.','Chạm vào việc, rồi ô Lặp lại.','định kỳ thói quen mỗi tuần','day','#dlist .body'],
   ['taptrung','Chế độ tập trung','Bấm hình tam giác cạnh việc để chạy đồng hồ, chọn 25/5, 50/10 hoặc theo việc.','Hình tam giác cạnh mỗi việc ở Hôm nay.','pomodoro đồng hồ đếm giờ','day','#dtop [data-a=focus],#dlist [data-a=focus]'],
-  ['tuan','Nhìn lại một tuần','Bấm Tổng kết tuần để biết tuần qua xong gì, dời gì.','Trang Hôm nay, khung tuần này.','tổng kết tuần báo cáo','day','#dweek [data-a=week]'],
+  ['tuan','Nhìn lại một tuần','Bấm Tổng kết tuần để biết tuần qua xong gì, dời gì.','Trang Hôm nay, khung Tuần này.','tổng kết tuần báo cáo','day','#dweek [data-a=week]'],
   ['nhinlai','Xem lại một ngày cũ','Kéo thanh ngày để thấy hôm đó đã làm, viết và học gì.','Trang Nhìn lại.','lịch sử quá khứ nhật ký','past',''],
   ['email','Email thành việc','Nối Gmail và Google Lịch, rồi bấm một nút để biến thư thành việc.','Trang Email.','gmail google lịch thư','mail','','wn']]],
  ['work','Công việc','plan',[
@@ -94,7 +95,7 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['vietsach','Viết lên trang sách','Chuyển sang Viết rồi dùng bút viết thẳng lên PDF.','Nút Đọc và Viết trên đầu sách PDF.','bút ghi annotate','rd','#rmode'],
   ['chupkhung','Cắt hình từ sách','Bấm hình khung, kéo quanh chỗ muốn lấy, rồi bấm Sang ghi chú.','Trên đầu sách PDF.','chụp crop cắt ảnh','rd','#rcam'],
   ['luotthe','Đọc kiểu lướt thẻ','Bấm hình chồng thẻ, mỗi thẻ vài câu, vuốt lên là qua thẻ mới; chạm một từ để tra, app tự nhớ chỗ.','Trên đầu sách; hoặc nút ba chấm cạnh tên sách.','tiktok vuốt swipe thẻ từng đoạn phân tâm lười đọc thói quen','rd','#rcard'],
-  ['motphut','Đọc 1 phút mỗi ngày','Trang Hôm nay hiện sẵn một mẩu ngắn của cuốn đang đọc, lấy tiếp từ chỗ bạn dừng. Bấm tên sách để đổi cuốn.','Trang Hôm nay, khung Đọc 1 phút.','mẩu sách thói quen đọc sách mỗi ngày đoạn ngắn','day','#dread'],
+  ['motphut','Đọc 1 phút mỗi ngày','Mở khung này là có một mẩu ngắn của cuốn đang đọc, lấy tiếp từ chỗ bạn dừng. Bấm tên sách để đổi cuốn.','Trang Hôm nay, khung Đọc 1 phút.','mẩu sách thói quen đọc sách mỗi ngày đoạn ngắn','day','#dread'],
   ['hensach','Hẹn ngày đọc xong','Bấm lá cờ rồi chọn ngày, app chia ra mỗi ngày mấy trang và cho biết bạn đang nhanh hay chậm.','Cuối thanh dưới của sách; trang Hôm nay có khung Sách đang đọc.','deadline kế hoạch đọc sách theo dõi tiến độ mỗi ngày mấy trang','rd','#rgoal'],
   ['doanto','Xem lại đoạn đã tô','Chọn một màu để thấy mọi đoạn tô màu đó, từ mọi sách và ghi chú.','Trang Đoạn tô.','highlight ý chính chưa hiểu từ mới','tint',''],
   ['clip','Xem clip cạnh ghi chú','Dán địa chỉ YouTube; lúc dừng clip, app tự ghi tên và thời gian vào ghi chú.','Ghi chú, tab Clip, rồi Thêm clip.','youtube video thời gian','side:clips','#addclip','n'],
@@ -158,7 +159,7 @@ async function gdShow(id){
   else if(k==='type'||k==='draw'||k==='mind'){if(RD.tab==='meet')RD.tab='notes';show('note');if(!gdNote(k==='mind'))miss=k==='mind'?'Bạn chưa có mindmap nào. ':'Bạn chưa có ghi chú nào. ';else if(k!=='mind')document.querySelector(`#editor [data-mode=${k}]`)?.click()}
   else if(k==='rd'){const d=RD.open&&RD.open.type!=='clip'?RD.open:live('docs').filter(d=>d.type!=='clip').sort((a,b)=>(b.t2||b.c||0)-(a.t2||a.c||0))[0];if(RD.tab==='meet')RD.tab='books';show('note');if(!d)miss='Bạn chưa có cuốn sách nào. ';else if(RD.open!==d)openDoc(d.id,false,true)}
   else if(k==='kn'){show('voc');if(v==='other'){KN.sec='other';renderVoc()}else knGo(v)}
-  else show(k);
+  else{show(k);const b=k==='day'&&x.sel&&bxReach(x.sel);if(b){bxOpen(b);return toast('Khung này đang ẩn. Chọn lại ở đây là nó hiện ra.')}}
   for(let i=0;!miss&&x.sel&&i<20;i++){await new Promise(r=>setTimeout(r,i?150:350));if(run!==GD.run)return;const e=gdVis(x.sel);if(!e)continue;
     e.scrollIntoView({block:'center',inline:'center'});$('#toast').hidden=true;e.classList.remove('gdhit');void e.offsetWidth;e.classList.add('gdhit');setTimeout(()=>e.classList.remove('gdhit'),4500);return}
   toast(miss||x.sel?miss+x.at:x.how);
