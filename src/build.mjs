@@ -18,9 +18,8 @@ const skin=c=>c.replace(/border-radius:([^;}]+)/g,(m,v)=>v.includes('(')?m:'bord
 new Function('"use strict";{const ART=0,NEON=0,FIREBASE=0;'+js+'}'); // hai file trùng tên hàm thì dừng ở đây, không đóng gói ra bản hỏng
 const page=c=>r('index.html').replace('/*CSS*/',()=>css+skin(r('style.css')+r('pin.css')+r('calc.css')+r('table.css')+r('net.css')+r('fold.css')+r('lock.css')+r('tint.css')+r('feed.css')+r('hold.css')+r('tags.css')+r('move.css')+r('guide.css')+r('wait.css')+r('free.css')+r('full.css')+r('appt.css')+r('kit.css')+r('count.css')+r('goal.css')+r('cards.css')+r('bold.css')+r('three.css')+r('boxes.css')+r('only.css'))+r('pro.css')).replace('/*JS*/',()=>'"use strict";{\nconst ART='+art+(art?',NEON='+JSON.stringify(neon):'')+',FIREBASE='+JSON.stringify(c).replaceAll('<','\\u003c')+';\n'+js+'\n}');
 
-const NAME='Hani Workspace'; // tên của bản artifact; bản web vẫn là Lịch và ghi chú
 const META='<meta name="claude:search" content="Ứng dụng lịch, việc cần làm và ghi chú bằng tiếng Việt, màu xanh mint. Có trang Hôm nay, lịch kéo thả, bảng dự án, sổ ghi chú gõ và viết tay, đọc PDF và EPUB, thành tích, link, ghi nhanh và nghe cuộc họp. Claude trong trang giúp xếp lịch, dịch từ, tóm tắt ghi chú. Productivity planner, calendar, to-do, notebook.">';
-fs.mkdirSync(web+'/lib',{recursive:true});fs.writeFileSync(web+'/index.html',art?page(cfg).replaceAll('Lịch và ghi chú',NAME).replace('</title>','</title>'+META):page(cfg));
+fs.mkdirSync(web+'/lib',{recursive:true});fs.writeFileSync(web+'/index.html',art?page(cfg).replace('</title>','</title>'+META):page(cfg));
 if(!art)for(const f of ['manifest.webmanifest','sw.js','icon-192.png','icon-512.png'])fs.copyFileSync(path.join(dir,'web',f),`${web}/${f}`);
 fs.cpSync(path.join(dir,'hd'),web+'/hd',{recursive:true}); // hình của trang Hướng dẫn
 const {build}=createRequire(nm+'/')('esbuild');

@@ -144,7 +144,7 @@ async function khChange(key,title='Đổi mã số'){
 }
 const khSaveCode=code=>khDlg(`<h2>Cất mã dự phòng</h2><form class="g" novalidate><p>Quên mã số thì chỉ mã này mở lại được. App chỉ hiện một lần.</p><p class="khcode">${code}</p><div class="khtwo"><button type="button" class="btn" data-cp>Chép mã</button><button type="button" class="btn" data-dl>Tải thành file</button></div><p class="hint">Cất ở chỗ khác với app, ví dụ chép ra giấy.</p><label class="khck"><input type="checkbox" name="c"> Mình đã cất mã dự phòng</label><p class="err" role="alert" hidden></p><div class="acts"><button class="btn pri">Khoá ghi chú</button></div></form>`,(f,say)=>{if(f.c.checked)return true;say('Bạn cất mã rồi đánh dấu vào ô trên nhé.')},g=>{
   g.querySelector('[data-cp]').onclick=async e=>{try{await navigator.clipboard.writeText(code);e.target.textContent='Đã chép'}catch{getSelection().selectAllChildren(g.querySelector('.khcode'))}};
-  g.querySelector('[data-dl]').onclick=()=>saveFile('ma-du-phong-ghi-chu.txt',`Mã dự phòng để mở ghi chú khoá trong app Lịch và ghi chú:\n\n${code}\n\nDùng khi quên mã số: mở ghi chú khoá, bấm "Quên mã?" rồi nhập mã này.\n`,'text/plain')});
+  g.querySelector('[data-dl]').onclick=()=>saveFile('ma-du-phong-ghi-chu.txt',`Mã dự phòng để mở ghi chú khoá trong app Hani Workspace:\n\n${code}\n\nDùng khi quên mã số: mở ghi chú khoá, bấm "Quên mã?" rồi nhập mã này.\n`,'text/plain')});
 async function khStart(n){ // nút ổ khoá trên một ghi chú chưa khoá
   if(!globalThis.crypto?.subtle||!globalThis.CompressionStream)return toast('Trình duyệt này chưa mã hoá được. Bạn mở bằng Chrome bản mới nhé.');
   if(GA.st&&GA.note===n.id)return toast('Bạn dừng ghi âm trước rồi khoá nhé.');N.board.unsel();if(isMind(n))mindDone();

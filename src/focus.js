@@ -26,7 +26,7 @@ function fPhase(){ // hết một chặng
 }
 function chime(){try{const c=audio;if(!c)return;[660,880].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.28;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.65)})}catch{}try{navigator.vibrate?.([120,80,120])}catch{}}
 function fDraw(){
-  if(!F){$('#fpill').hidden=true;document.title='Lịch và ghi chú';return}const t=D.tasks.get(F.id);if(!t||t.del){F=null;fSave();return fShow(false)}
+  if(!F){$('#fpill').hidden=true;document.title='Hani Workspace';return}const t=D.tasks.get(F.id);if(!t||t.del){F=null;fSave();return fShow(false)}
   if(F.run&&Date.now()>=F.end)fPhase();const s=Math.ceil(fLeft()/1000),txt=`${pad(Math.floor(s/60))}:${pad(s%60)}`,on=!$('#focus').hidden,sum=focOf(t.id)+Math.floor(fRan()/6e4),br=F.ph==='b';
   $('#fpill').hidden=on;$('#fpill span').textContent=txt;document.title=`${txt} ${br?'Nghỉ':t.t}`;if(!on)return;
   $('#focus').classList.toggle('rest',br);$('#fphase').textContent=br?'Giờ nghỉ':F.run?'Đang tập trung':F.acc?'Đang tạm dừng':F.cyc?'Sẵn sàng cho hiệp tiếp theo':'Sẵn sàng';$('#ftitle').textContent=t.t;$('#fclock').textContent=txt;$('#fring').style.strokeDashoffset=(1-fLeft()/F.len)*100;

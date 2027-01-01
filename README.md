@@ -1,4 +1,4 @@
-# Lịch và ghi chú
+# Hani Workspace
 
 App lịch, việc cần làm và dự án, ghi chú (gõ phím và viết tay), đọc PDF/EPUB hoặc xem clip cạnh ghi chú, chạy trong trình duyệt và mở được khi mất mạng.
 
