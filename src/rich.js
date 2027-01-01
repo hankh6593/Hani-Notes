@@ -2,12 +2,12 @@
    Chữ thường vẫn nằm ở p.f[k] như trước, nên tìm kiếm, Hỏi lại và bản app cũ đọc được y nguyên.
    Định dạng nằm riêng ở p.fs[k]={r:[[từ,đến,kiểu]],p:{số dòng:kiểu đoạn}}; ô không định dạng thì không có gì thêm.
    Kiểu chữ: b đậm, i nghiêng, u gạch chân, s gạch ngang, c màu, h nền, f mã phông (bảng FN), z cỡ.
-   Kiểu đoạn: h tiêu đề 1-3, l danh sách ('b' chấm, 'n' số, 'c' ô tick, xem tick.js), d thụt vào, a canh ('c' giữa, 'r' phải).
+   Kiểu đoạn: h tiêu đề 1-3, l danh sách ('b' chấm, 'n' số, 'c' ô tick, xem tick.js), d thụt vào, a canh ('c' giữa, 'r' phải), g:1 tiêu đề đang gập (fold.js).
    Trong máy, một ô là các dòng [{p:kiểu đoạn, r:[[chữ, kiểu]], e:kiểu chờ của dòng trống}]. */
 const RT={el:null,a:0,b:0,back:false,pop:''};
 const RHEX=/^#[0-9a-f]{6}$/i,RZW=/\u200b/g,isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
 function okRun(s,cell){const o={};if(!isO(s))return o;for(const k of ['b','i','u','s'])if(s[k])o[k]=1;else if(s[k]===0&&(k==='b'||k==='i'))o[k]=0;for(const k of ['c','h'])if(RHEX.test(s[k]))o[k]=s[k].toLowerCase();if(Object.hasOwn(FN,s.f))o.f=s.f;if(!cell&&Number.isFinite(s.z)&&s.z>=8&&s.z<=96)o.z=s.z;return o}
-function okPar(p,cell){const o={};if(cell||!isO(p))return o;if([1,2,3].includes(p.h))o.h=p.h;if(['b','n','c'].includes(p.l))o.l=p.l;if(o.l==='c'){if(p.x)o.x=1;if(p.t&&typeof p.t==='string')o.t=p.t}if(Number.isInteger(p.d)&&p.d>0)o.d=Math.min(6,p.d);if(p.a==='c'||p.a==='r')o.a=p.a;return o}
+function okPar(p,cell){const o={};if(cell||!isO(p))return o;if([1,2,3].includes(p.h)){o.h=p.h;if(p.g)o.g=1}if(['b','n','c'].includes(p.l))o.l=p.l;if(o.l==='c'){if(p.x)o.x=1;if(p.t&&typeof p.t==='string')o.t=p.t}if(Number.isInteger(p.d)&&p.d>0)o.d=Math.min(6,p.d);if(p.a==='c'||p.a==='r')o.a=p.a;return o}
 const keyS=s=>Object.keys(s).sort().map(k=>k+s[k]).join(),lineT=l=>l.r.map(x=>x[0]).join(''),textOf=ls=>ls.map(lineT).join('\n');
 function tidyRuns(r){const o=[];for(const [t,s] of r){if(!t)continue;const l=o[o.length-1];if(l&&keyS(l[1])===keyS(s))l[0]+=t;else o.push([t,s])}return o}
 function toLines(t,fs,cell){
@@ -45,7 +45,7 @@ function lineEls(ls,f,Y=styles()){
   const cell=f.kind==='cell',base=cell?0:baseZ(f),num=[];
   return ls.map(l=>{
     const sc=cell?null:srcIn(lineT(l));if(sc)sc.dot=lineT(l)[0]==='•';
-    const e=document.createElement('div'),p=l.p,d=p.d||0;let room=0;const Q=Y[p.h||0],q=runCss({...Q,z:0});e.className='ln';if(cell)e.style.cssText=q;if(Object.keys(p).length)e.dataset.p=JSON.stringify(p);
+    const e=document.createElement('div'),p=l.p,d=p.d||0;let room=0;const Q=Y[p.h||0],q=runCss({...Q,z:0});e.className='ln';if(cell)e.style.cssText=q;if(Object.keys(p).length)e.dataset.p=JSON.stringify({...p,g:undefined});if(p.g)e.dataset.g='';if(!cell&&p.h&&lineT(l).trim())e.classList.add('hd');
     if(p.l==='n'){num.length=d+1;num[d]=(num[d]||0)+1;e.dataset.n=(d%2?String.fromCharCode(97+(num[d]-1)%26):num[d])+'.'}else if(p.l){num.length=Math.min(num.length,d+1);if(num.length>d)num[d]=0;if(p.l==='c')room=tkLine(e,p);else e.dataset.n='•◦▪'[d%3]}else num.length=0;
     if(!cell){const hz=styZ(Q,p.h||0,f),z=Math.max(...(l.r.length?l.r.map(x=>x[1].z||hz):[l.e?.z||hz])),k=lineRows(z,f),pad=(p.l?1.5*hz:0)+d*1.5*base,y=r1((k-1)*f.rh/2-(z-base)*.35*(k>1?1:.6));
       e.style.cssText=[k>1?`line-height:${r1(k*f.rh)}px`:'',p.h||Q.z?`font-size:${hz}px`:'',q,y?`top:${y}px`:'',pad?`padding-left:${r1(pad)}px`:'',room?`padding-right:${room}px;--t:${r1(k*f.rh)}px`:'',p.a?`text-align:${p.a==='c'?'center':'right'}`:''].filter(Boolean).join(';')}
@@ -67,7 +67,7 @@ function readLines(root,cell,own=true){ // đọc lại từ trang, hoặc từ 
     if(n.nodeType===3){const zw=own&&n.data.includes('\u200b');let t=n.data.replace(RZW,'').replace(/\u00a0/g,' ').replace(/\r/g,'');if(!own){t=t.replace(/\s+/g,' ');if(!cur||!cur.r.length||br)t=t.replace(/^ /,'')}if(!t){if(zw){if(!cur)open(p);if(!lineT(cur))cur.e=s}return}t.split('\n').forEach((x,i)=>{if(i){if(!cur)open(p);open(cur.p)}if(x)put(x,s,p)});return}
     if(n.nodeType!==1||/^(STYLE|SCRIPT|HEAD|TITLE|META|TEMPLATE)$/.test(n.tagName))return;const g=n.tagName;
     if(g==='BR'){if(!cur)open(p);else if(br){open(cur.p)}if(own&&!lineT(cur))cur.e=s;br=true;return}
-    if(RBLOCK.test(g)){const mine=own&&n.classList.contains('ln');shut();if(mine){p=okPar(jsn(n.dataset.p||'null'),cell);open(p)}
+    if(RBLOCK.test(g)){const mine=own&&n.classList.contains('ln');shut();if(mine){p=okPar({...jsn(n.dataset.p||'null'),g:n.hasAttribute('data-g')},cell);open(p)}
       else if(!own){if(/^H/.test(g)&&g!=='HEADER')p={h:Math.min(3,+g[1])};else if(g==='UL'||g==='OL'){d++;p={l:g==='UL'?'b':'n',d:d-1}}else if(g==='LI'&&!p.l)p={l:'b'}}
       for(const c of n.childNodes)walk(c,s,p,d);shut();return}
     if(own){if(n.dataset.s)s=okRun(jsn(n.dataset.s),cell)}
@@ -84,12 +84,12 @@ class RichBox extends HTMLElement{ // cư xử như textarea với phần mã c�
   get cell(){return this._f.kind==='cell'}
   get lines(){return this._l||[{p:{},r:[]}]}
   get value(){return textOf(this.lines)}
-  set value(v){const o=this.lines,l=swapText(o,String(v??'').replace(/\r/g,''));if(l!==o){this.show(l);if(this._u)richNote(this,o,'')}eqBase(this)}
+  set value(v){const o=this.lines,l=swapText(o,String(v??'').replace(/\r/g,''));if(l!==o){const k=l.findIndex((x,i)=>!o[i]||lineT(x)!==lineT(o[i]));this._chg=k<0?l.length-1:k;this.show(l);if(this._u)richNote(this,o,'')}eqBase(this)}
   get fs(){return toFs(this.lines)}
   load(t,fs){this.show(toLines(t,fs,this.cell));eqBase(this)}
   show(ls,a,b){ // chỉ thay những dòng khác đi, để bàn phím và con trỏ không bị giật
-    this._l=ls;const w=lineEls(ls,this._f),c=[...this.childNodes];let ch=w.length!==c.length;w.forEach((e,i)=>{if(!c[i]){this.append(e);ch=true}else if(!sameLine(c[i],e)){c[i].replaceWith(e);ch=true}});for(const x of c.slice(w.length))x.remove();
-    this.toggleAttribute('data-empty',!this.value);if(a!=null)this.setSelectionRange(a,b??a);return ch;
+    this._l=ls;const w=lineEls(ls,this._f),c=[...this.childNodes];let ch=w.length!==c.length;w.forEach((e,i)=>{if(!c[i]){this.append(e);ch=true}else if(!sameLine(c[i],e)){c[i].replaceWith(e);ch=true}else c[i].toggleAttribute('data-g',e.hasAttribute('data-g'))});for(const x of c.slice(w.length))x.remove();
+    this.toggleAttribute('data-empty',!this.value);if(a!=null)this.setSelectionRange(a,b??a);foShown(this);return ch;
   }
   off(n,o){ // vị trí trên trang thành số ký tự
     if(n===this){let s=0;const k=this.childNodes;for(let i=0;i<o&&i<k.length;i++)s+=k[i].textContent.replace(RZW,'').length+1;return Math.min(s,this.value.length)}
@@ -109,7 +109,7 @@ function richMake(f){
   const e=document.createElement('rich-box');e._f=f;e.className='tf '+f.kind;e.contentEditable='true';e.spellcheck=false;e.setAttribute('role','textbox');e.setAttribute('aria-multiline',f.kind==='area');e.setAttribute('aria-label',f.k);
   if(f.kind==='area'){e.style.lineHeight=f.rh+'px';e.style.fontSize=baseZ(f)+'px'}e._u=[];e._r=[];
   e.addEventListener('compositionstart',()=>e._c=true);e.addEventListener('compositionend',()=>{e._c=false;richSync(e,'insertText');if(eqRich(e))richSaid(e)});
-  e.addEventListener('beforeinput',v=>richBefore(e,v));e.addEventListener('copy',v=>richCopy(e,v));e.addEventListener('cut',v=>{if(richCopy(e,v)){const [a,b]=e.sel();richDo(e,putLines(e.lines,a,b,[{p:{},r:[]}]),a)}});e.addEventListener('paste',v=>richPaste(e,v));
+  e.addEventListener('beforeinput',v=>richBefore(e,v));e.addEventListener('copy',v=>richCopy(e,v));e.addEventListener('cut',v=>{const q=e.sel();if(q&&q[0]!==q[1]&&foHit(e,...q))return v.preventDefault();if(richCopy(e,v)){const [a,b]=e.sel();richDo(e,putLines(e.lines,a,b,[{p:{},r:[]}]),a)}});e.addEventListener('paste',v=>richPaste(e,v));
   e.addEventListener('keydown',v=>richKey(e,v));e.addEventListener('focus',()=>{if(!e.firstChild)e.show(e.lines);RT.el=e;richBar()});e.addEventListener('blur',()=>{if(e._c){e._c=false;if(eqRich(e))richSaid(e)}if(e.textContent.includes('\u200b')){const l=e._l;e.replaceChildren();e.show(l)}richBar()});return e;
 }
 function richNote(e,old,kind){ // ghi vào lịch sử hoàn tác; gõ liền nhau thì gộp thành một bước
@@ -137,7 +137,7 @@ function richBefore(e,v){
   const t=v.inputType,s=e.sel();if(!s)return;if(!e._c)[RT.a,RT.b]=s;
   const f={formatBold:'b',formatItalic:'i',formatUnderline:'u',formatStrikeThrough:'s'}[t];if(f){v.preventDefault();return richToggle(f)}
   if(t.startsWith('format')){v.preventDefault();return}if(t==='historyUndo'||t==='historyRedo'){v.preventDefault();return richUndo(e,t==='historyRedo')}
-  if(v.isComposing||!v.cancelable)return;
+  if(v.isComposing||!v.cancelable)return;if(foGuard(e,v,s))return;
   if(t==='insertParagraph'||t==='insertLineBreak'){
     v.preventDefault();if(e.cell)return;const [a,b]=srcEnd(e,s),sty=nowStyle(e),ls=putLines(e.lines,a,b,[{p:{},r:[]}]),[i,c]=lineAt(ls,a),l=ls[i],n=lineT(l).length;
     if(!n&&(l.p.l||l.p.d))return richDo(e,ls.map((x,k)=>k===i?{...x,p:l.p.d?okPar({...l.p,d:l.p.d-1}):{}}:x),a); // dòng trống trong danh sách: lùi ra ngoài
@@ -166,7 +166,7 @@ function richPaste(e,v){
   let ls=null;if(h){const d=new DOMParser().parseFromString(h,'text/html').body,o=d.querySelector('[data-hani]');ls=o?tkPaste(readLines(o,e.cell)):readLines(d,e.cell,false);if(!textOf(ls).trim())ls=null}
   if(!ls){const y=nowStyle(e);ls=t.split('\n').map(x=>({p:{},r:x?[[x,y]]:[]}))}
   if(e.cell)ls=[{p:{},r:tidyRuns(ls.filter(l=>l.r.length).flatMap((l,i)=>i?[[' ',{}],...l.r]:l.r).map(([t,s])=>[t,okRun(s,true)]))}];
-  richDo(e,putLines(e.lines,...s,ls),s[0]+textOf(ls).length);
+  ls=ls.map(l=>l.p.g?{...l,p:okPar({...l.p,g:0})}:l);richDo(e,putLines(e.lines,...s,ls),s[0]+textOf(ls).length);
 }
 /* ---- Lệnh của thanh định dạng ---- */
 function nowStyle(e){ // kiểu chữ tại con trỏ

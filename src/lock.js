@@ -81,7 +81,7 @@ async function khShut(say){
   for(const id of [...KH.open.keys()]){for(const p of KH.open.get(id).n.pages){HIST.delete(p.id);MI.hist.delete(p.id)}khDrop(id)}KH.keys.clear();
   if(pk){peekClose(mine);$('#pkname b').textContent=''}
   if(mine){wandOff();wandShut();gaHalt();$('#toast').hidden=true;for(const v of N.views){if(act===v.board)act=null;v.sheet.remove()}N.views=[];N.note=null;N.shown=N.at=null;$('#nname').value=$('#nname').placeholder=$('#kw').value='';
-    mindOpen(null);MI.els.forEach(e=>e.remove());MI.els.clear();$('#gpages').textContent='';if(document.body.dataset.page==='note'){renderSide();renderPage();$('#notepage').classList.toggle('focus',split())}}
+    mindOpen(null);MI.els.forEach(e=>e.remove());MI.els.clear();$('#gpages').textContent=$('#toc').textContent='';FO.rows=[];if(document.body.dataset.page==='note'){renderSide();renderPage();$('#notepage').classList.toggle('focus',split())}}
   khBtn();pnChanged();if(say)toast('Đã khoá lại. Lần sau mở cần nhập mã.');return true;
 }
 function khIdle(){if((KH.keys.size||KH.open.size)&&!GA.st&&Date.now()-KH.at>KHIDLE)khShut()}

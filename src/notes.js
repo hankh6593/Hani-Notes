@@ -45,11 +45,11 @@ function openNote(id,p=0,key){
   const n=noteRd(id);if(!n&&isLocked(id))return void khAsk(id).then(ok=>ok&&openNote(id,p,key));if(!n||n.del)return;if(RD.tab==='meet')RD.tab='notes';SH.on=false;N.board.unsel();if(RD.open&&RD.open.note!==id)closeDoc(true);if(N.note!==n)N.shown=null;N.at=null;N.note=n;N.page=Math.min(p,n.pages.length-1);renderSide();renderPage();meta('lastNote',id);
   if(innerWidth<900)$('#notepage').classList.add('focus');
   if(isMind(n)){if(key?.startsWith('m.'))mindGo(key.slice(2));return}
-  if(key){const f=curView().fields.querySelector(`[data-k="${CSS.escape(key)}"]`);if(f){f.scrollIntoView({block:'center',inline:'center'});f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),2400)}}
+  if(key){const f=curView().fields.querySelector(`[data-k="${CSS.escape(key)}"]`);if(f){foFind(f,pg(),key);f.scrollIntoView({block:'center',inline:'center'});f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),2400)}}
 }
 function makeView(p){
   const mk=(c,to)=>{const e=document.createElement('div');e.className=c;to?.append(e);return e},t=template(p.tpl),sheet=mk('sheet'),page=mk('npage',sheet),v={id:p.id,tpl:p.tpl,t,sheet,page,bg:mk('bg',page),fields:mk('fields',page),on:false,built:false};
-  v.board=Board({note:1,sc:$('#scroller'),sheet,page,dims:()=>({w:t.w,h:t.h,max:t.h>t.w?1.1:2}),id:()=>v.id,owner:()=>N.note.id,on:()=>N.mode==='draw',vis:()=>v.on,zoom:noteZoom,drew:eqDrew});return v;
+  v.board=Board({note:1,sc:$('#scroller'),sheet,page,dims:()=>({w:t.w,h:t.h,max:t.h>t.w?1.1:2}),id:()=>v.id,owner:()=>N.note.id,on:()=>N.mode==='draw',vis:()=>v.on,zoom:noteZoom,drew:eqDrew,fo:()=>v.fo,foOpen:e=>foOpen(v,e)});return v;
 }
 const dataOf=v=>v.p||N.note?.pages.find(p=>p.id===v.id);
 function buildView(v){
@@ -79,7 +79,7 @@ function renderPage(){
   for(const v of was)if(!N.views.includes(v)){if(act===v.board)act=null;v.sheet.remove()}
   N.views.forEach((v,i)=>{if(box.children[i]!==v.sheet)box.insertBefore(v.sheet,box.children[i]||null);fillView(v)});
   const jump=N.at!==pg().id;N.shown=n.id;fitPage();if(jump){N.hold=true;$('#scroller').scrollTop=N.page?curView().sheet.offsetTop-12:0;nearViews()}
-  setPage(N.page);setMode(N.mode);wandLeft();gaBar();
+  setPage(N.page);setMode(N.mode);wandLeft();gaBar();foApply();if(jump&&curView()?.fo?.all){foOpen(curView());$('#scroller').scrollTop=curView().sheet.offsetTop-12;nearViews()}
 }
 function setPage(i){ // trang đang dùng: thêm trang, xoá trang, đoạn trích và hoàn tác áp dụng cho trang này
   N.page=i;N.at=pg().id;const n=N.note.pages.length;$('#pages').textContent=`${i+1} / ${n}`;$('#ptpl').textContent=template(pg().tpl).n;$('#pdel').disabled=n<2;handBtn();srcSoon();
@@ -89,7 +89,7 @@ function setPage(i){ // trang đang dùng: thêm trang, xoá trang, đoạn trí
 const shareOf=v=>{const s=$('#scroller'),a=Math.max(s.scrollTop,v.sheet.offsetTop),b=Math.min(s.scrollTop+s.clientHeight,v.sheet.offsetTop+v.sheet.offsetHeight);return Math.max(0,b-a)};
 function nearViews(){ // chỉ dựng các trang ở gần màn hình
   const s=$('#scroller');if(!s.clientWidth)return;
-  for(const v of N.views){const t=v.sheet.offsetTop,near=t<s.scrollTop+s.clientHeight+500&&t+v.sheet.offsetHeight>s.scrollTop-500;if(near===v.on)continue;if(!near&&(v.board.sel||v.board.busy()))continue;v.on=near;if(near&&!v.built)buildView(v);v.board.fit()}
+  for(const v of N.views){const t=v.sheet.offsetTop,near=t<s.scrollTop+s.clientHeight+500&&t+v.sheet.offsetHeight>s.scrollTop-500;if(near===v.on)continue;if(!near&&(v.board.sel||v.board.busy()))continue;v.on=near;if(near&&!v.built)buildView(v);v.board.fit();if(near)foLater()}
 }
 function onScroll(){
   if(!N.note||!N.views.length||$('#editor').hidden)return;nearViews();const h=$('#scroller').clientHeight,c=curView();
@@ -111,8 +111,8 @@ let fullWarn=0;
 function onField(e){
   const el=e.target,w=viewOf(el),p=w&&dataOf(w);if(!el.dataset.k||!p)return;if(e.inputType||e.isTrusted)richSync(el,e.inputType);if(!el._c)eqRich(el);if(!e.isTrusted||!el._c)richBar();const v=el.value,fs=el.fs;if(v)p.f[el.dataset.k]=v;else delete p.f[el.dataset.k];
   if(fs)(p.fs||={})[el.dataset.k]=fs;else if(p.fs){delete p.fs[el.dataset.k];if(!Object.keys(p.fs).length)delete p.fs}
-  if(el._f.kind==='cell')fit(el);else if(usedH(el)>el._f.h+4&&Date.now()-fullWarn>20000){fullWarn=Date.now();toast('Đã hết dòng trên trang. Kéo xuống cuối và bấm "Thêm trang" để viết tiếp.')}
-  save('notes',N.note);tkEdit(el);if(['title','word','project','customer'].includes(el.dataset.k)){$('#nname').placeholder=plainName(N.note);sideSoon()}
+  if(el._f.kind==='cell')fit(el);else if(usedH(el)+(el._fh||0)>el._f.h+4&&Date.now()-fullWarn>20000){fullWarn=Date.now();toast('Đã hết dòng trên trang. Kéo xuống cuối và bấm "Thêm trang" để viết tiếp.')}
+  foTyped(el,p);save('notes',N.note);tkEdit(el);if(['title','word','project','customer'].includes(el.dataset.k)){$('#nname').placeholder=plainName(N.note);sideSoon()}
 }
 function fieldKey(e){
   const f=e.target._f;if(!f||f.kind!=='cell'||e.isComposing)return;
@@ -168,7 +168,7 @@ function initNotes(){
   const sc=$('#scroller'),box=$('#sheets');let tick=0;sc.addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;onScroll()})},{passive:true});
   new ResizeObserver(()=>{if(sc.clientWidth!==N.width&&!N.views.some(v=>v.board.busy()))fitPage();else nearViews()}).observe(sc);
   const use=e=>{const i=N.views.indexOf(viewOf(e.target));if(i<0)return;N.hold=true;if(i!==N.page)setPage(i)};box.addEventListener('pointerdown',use,true);box.addEventListener('focusin',use,true);
-  initInk();initRich();initSource();
+  initInk();initRich();initSource();initFold();
   let qt;$('#q').oninput=e=>{N.q=e.target.value;clearTimeout(qt);qt=setTimeout(renderSide,120)};
   $('#tree').onclick=e=>{
     const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.mo)return openMeet(d.mo);if(d.doc)return openDoc(d.doc,true);if(d.docmenu)return docMenu(b,D.docs.get(d.docmenu));

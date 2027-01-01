@@ -61,7 +61,7 @@ function tkHint(){try{if(localStorage.getItem('otick'))return;localStorage.setIt
 const tkNote=t=>{const n=t.nl&&D.notes.get(t.nl.n);return n&&!n.del?n:null};
 function tkOpen(t){
   const n=tkNote(t);if(!n)return;show('note');openNote(n.id,Math.max(0,n.pages.findIndex(p=>p.id===t.nl.p)));
-  const ln=[...curView()?.fields.querySelectorAll('.ln.tick')||[]].find(x=>jsn(x.dataset.p||'null')?.t===t.id);if(ln){ln.scrollIntoView({block:'center'});ln.classList.add('flash');setTimeout(()=>ln.classList.remove('flash'),2400)}
+  const ln=[...curView()?.fields.querySelectorAll('.ln.tick')||[]].find(x=>jsn(x.dataset.p||'null')?.t===t.id);if(ln){const e=ln.parentNode;foReveal(pg(),e.dataset.k,[...e.children].indexOf(ln));ln.scrollIntoView({block:'center'});ln.classList.add('flash');setTimeout(()=>ln.classList.remove('flash'),2400)}
 }
 function initTick(){
   document.body.insertAdjacentHTML('beforeend','<dialog id="tkdlg" aria-labelledby="tkh"><h2 id="tkh">Đưa dòng này ra lịch?</h2><p>Ghi chú này có khoá, nhưng việc trong lịch thì không. Chữ của dòng này sẽ hiện ở Hôm nay và Lịch, ai mở app cũng đọc được.</p><div class="acts"><button type="button" class="btn" id="tkno">Thôi</button><button type="button" class="btn pri" id="tkok">Đưa vào lịch</button></div></dialog>');$('#tkno').onclick=()=>$('#tkdlg').close();

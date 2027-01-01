@@ -225,7 +225,7 @@ function inkBottom(f){let y=0;for(const s of D.ink.get(pg()?.id)?.s||[]){if(s.hl
 const areas=()=>template(pg().tpl).fields.filter(f=>f.kind==='area').sort((a,b)=>b.w*b.h-a.w*a.h);
 const elOf=k=>[...curView().fields.children].find(e=>e.dataset.k===k);
 const heightOf=(e,text)=>e.measure(text);
-function putField(e,v,at){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));RD.last={page:pg().id,k:e.dataset.k,at};if(!COARSE){e.focus({preventScroll:true});e.setSelectionRange(at,at)}const f=e._f,y=f.y+Math.min(f.h,heightOf(e,v.slice(0,at))),sc=$('#scroller'),Y=curView().sheet.offsetTop+y*N.board.S;N.hold=true;if(Y>sc.scrollTop+sc.clientHeight-60||Y<sc.scrollTop+20){sc.scrollTop=Y-sc.clientHeight*.6;nearViews()}}
+function putField(e,v,at){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));RD.last={page:pg().id,k:e.dataset.k,at};if(!COARSE){e.focus({preventScroll:true});e.setSelectionRange(at,at)}const f=e._f,y0=f.y+Math.min(f.h,heightOf(e,v.slice(0,at))),fz=curView().fo,y=y0-(fz&&foAt(fz,f.x+f.w/2,y0-2)||0),sc=$('#scroller'),Y=curView().sheet.offsetTop+y*N.board.S;N.hold=true;if(Y>sc.scrollTop+sc.clientHeight-60||Y<sc.scrollTop+20){sc.scrollTop=Y-sc.clientHeight*.6;nearViews()}}
 function intoArea(q,force){
   const p=pg(),L=RD.last?.page===p.id?RD.last:null,all=areas(),f=L&&all.find(x=>x.k===L.k)||all[0];if(!f)return false;const e=elOf(f.k),v=e.value;let i=v.trimEnd().length,pad='';
   if(L&&L.at<i){const z=v.indexOf('\n',L.at);if(z>=0&&z<i)i=z} // con trỏ đang ở giữa: chèn ngay dưới dòng đó
