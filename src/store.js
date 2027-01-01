@@ -17,12 +17,13 @@ async function openStore(){
   for(const s of STORES)for(const x of await prom((DAYS.includes(s)?c:EXTRA.includes(s)?b:a).transaction(s).objectStore(s).getAll()))D[s].set(x.id,x);
   db3=c;db2=b;db=a;
   try{chan=new BroadcastChannel('lich-va-ghi-chu');chan.onmessage=e=>{
-    const got=[];for(const [s,x] of e.data){const c=D[s].get(x.id);if(!c||c.u<x.u){D[s].set(x.id,x);got.push([s,x.id])}}if(got.length){onRemote(got);onSaved()}}}catch{}
+    const got=[];for(const [s,x] of e.data){const c=raw(s,x.id);if(!c||c.u<x.u){D[s].set(x.id,x);got.push([s,x.id])}}if(got.length){onRemote(got);onSaved()}}}catch{}
   navigator.storage?.persist?.().catch(()=>{});
 }
 function save(s,x,keepTime){
+  if(!keepTime&&!KH.raw&&(s==='notes'||s==='ink')&&khTake(s,x))return; // ghi chú có khoá: lock.js mã hoá rồi mới lưu
   if(!keepTime)x.u=Math.max(Date.now(),(x.u||0)+1);
-  D[s].set(x.id,x);onSave(s,x,keepTime);peekSeen(x.id);queue.set(s+'/'+x.id,[s,x]);onStatus('saving');flushT||=setTimeout(flush,250); // không dời hẹn giờ, để đang gõ liên tục vẫn được lưu đều
+  D[s].set(x.id,x);if(!(x.lk&&(s==='notes'||s==='ink')))onSave(s,x,keepTime);peekSeen(x.id);if(s==='tasks')tkSoon();queue.set(s+'/'+x.id,[s,x]);onStatus('saving');flushT||=setTimeout(flush,250); // không dời hẹn giờ, để đang gõ liên tục vẫn được lưu đều
 }
 async function flush(){
   clearTimeout(flushT);flushT=0;if(!queue.size)return;
@@ -42,7 +43,8 @@ async function meta(id,v){
 }
 // file sách: chỉ nằm trên máy này, khoá là id của sách
 const fileDb=(mode,fn)=>{const t=db2.transaction('files',mode);return prom(fn(t.objectStore('files')))};
-const live=s=>[...D[s].values()].filter(x=>!x.del);
+const live=s=>[...D[s].values()].filter(x=>!x.del&&!(x.lk&&s==='notes')); // ghi chú có khoá không nằm trong này, xem lock.js
+const liveNotes=()=>[...D.notes.values()].filter(x=>!x.del); // kể cả ghi chú có khoá (chỉ có vỏ)
 function backupJSON(){const o={app:'lich-va-ghi-chu',v:1,at:new Date().toISOString()};for(const s of STORES)o[s]=[...D[s].values()];return JSON.stringify(o)}
 const okDate=s=>s==null||/^\d{4}-\d\d-\d\d$/.test(s);
 const okS=v=>v==null||typeof v==='string',okL=(v,f)=>Array.isArray(v)&&v.every(f);
@@ -66,7 +68,7 @@ function restoreJSON(text){
   for(const s of STORES)for(const x of Array.isArray(o[s])?o[s]:[]){
     if(ART&&x?.kb)continue; // bản artifact đọc kho từ file nằm cạnh trang
     if(!x||typeof x.id!=='string'||!Number.isFinite(x.u)||!OK[s](x)){bad++;continue}
-    const c=D[s].get(x.id);if(!c||c.u<x.u){save(s,x,true);n++}
+    const c=raw(s,x.id);if(!c||c.u<x.u){save(s,x,true);n++}
   }
   return {n,bad};
 }

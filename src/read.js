@@ -100,8 +100,9 @@ async function openDoc(id,choose,peek){ // peek: mở từ chỗ lấy của tra
   const d=D.docs.get(id);if(!d||d.del)return;SH.on=false;if(RD.tab==='meet')RD.tab=d.type==='clip'?'clips':'books';closeDoc(true);peekClose(true);if(CT.on){CT.on=false;ctSave();ctFold(false)}RD.open=d;RD.mode='read';RD.text=d.view==='text'||d.type==='epub';d.t2=Date.now();save('docs',d);meta('src',id);$('#notepage').classList.add('focus');
   $('#rribbon').hidden=$('#rwords').hidden=true;$('#rname').textContent=d.t;$('#rscroll').innerHTML='<p class="rmsg">Đang mở…</p>';
   {const c=$('#rclose'),clip=d.type==='clip',l=clip?'Đóng clip, giữ ghi chú':'Đóng, chỉ giữ ghi chú';c.title=l;c.setAttribute('aria-label',l);c.querySelector('use').setAttribute('href',clip?'#i-x':'#i-left')}for(const e of ['rmode','rtext','rcam','rask','rtoc','rmark','raa','rfoot'])$('#'+e).hidden=d.type==='clip'||(d.type==='epub'&&(e==='rmode'||e==='rtext'||e==='rcam'));$('#rtime').hidden=$('#rwin').hidden=d.type!=='clip';
-  const n=!d.plain&&d.note&&D.notes.get(d.note);if(n&&!n.del){if(N.note!==n){N.note=n;N.page=Math.max(0,n.pages.length-1)}}else N.note=null;N.at=null;renderSide();renderPage();layoutSplit();setSrcBtns();nameBook(true);
-  if(choose||!N.note&&!d.plain&&!peek)noteFor(d);
+  const shut=!d.plain&&d.note&&isLocked(d.note)&&!raw('notes',d.note).del&&!noteRd(d.note),n=!d.plain&&d.note&&noteRd(d.note);if(n&&!n.del){if(N.note!==n){N.note=n;N.page=Math.max(0,n.pages.length-1)}}else N.note=null;N.at=null;renderSide();renderPage();layoutSplit();setSrcBtns();nameBook(true);
+  if(shut){if(!peek)khAsk(d.note).then(ok=>{const k=ok&&RD.open===d&&noteRd(d.note);if(k){N.note=k;N.page=Math.max(0,k.pages.length-1);N.at=null;renderSide();renderPage();layoutSplit();nameBook(true)}})}
+  else if(choose||!N.note&&!d.plain&&!peek)noteFor(d);
   if(d.type==='clip')return showClip(d);
   const g=++RD.gen,live2=()=>RD.gen===g&&RD.open===d;
   try{let f=await fileDb('readonly',o=>o.get(d.id));if(!live2())return;
@@ -224,7 +225,7 @@ function inkBottom(f){let y=0;for(const s of D.ink.get(pg()?.id)?.s||[]){if(s.hl
 const areas=()=>template(pg().tpl).fields.filter(f=>f.kind==='area').sort((a,b)=>b.w*b.h-a.w*a.h);
 const elOf=k=>[...curView().fields.children].find(e=>e.dataset.k===k);
 const heightOf=(e,text)=>e.measure(text);
-function putField(e,v,at){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));RD.last={page:pg().id,k:e.dataset.k,at};if(!COARSE){e.focus({preventScroll:true});e.setSelectionRange(at,at)}const f=e._f,y=f.y+Math.min(f.h,heightOf(e,v.slice(0,at))),sc=$('#scroller'),Y=curView().sheet.offsetTop+y*N.board.S;N.hold=true;if(Y>sc.scrollTop+sc.clientHeight-60||Y<sc.scrollTop+20){sc.scrollTop=Y-sc.clientHeight*.6;nearViews()}}
+function putField(e,v,at){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));RD.last={page:pg().id,k:e.dataset.k,at};if(!COARSE){e.focus({preventScroll:true});e.setSelectionRange(at,at)}const f=e._f,y0=f.y+Math.min(f.h,heightOf(e,v.slice(0,at))),fz=curView().fo,y=y0-(fz&&foAt(fz,f.x+f.w/2,y0-2)||0),sc=$('#scroller'),Y=curView().sheet.offsetTop+y*N.board.S;N.hold=true;if(Y>sc.scrollTop+sc.clientHeight-60||Y<sc.scrollTop+20){sc.scrollTop=Y-sc.clientHeight*.6;nearViews()}}
 function intoArea(q,force){
   const p=pg(),L=RD.last?.page===p.id?RD.last:null,all=areas(),f=L&&all.find(x=>x.k===L.k)||all[0];if(!f)return false;const e=elOf(f.k),v=e.value;let i=v.trimEnd().length,pad='';
   if(L&&L.at<i){const z=v.indexOf('\n',L.at);if(z>=0&&z<i)i=z} // con trỏ đang ở giữa: chèn ngay dưới dòng đó
@@ -310,7 +311,7 @@ function showClip(d){
     if(c.kind==='yt'){RD.yt=f;f.onload=()=>f.contentWindow.postMessage(JSON.stringify({event:'listening',id:d.id,channel:'widget'}),'https://www.youtube.com')}
     if(c.kind==='web'){const n=document.createElement('p');n.className='rmsg low';n.textContent='Nếu khung trên trống hoặc báo lỗi thì trang này không cho xem trong app khác. Bạn bấm "Mở cửa sổ riêng", clip sẽ nằm nửa trái màn hình. ';const z=document.createElement('button');z.className='btn';z.textContent='Dán nội dung trang';z.onclick=()=>pasteArt(d);n.append(z);s.append(n)}}
 }
-function clipMsg(e){if(!RD.yt||e.source!==RD.yt.contentWindow||e.origin!=='https://www.youtube.com')return;let m;try{m=JSON.parse(e.data)}catch{return}const i=m?.info;if(i==null)return;{const p=m.event==='onStateChange'?i:i.playerState;if(Number.isFinite(p)&&p!==RD.ps){const was=RD.ps;RD.ps=p;if(p===2&&(was===1||was===3))pauseSoon(()=>RD.ps===2)}}if(Number.isFinite(i.currentTime))RD.sec=i.currentTime;const t=i.videoData?.title,d=RD.open;if(t&&d?.auto){d.t=String(t).slice(0,200);delete d.auto;setTimeout(()=>nameBook(true),0);save('docs',d);$('#rname').textContent=d.t;const n=D.notes.get(d.note);if(n&&/^Clip /.test(n.name||'')){n.name=d.t;save('notes',n);if(N.note===n)$('#nname').value=n.name}renderSide()}}
+function clipMsg(e){if(!RD.yt||e.source!==RD.yt.contentWindow||e.origin!=='https://www.youtube.com')return;let m;try{m=JSON.parse(e.data)}catch{return}const i=m?.info;if(i==null)return;{const p=m.event==='onStateChange'?i:i.playerState;if(Number.isFinite(p)&&p!==RD.ps){const was=RD.ps;RD.ps=p;if(p===2&&(was===1||was===3))pauseSoon(()=>RD.ps===2)}}if(Number.isFinite(i.currentTime))RD.sec=i.currentTime;const t=i.videoData?.title,d=RD.open;if(t&&d?.auto){d.t=String(t).slice(0,200);delete d.auto;setTimeout(()=>nameBook(true),0);save('docs',d);$('#rname').textContent=d.t;const n=noteRd(d.note);if(n&&/^Clip /.test(n.name||'')){n.name=d.t;save('notes',n);if(N.note===n)$('#nname').value=n.name}renderSide()}}
 // Mốc clip trong ghi chú: "Tên video / 12:34". Bấm nút thì chèn, hoặc tự chèn khi clip dừng (RD.nostamp: đã tắt)
 const clipSec=()=>{const v=$('#rscroll video');return Math.floor(v?v.currentTime:RD.sec??-1)};
 const stampText=s=>{const h=Math.floor(s/3600),m=Math.floor(s/60)%60,t=cutT(RD.open.t.trim(),80);return `${t} / ${h?h+':'+pad(m):m}:${pad(s%60)}`};

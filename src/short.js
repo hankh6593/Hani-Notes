@@ -3,7 +3,7 @@
    gắn vào đoạn chữ (có q) hoặc cả trang (pg:1, c:-1). Khác với ghi chú có mẫu giấy nằm ở D.notes. */
 const SN={m:null,d:null,k:null};
 function setPlain(d,on){
-  N.board?.unsel();if(on){d.plain=1;N.note=null}else{const n=d.note&&D.notes.get(d.note);if(!n||n.del)return noteFor(d);delete d.plain;N.note=n;N.page=Math.max(0,n.pages.length-1)}
+  N.board?.unsel();if(on){d.plain=1;N.note=null}else{const n=d.note&&noteRd(d.note);if(!n&&d.note&&isLocked(d.note)&&!raw('notes',d.note).del)return void khAsk(d.note).then(ok=>ok&&RD.open===d&&setPlain(d,on));if(!n||n.del)return noteFor(d);delete d.plain;N.note=n;N.page=Math.max(0,n.pages.length-1)}
   N.at=null;save('docs',d);renderSide();renderPage();layoutSplit();toolbar();if(!on){nameBook(true);const q=RD.wait;RD.wait=null;q?.()}
 }
 const mOrder=(a,b)=>a.i-b.i||(a.at||0)-(b.at||0);

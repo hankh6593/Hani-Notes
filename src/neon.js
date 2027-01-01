@@ -14,7 +14,7 @@ async function sendOut(){
 }
 const NB={
   retry:null,
-  known(k,u){const i=k.indexOf('_'),x=D[k.slice(0,i)]?.get(k.slice(i+1));return !Y.wait.has(k)&&Y.seen[k]===u&&x?.u>=u},
+  known(k,u){const i=k.indexOf('_'),x=D[k.slice(0,i)]&&raw(k.slice(0,i),k.slice(i+1));return !Y.wait.has(k)&&Y.seen[k]===u&&x?.u>=u},
   // Neon không tự báo khi có dữ liệu mới, nên app hỏi lại mỗi 30 giây khi trang đang hiện, và hỏi ngay khi quay lại trang.
   // Không ai chạm vào trang 10 phút thì ngưng hỏi, để Neon được nghỉ và đỡ tốn giờ miễn phí.
   listen(uid,since,cb,err){

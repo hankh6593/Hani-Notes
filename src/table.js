@@ -74,7 +74,7 @@ function tbPut(B,old,t,grow,j){ // thay bảng cũ bằng bảng mới; trả v�
   t=tbFix(tbFit(t));let dx=Math.min(0,B.w-4-t.p[3]),dy=Math.min(0,B.h-4-t.p[4]);
   if(grow&&dy<0){toast('Trang này hết chỗ cho hàng mới. Bạn dời bảng lên trên, hoặc thêm bảng mới ở trang sau nhé.');return null}
   dx=Math.max(dx,-Math.max(0,t.p[0]-4));dy=Math.max(dy,-Math.max(0,t.p[1]-4));if(dx||dy)t={...t,p:t.p.map((v,i)=>i%3===0?r1(v+dx):i%3===1?r1(v+dy):v)};
-  B.commit([t],[old],j);return t;
+  B.commit([t],[old],j);if(B.o.fo?.())foLater();return t;
 }
 /* ---- Hàng và cột ---- */
 const tbIn=(l,i,v)=>[...l.slice(0,i),v,...l.slice(i)],tbOut=(l,i)=>l.filter((_,j)=>j!==i);
@@ -228,7 +228,7 @@ function tbPop(at){ // chọn số cột, số hàng như trong Word
 }
 function tbNew(B,nr,nc){
   const type=!B;let v=null,cy=null,fld=null;if(type){const e=RT.el;v=e?.isConnected&&N.views.find(v=>v.sheet.contains(e))||curView();if(!v)return;const i=N.views.indexOf(v);if(i!==N.page)setPage(i);B=v.board;
-    const g=getSelection();if(e?.isConnected&&g.rangeCount&&e.contains(g.anchorNode)){const q=g.getRangeAt(0),r=q.getClientRects()[0]||(q.startContainer.nodeType===1?q.startContainer:q.startContainer.parentNode).getBoundingClientRect(),h=r.height/B.S;if(h&&h<90){if(e._f?.kind==='area'&&e._f.w>=300){const f=e._f;fld=[f.x,f.y,f.x+f.w,f.y+f.h]}cy=(r.bottom-v.page.getBoundingClientRect().top)/B.S}}}else v=N.views.find(v=>v.board===B)||null;if(!B?.w)return;
+    const g=getSelection();if(e?.isConnected&&g.rangeCount&&e.contains(g.anchorNode)){const q=g.getRangeAt(0),r=q.getClientRects()[0]||(q.startContainer.nodeType===1?q.startContainer:q.startContainer.parentNode).getBoundingClientRect(),h=r.height/B.S;if(h&&h<90){if(e._f?.kind==='area'&&e._f.w>=300){const f=e._f;fld=[f.x,f.y,f.x+f.w,f.y+f.h]}cy=(r.bottom-v.page.getBoundingClientRect().top)/B.S;if(cy!==null)cy=B.at(fld?fld[0]+20:60,cy)}}}else v=N.views.find(v=>v.board===B)||null;if(!B?.w)return;
   const spot=(B,v,w,h,reg,y)=>{y=Math.max(reg[1],Math.min(y??B.center()[1]-h/2,reg[3]-h));return grSpot(B,v,w,h,[reg[0],y-12,reg[0],y-12],reg)}, // sát lề trái, ngay dưới dòng đang gõ
     size=reg=>{const w=Math.min((reg?reg[2]-reg[0]:B.w*.8)-(reg&&reg[2]>B.w-40?14:0),Math.max(260,nc*180));return Math.max(TBMIN,Math.floor(w/nc))},mk=cw=>{const z=22,h=46;return tbFix({k:'tb',id:uid(),c:'#12805c',z,w:0,p:[0,0,0,0,0,0],cw:Array(nc).fill(cw),rh:Array(nr).fill(h),ah:Array(nr).fill(h),hd:nr>1?1:0,tt:1,cf:Array(nc).fill(''),d:Array.from({length:nr},()=>Array(nc).fill(0))})};
   let reg=v&&grArea(B,v,fld),t=mk(size(reg)),W=tbW(t),H=tbH(t)+20,at=v?spot(B,v,W,H,reg,cy===null?undefined:cy+8):null,fresh=false;document.activeElement?.blur?.();

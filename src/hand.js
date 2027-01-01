@@ -18,8 +18,8 @@ async function handAsk(img,signal){
   if(!ART)return FB.hear(FIREBASE.recaptcha,await mtB64(img),'image/png',HWP);
   const s=await CL.ready;if(!s)throw {code:'capability_disabled'};if(!CL.lim?.images?.maxCount)throw {code:'images_unavailable'};return (await s([{role:'user',content:HWP}],{images:[img],cache:false,signal})).text;
 }
-const handPage=()=>D.notes.get(HW.note)?.pages.find(p=>p.id===HW.id);
-const handNext=()=>{const l=D.notes.get(HW.note)?.pages||[];for(let k=1;k<l.length;k++){const i=(HW.i+k)%l.length;if(drawnOn(l[i]).length&&!handOf(l[i]))return i}return -1};
+const handPage=()=>noteRd(HW.note)?.pages.find(p=>p.id===HW.id);
+const handNext=()=>{const l=noteRd(HW.note)?.pages||[];for(let k=1;k<l.length;k++){const i=(HW.i+k)%l.length;if(drawnOn(l[i]).length&&!handOf(l[i]))return i}return -1};
 function handBtn(){
   const b=$('#hwbtn'),p=pg(),on=!!p&&drawnOn(p).length>0;if(!b)return;b.hidden=!on;if(!on)return;const t=!handOf(p)?'Đọc chữ':handOld(p)?'Đọc lại chữ':'Chữ đã đọc';b.lastChild.textContent=t;b.title=t==='Đọc chữ'?'Đọc chữ viết tay của trang này để tìm lại được':t==='Chữ đã đọc'?'Xem và sửa chữ đã đọc':'Trang có nét mới từ lần đọc trước';
 }

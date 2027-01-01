@@ -70,7 +70,7 @@ function gaPaint(g,l,R){ // thay cho paint(): vẽ nét chưa tới lượt th�
 function gaListen(v){if(GA.listen===v)return;GA.listen=v;$('#sheets').classList.toggle('listen',v);if(v)N.board.unsel();gaBar();gaDim()}
 const gaDist=(s,x,y)=>{const p=s.p;if(isObj(s)&&s.k!=='m')return Math.hypot(Math.max(p[0]-x,0,x-p[3]),Math.max(p[1]-y,0,y-p[4]));let d=1e9;for(let i=0;i<p.length;i+=3){const j=i+3<p.length?i+3:i;d=Math.min(d,segD(x,y,p[i],p[i+1],p[j],p[j+1]))}return Math.max(0,d-(s.w||0)/2)};
 function gaTap(e){
-  if(!GA.listen)return;e.preventDefault();e.stopPropagation();const v=viewOf(e.target);if(!v)return;const r=v.page.getBoundingClientRect(),S=v.board.S,x=(e.clientX-r.left)/S,y=(e.clientY-r.top)/S;
+  if(!GA.listen)return;e.preventDefault();e.stopPropagation();const v=viewOf(e.target);if(!v)return;const r=v.page.getBoundingClientRect(),S=v.board.S,x=(e.clientX-r.left)/S,y=v.board.at(x,(e.clientY-r.top)/S);
   let best=null,d=26/S,old=false;for(const s of v.board.list()){const q=gaDist(s,x,y);if(q>=d)continue;if(s.a&&(gaOf(s.a[0])||!best)){best=s;d=q}else if(!s.a)old=true}
   if(!best)return old&&toast('Nét này viết lúc không ghi âm.');if(!gaOf(best.a[0]))return toast('Đoạn ghi âm của nét này không còn nữa.');gaPlay(best.a[0],Math.max(0,best.a[1]-GALEAD));
 }

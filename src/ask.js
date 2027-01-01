@@ -154,7 +154,7 @@ async function askGo(q){
 /* ---- Mở chỗ lấy ---- */
 async function askOpen(c){
   const gone=()=>toast('Mục này đã bị xoá.');
-  if(c.k==='note'){const n=D.notes.get(c.id);if(!n||n.del)return gone();const p=n.pages[c.p],ln=c.x.split('\n')[0].split(' | ')[0].slice(0,60),key=p&&Object.keys(p.f).find(k=>typeof p.f[k]==='string'&&p.f[k].includes(ln));show('note');return openNote(n.id,c.p,key)}
+  if(c.k==='note'){const n=noteRd(c.id);if(!n||n.del)return gone();const p=n.pages[c.p],ln=c.x.split('\n')[0].split(' | ')[0].slice(0,60),key=p&&Object.keys(p.f).find(k=>typeof p.f[k]==='string'&&p.f[k].includes(ln));show('note');return openNote(n.id,c.p,key)}
   if(c.k==='meet'){if(!mtOf(c.id))return gone();MT.view=c.id;MT.edit=false;show('meet');$('#meetpage').scrollTop=0;if(c.s!=null){const x=mtOf(c.id).mt.x,l=[...document.querySelectorAll('#meetwrap .mfull p')].filter((p,i)=>x[i]?.[0]>=c.s&&x[i][0]<=c.s2);l[0]?.scrollIntoView({block:'center'});for(const e of l)e.classList.add('hqf');setTimeout(()=>l.forEach(e=>e.classList.remove('hqf')),2600)}return}
   if(c.k==='book'){const d=D.docs.get(c.id);if(!d||d.del)return gone();show('note');if(RD.open!==d)await openDoc(d.id,false,true);if(RD.open===d&&(RD.doc||RD.ep))goTo(c.i,{q:c.q,at:c.at,find:c.find});return}
   if(c.g==='task'){const t=D.tasks.get(c.id);return !t||t.del?gone():editTask(t)}

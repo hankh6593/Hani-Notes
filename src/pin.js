@@ -78,6 +78,7 @@ function pnFill(e,r){
   else if(p.k==='q'){lab='Đoạn sách: '+p.t.slice(0,80);e.innerHTML=`<blockquote>${esc(p.t)}</blockquote><small>${icn('book')}<span>${esc(p.s)}</span></small>`}
   else if(p.k==='l'){const h=linkHost(p.u);lab='Link: '+p.t;e.innerHTML=`<i class="lav c${[...h].reduce((s,c)=>s+c.charCodeAt(0),0)%5}" aria-hidden="true">${esc((h[0]||'?').toUpperCase())}</i><span><b>${esc(p.t||h)}</b><small>${esc(h)}</small></span>`}
   else{const n=D.notes.get(p.n);if(!n||n.del){lab='Ghi chú đã xoá';e.innerHTML=`<b>${esc(p.t||'Ghi chú')}</b><p class="mut">${n?'Ghi chú này đã bị xoá.':'Ghi chú chưa tải về máy này.'}</p>`}
+    else if(n.lk){lab=plainName(n);e.innerHTML=`<small>${icn('lock')}<span>${esc(D.books.get(n.book)?.n||'Ghi chú')}</span></small><b>${esc(lab)}</b><p class="mut">Mở ra thì cần nhập mã.</p>`}
     else{const t=plainName(n),x=n.pages.map(pageText).join('\n').trim().split('\n').filter(l=>l.trim()&&l.trim()!==t).slice(0,8).join('\n').slice(0,400),c=pnNotePic(n);lab='Ghi chú: '+t;e.innerHTML=`<small>${icn(isMind(n)?mindIc(n):'note')}<span>${esc(D.books.get(n.book)?.n||'Ghi chú')}</span></small><b>${esc(t)}</b>${x?`<p>${esc(x)}</p>`:''}`;if(c)e.append(c)}}
   e.setAttribute('aria-label',lab);
 }
