@@ -17,7 +17,7 @@ function pastLog(s,x,quiet){ // gọi mỗi lần app lưu một bản ghi
   const T=today(),put=(k,id,v)=>{const q=PA.q.get(T)||{n:{},b:{},w:[]};PA.q.set(T,q);if(k==='w')q.w.push(id);else(q[k][id]||=[]).push(v);PA.t||=setTimeout(pastFlush,1500)};
   if(s==='notes'){for(const p of x.pages){const g=paPage(p);if(PA.sig.get(p.id)!==g){PA.sig.set(p.id,g);put('n',x.id,p.id)}}}
   else if(s==='ink'){if(x.d)return;const g=paInk(x),k='i'+x.id;if((PA.sig.get(k)||'0:0')===g)return;PA.sig.set(k,g);if(D.docs.has(x.note))put('b',x.note,+x.id.slice(x.note.length+1)||1);else if(D.notes.has(x.note))put('n',x.note,x.id)}
-  else if(s==='docs'){if(RD.open===x)put('b',x.id,x.type==='clip'?1:x.pos?.i||1)}
+  else if(s==='docs'){if(RD.open===x||CV.log===x.id)put('b',x.id,x.type==='clip'?1:x.pos?.i||1)}
   else if(s==='days'&&(x.gr||x.vo&&Object.values(x.vo.pr||{}).some(p=>vOn(p)&&p.l>Date.now()-3000&&p.r+(p.x||0)>0)))put('w',x.id);
 }
 function pastFlush(){

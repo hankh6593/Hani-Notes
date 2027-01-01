@@ -2,7 +2,7 @@
 // file nằm ở kho "files" trên máy và (nếu đã đăng nhập) chia mảnh trong Firestore để máy khác đọc được.
 const RD={open:null,mode:'read',text:false,board:null,i:1,n:1,gen:0,size:18,bg:'app',tab:'notes',hl:0,ratio:.5,urls:[],lines:new Map,hy:new Set,toc:[],last:null};
 try{Object.assign(RD,JSON.parse(localStorage.getItem('doc')||'{}'))}catch{}
-const saveRD=()=>{try{localStorage.setItem('doc',JSON.stringify({size:RD.size,bg:RD.bg,ratio:RD.ratio,hl:RD.hl,lay:RD.lay,cw:RD.cw,noauto:RD.noauto,nolearn:RD.nolearn,bh:RD.bh,nostamp:RD.nostamp}))}catch{}};
+const saveRD=()=>{try{localStorage.setItem('doc',JSON.stringify({size:RD.size,bg:RD.bg,ratio:RD.ratio,hl:RD.hl,lay:RD.lay,cw:RD.cw,noauto:RD.noauto,nolearn:RD.nolearn,bh:RD.bh,csz:RD.csz,nobite:RD.nobite,nostamp:RD.nostamp}))}catch{}};
 const HLC=['#ffd84d','#8fe3b0','#ffb0c8','#9fd0ff'],COARSE=matchMedia('(pointer:coarse)').matches;
 const docs=t=>live('docs').filter(d=>t==='clip'?d.type==='clip':d.type!=='clip').sort((a,b)=>(b.t2||b.c)-(a.t2||a.c));
 const mb=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<1e7?1:0).replace('.',',')+' MB';
@@ -86,7 +86,7 @@ function renderDocs(el){
   el.innerHTML=m.map(d=>`<div class="ditem" ${d===RD.open?'aria-current="true"':''}><button data-doc="${esc(d.id)}"><span class="cov ${clip?'cl':''} ${hue(d)}">${/^data:image\/jpeg;base64,/.test(d.cover||'')?`<img src="${esc(d.cover)}" alt="">`:clip?icn('play'):icn('book')}</span><span class="dt"><b>${esc(d.t)}</b><small>${clip?esc(clipOf(d.url)?.name||''):`${d.web?'Bài viết':d.type==='pdf'?'PDF':'EPUB'} · ${Math.round((d.pct||0)*100)}%${RD.have&&!RD.have.has(d.id)?d.cloud?' · chưa tải về máy này':' · chưa có file trên máy này':''}${glSmall(d)}`}</small></span></button><button class="ib" data-docmenu="${esc(d.id)}" aria-label="Sửa ${esc(d.t)}">⋯</button></div>`).join('')||`<p class="empty">${l.length?'Không tìm thấy.':clip?'Dán địa chỉ clip YouTube hoặc trang khác, clip sẽ mở ngay cạnh ghi chú.':'Thêm file PDF hoặc EPUB, sách sẽ mở ngay cạnh ghi chú.'}</p>`;
 }
 function docMenu(at,d){
-  const book=d.type!=='clip',ups=book&&!d.cloud&&RD.have?.has(d.id)&&Y.user;menu(at,[...(book?[[glOn(d)&&!d.goal.done?'Đổi ngày hẹn đọc xong':'Hẹn ngày đọc xong',()=>glOpen(d.id)]]:[]),['Đổi tên',()=>ask(book?'Tên sách':'Tên clip',d.t,v=>{d.t=v;save('docs',d);renderSide();if(RD.open===d)$('#rname').textContent=v})],...(ups?[[`Lưu để đọc ở máy khác (${mb(d.size)})`,()=>{d.up=1;save('docs',d);upSoon()}]]:[]),
+  const book=d.type!=='clip',ups=book&&!d.cloud&&RD.have?.has(d.id)&&Y.user;menu(at,[...(book?[[glOn(d)&&!d.goal.done?'Đổi ngày hẹn đọc xong':'Hẹn ngày đọc xong',()=>glOpen(d.id)],['Đọc kiểu lướt thẻ',()=>cvOpen(d.id)],...btMenu(d)]:[]),['Đổi tên',()=>ask(book?'Tên sách':'Tên clip',d.t,v=>{d.t=v;save('docs',d);renderSide();if(RD.open===d)$('#rname').textContent=v})],...(ups?[[`Lưu để đọc ở máy khác (${mb(d.size)})`,()=>{d.up=1;save('docs',d);upSoon()}]]:[]),
     ['Đổi ghi chú đi kèm',()=>{if(RD.open===d)noteFor(d);else openDoc(d.id,true)}],['Xoá khỏi danh sách',()=>sure(cutName(d.t),(d.type==='clip'?'':'File sách, phần đã tô và đánh dấu sẽ mất theo. ')+'Ghi chú đi kèm vẫn còn.',()=>{if(RD.open===d)closeDoc();d.del=1;save('docs',d);renderSide();let back=false;toast(`Đã xoá "${d.t}". Ghi chú vẫn còn.`,()=>{back=true;const y=D.docs.get(d.id);delete y.del;save('docs',y);renderSide()});setTimeout(()=>{if(!back&&D.docs.get(d.id)?.del){fileDb('readwrite',o=>{o.delete('tx_'+d.id);return o.delete(d.id)}).catch(()=>{});HQ.txt.delete(d.id);RD.have?.delete(d.id);dropCloud(d)}},9000)}),'bad']]);
 }
 /* ---- Chia đôi: nguồn và ghi chú ---- */
@@ -111,7 +111,7 @@ async function openDoc(id,choose,peek){ // peek: mở từ chỗ lấy của tra
     if(!f){$('#rscroll').innerHTML='<div class="rmsg">'+(d.fb?'<p>Bản web chưa chép xong file sách này sang chỗ dùng chung. Bạn mở bản web một lúc rồi mở lại sách, hoặc chọn file ở đây.</p>':'<p>Máy này chưa có file của sách. Chọn lại đúng file đó, app sẽ mở tiếp chỗ bạn đang đọc.</p>')+'<button class="btn pri" id="ragain">Chọn file</button></div>';$('#ragain').onclick=()=>$('#bookf').click();return}
     RD.lines=new Map;RD.hy=new Set;RD.stat=null;RD.toc=d.toc||[];RD.finding=false;RD.tj=RD.sv=null;
     if(d.type==='pdf'){const doc=await openPdf(f);if(!live2()){doc.loadingTask.destroy();return}RD.doc=doc;RD.n=doc.numPages}else{const ep=await openEpub(f);if(!live2())return;RD.ep=ep;RD.n=ep.n;if(!RD.toc.length)RD.toc=ep.toc}
-    $('#rrange').max=RD.n;$('#rof').textContent='/ '+RD.n;RD.board.zoom=1;await goTo(Math.min(RD.n,d.pos?.i||1),{frac:d.pos?.f});if(d.type==='pdf'&&!RD.toc.length)findContents(d,live2);
+    $('#rrange').max=RD.n;$('#rof').textContent='/ '+RD.n;RD.board.zoom=1;await goTo(Math.min(RD.n,d.pos?.i||1),{frac:d.pos?.f,c:d.pos?.c});if(d.type==='pdf'&&!RD.toc.length)findContents(d,live2);
   }catch(e){console.error('open',e);if(live2())$('#rscroll').innerHTML=`<p class="rmsg">${esc(e?.message==='offline'?'Chưa tải được sách từ tài khoản. Bạn kiểm tra mạng, đăng nhập rồi mở lại.':openErr(e))}</p>`}
 }
 function closeDoc(quiet){
@@ -137,14 +137,17 @@ function setSrcBtns(){const d=RD.open;document.querySelectorAll('[data-rm]').for
 /* ---- Hiện trang ---- */
 const frac=()=>{const s=$('#rscroll');return s.scrollHeight>s.clientHeight?s.scrollTop/(s.scrollHeight-s.clientHeight):0};
 async function goTo(i,o={}){
-  const d=RD.open;if(!d)return;snapEnd(true);wandOff();if(WD.cur?.kind==='book')wandShut();flushShort();i=Math.max(1,Math.min(RD.n,i));flushHl();clearPick();RD.board.unsel();const g=++RD.gen,ok=()=>RD.gen===g&&RD.open===d,s=$('#rscroll');RD.i=i;$('#rrange').value=i;if(document.activeElement!==$('#rnum'))$('#rnum').value=i;RD.lock=true;
+  const d=RD.open;if(!d)return;snapEnd(true);wandOff();if(WD.cur?.kind==='book')wandShut();flushShort();i=Math.max(1,Math.min(RD.n,i));flushHl();clearPick();RD.board.unsel();const g=++RD.gen,ok=()=>RD.gen===g&&RD.open===d,s=$('#rscroll');RD.i=i;RD.cAt=null;$('#rrange').value=i;if(document.activeElement!==$('#rnum'))$('#rnum').value=i;RD.lock=true;
   try{if(RD.ep)await drawChapter(ok);else if(RD.text)await drawText(ok);else await drawPdf(ok)}catch(e){if(!ok()||e?.name==='RenderingCancelledException')return;console.error('draw',e);s.innerHTML='<p class="rmsg">Không hiện được trang này. Bạn thử trang khác nhé.</p>'}
   if(!ok())return;bhOn(s.querySelector('.rdx'));s.scrollTop=0;setSrcBtns();toolbar();paintMarks();const top=e=>s.scrollTop+=e.getBoundingClientRect().top-s.getBoundingClientRect().top-60;
   if(o.q){const m=textMap(),f=m&&spot(m,o.q,o.at),r=f&&m.range(...f);if(r)top(r)}else if(o.frag){const e=[...s.querySelectorAll('[data-id]')].find(x=>x.dataset.id===o.frag);if(e)top(e)}
-  else if(o.find&&RD.doc){const e=[...s.querySelectorAll('.rdx h1,.rdx h2,.rdx h3,.rdx p')].find(x=>sameTitle(x.textContent,o.find));if(e)top(e)}else if(o.frac)s.scrollTop=o.frac*(s.scrollHeight-s.clientHeight);
+  else if(o.find&&RD.doc){const e=[...s.querySelectorAll('.rdx h1,.rdx h2,.rdx h3,.rdx p')].find(x=>sameTitle(x.textContent,o.find));if(e)top(e)}else if(o.c!=null&&s.querySelector('.rdx')){const r=o.c&&textMap()?.range(o.c,o.c+1);if(r)top(r);RD.cAt={i,y:s.scrollTop}}else if(o.frac)s.scrollTop=o.frac*(s.scrollHeight-s.clientHeight);
   requestAnimationFrame(()=>{if(ok()){RD.lock=false;keepPos()}});
 }
-let posT,posF=null;function keepPos(){const d=RD.open;if(!d||d.type==='clip'||RD.lock)return;const i=RD.i,f=Math.round(frac()*1000)/1000;$('#rmark').classList.toggle('on',!!pageMark());glChip();clearTimeout(posT);posF=null;const e=glFit();if(d.pos?.i===i&&Math.abs((d.pos.f||0)-f)<.02&&!d.pos.e===!e)return;const pct=RD.n>1?(i-1+(RD.ep?f:0))/(RD.ep?RD.n:RD.n-1):1;posF=()=>{clearTimeout(posT);posF=null;const x=D.docs.get(d.id);if(!x||x.del)return;glRoll(x);x.pos=e?{i,f,e}:{i,f};x.pct=pct;save('docs',x)};posT=setTimeout(()=>posF?.(),1200)}
+let posT,posF=null;function keepPos(){const d=RD.open;if(!d||d.type==='clip'||RD.lock)return;const i=RD.i,f=Math.round(frac()*1000)/1000;$('#rmark').classList.toggle('on',!!pageMark());glChip();clearTimeout(posT);posF=null;const e=glFit();if(RD.cAt?.i===i&&Math.abs($('#rscroll').scrollTop-RD.cAt.y)<40)return;if(d.pos?.i===i&&Math.abs((d.pos.f||0)-f)<.02&&!d.pos.e===!e)return;const pct=RD.n>1?(i-1+(RD.ep?f:0))/(RD.ep?RD.n:RD.n-1):1;posF=()=>{clearTimeout(posT);posF=null;const x=D.docs.get(d.id);if(!x||x.del)return;const c=RD.open===d&&RD.i===i&&!RD.lock?topChar():null;glRoll(x);x.pos={i,f,...(e?{e}:{}),...(c!=null?{c}:{})};x.pct=pct;save('docs',x)};posT=setTimeout(()=>posF?.(),1200)}
+function topChar(){ // chữ đầu tiên đang thấy, để cách đọc lướt thẻ mở đúng chỗ; trang PDF gốc thì không có
+  const s=$('#rscroll');if(!s.querySelector('.rdx'))return null;if(s.scrollTop<5)return 0;const m=textMap(),b=s.getBoundingClientRect(),q=s.querySelector('.rdx').getBoundingClientRect();for(let y=64;y<Math.min(300,b.height);y+=24){const o=offAt(m,q.left+40,b.top+y);if(o>=0)return o}return null;
+}
 addEventListener('pagehide',()=>{if(posF){posF();flush()}}); // đóng sách hoặc đóng app ngay sau khi lật trang vẫn nhớ đúng chỗ
 async function drawPdf(ok){
   const p=await RD.doc.getPage(RD.i);if(!ok())return;RD.task?.cancel();const v1=p.getViewport({scale:1}),s=$('#rscroll');RD.p=p;RD.pw=1000;RD.ph=Math.round(1000*v1.height/v1.width);RD.k=1000/v1.width;
@@ -158,14 +161,18 @@ async function paintPdf(){ // vẽ lại cho nét theo độ phóng hiện tại
 let zoomT;const refit=()=>{if(RD.quiet||!RD.p||RD.text||RD.open?.type!=='pdf')return;clearTimeout(zoomT);zoomT=setTimeout(()=>paintPdf().catch(console.error),180)};
 const nextBtn=(a,t)=>{if(RD.i<RD.n){const b=document.createElement('button');b.className='btn';b.textContent=t;b.dataset.next=1;a.append(b)}};
 async function drawText(ok){
-  const p=await RD.doc.getPage(RD.i),tc=await p.getTextContent(),v=p.getViewport({scale:1});if(!ok())return;const a=document.createElement('article');a.className='rdx';a.lang='en';
-  if(!tc.items.some(i=>i.str&&/\p{L}{2}/u.test(i.str))){a.innerHTML='<p>Trang này là ảnh chụp, không có sẵn chữ để đổi sang dạng chữ. Bạn tắt "Dạng chữ" để xem trang gốc nhé.</p>';nextBtn(a,'Trang tiếp theo');$('#rscroll').replaceChildren(a);return}
-  const own=RD.toc.filter(x=>x.s===RD.i&&!x.hid);if(own.length>2){a.innerHTML=`<h1>Mục lục</h1><div class="tprint">${own.map(x=>`<button data-ch="${x.ch}" data-find="${esc(x.t)}" class="lv${Math.min(3,x.lv)}"><span>${esc(x.t)}</span><small>${x.ch+1}</small></button>`).join('')}</div>`;nextBtn(a,'Trang tiếp theo');$('#rscroll').replaceChildren(a);return}
+  let a=await pdfArt(RD,RD.i,ok);if(!ok())return;if(!a){a=document.createElement('article');a.className='rdx';a.innerHTML='<p>Trang này là ảnh chụp, không có sẵn chữ để đổi sang dạng chữ. Bạn tắt "Dạng chữ" để xem trang gốc nhé.</p>'}
+  nextBtn(a,'Trang tiếp theo');$('#rscroll').replaceChildren(a);
+}
+async function pdfArt(r,i,ok=()=>true){ // trang PDF dựng lại thành bài chữ; null: trang là ảnh chụp. Dùng cho Dạng chữ và thẻ lướt (cards.js)
+  const p=await r.doc.getPage(i),tc=await p.getTextContent(),v=p.getViewport({scale:1});if(!ok())return;const a=document.createElement('article');a.className='rdx';a.lang='en';
+  if(!tc.items.some(i=>i.str&&/\p{L}{2}/u.test(i.str)))return null;
+  const own=r.toc.filter(x=>x.s===i&&!x.hid);if(own.length>2){a.innerHTML=`<h1>Mục lục</h1><div class="tprint">${own.map(x=>`<button data-ch="${x.ch}" data-find="${esc(x.t)}" class="lv${Math.min(3,x.lv)}"><span>${esc(x.t)}</span><small>${x.ch+1}</small></button>`).join('')}</div>`;return a}
   let figs=[];try{figs=await figures(p,tc.items)}catch(e){console.warn('figures',e)}
   const bold={},isBold=n=>{if(!(n in bold)){let f='';try{f=p.commonObjs.has(n)?p.commonObjs.get(n).name||'':''}catch{}bold[n]=/bold|black|heavy|semibd|demi/i.test(f)}return bold[n]};
-  const ls=await content(RD,RD.i,linesOf(tc.items,v.height,figs,isBold),v.height),ps=weave(paragraphs(ls,await stats(RD),figs),figs),cs=await crops(p,ps.filter(x=>x.fig).map(x=>x.fig));if(!ok())return;
+  const ls=await content(r,i,linesOf(tc.items,v.height,figs,isBold),v.height),ps=weave(paragraphs(ls,await stats(r),figs),figs),cs=await crops(p,ps.filter(x=>x.fig).map(x=>x.fig));if(!ok())return;
   let ul=null;for(const x of ps){if(x.fig){ul=null;a.append(cs.shift());continue}if(x.k==='li'){if(!ul){ul=document.createElement('ul');a.append(ul)}const e=document.createElement('li');e.textContent=x.t;if(x.in)e.style.marginLeft=x.in*1.2+'em';ul.append(e);continue}ul=null;const e=document.createElement(/^h[123]$/.test(x.k)?x.k:'p');if(x.k==='num')e.className='num';e.textContent=x.t;a.append(e)}
-  nextBtn(a,'Trang tiếp theo');$('#rscroll').replaceChildren(a);
+  return a;
 }
 async function drawChapter(ok){
   const urls=[],b=await RD.ep.chapter(RD.i-1,urls);if(!ok()){urls.forEach(URL.revokeObjectURL);return}RD.urls.forEach(URL.revokeObjectURL);RD.urls=urls;const a=document.createElement('article');a.className='rdx';a.lang='en';a.append(...b.childNodes);nextBtn(a,'Phần tiếp theo');$('#rscroll').replaceChildren(a);await Promise.all([...a.querySelectorAll('img')].map(g=>g.decode().catch(()=>{})));
@@ -178,8 +185,9 @@ async function findContents(d,ok){
 /* ---- Chữ trên trang: chọn từ, chọn đoạn, tô sáng ---- */
 const WCH=/[\p{L}\p{M}\p{N}'’-]/u,BLOCK='p,li,h1,h2,h3,h4,h5,h6,blockquote,td,th,dd,dt,div,article,.textLayer';
 function caretAt(x,y){if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);return p&&{n:p.offsetNode,o:p.offset}}const g=document.caretRangeFromPoint?.(x,y);return g&&{n:g.startContainer,o:g.startOffset}}
-function textMap(){
-  const root=$('#rscroll .textLayer,#rscroll .rdx');if(!root)return null;const lay=root.classList.contains('textLayer'),at=[];let t='',was=null;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+function textMap(){const root=$('#rscroll .textLayer,#rscroll .rdx');return root&&mapOf(root)}
+function mapOf(root){
+  const lay=root.classList.contains('textLayer'),at=[];let t='',was=null;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   for(let n;n=w.nextNode();){const p=n.parentElement;if(p.closest('button'))continue;if(!lay){const b=p.closest(BLOCK);if(was&&b!==was&&!t.endsWith('\n'))t+='\n';was=b}at.push({n,a:t.length});t+=n.data;const br=p.nextElementSibling;if(lay&&br?.tagName==='BR'){const b=br.nextElementSibling;t+=b?.style.getPropertyValue('--font-height')&&p.style.getPropertyValue('--font-height')!==b.style.getPropertyValue('--font-height')?'\n':/\s$/.test(t)?'':' '}}
   const ix=new Map(at.map(x=>[x.n,x]));return {t,at,off(n,o){const x=ix.get(n);return x?x.a+Math.min(o,n.length):-1},range(a,z){const g=document.createRange(),k=(lo=>{let hi=at.length;while(lo<hi){const i=lo+hi>>1;if(at[i].a+at[i].n.length>a)hi=i;else lo=i+1}return lo})(0),f=at[k];let j=k;while(at[j+1]?.a<z)j++;const l=at[j]?.a<z?at[j]:null;if(!f||!l)return null;g.setStart(f.n,Math.max(0,a-f.a));g.setEnd(l.n,Math.min(l.n.length,z-l.a));return g}};
 }
@@ -379,5 +387,5 @@ function initRead(){
   addEventListener('message',clipMsg);addEventListener('resize',()=>{if(split())layoutSplit()});initPicking();initWords();
   addEventListener('keydown',e=>{if(!RD.open||RD.open.type==='clip'||document.body.dataset.page!=='note'||RD.tab==='meet'||e.target.closest('input,textarea,[contenteditable],dialog')||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'||e.key==='PageDown')stepPage(1);else if(e.key==='ArrowLeft'||e.key==='PageUp')stepPage(-1);else return;e.preventDefault()});
   const w=$('#notepage');w.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()});w.addEventListener('drop',e=>{const f=[...e.dataTransfer?.files||[]].filter(f=>/\.(pdf|epub)$/i.test(f.name));if(f.length){e.preventDefault();addBooks(f)}});
-  fileDb('readonly',o=>o.getAllKeys()).then(k=>{RD.have=new Set(k);if(RD.tab!=='notes')renderSide()}).catch(()=>RD.have=new Set);
+  fileDb('readonly',o=>o.getAllKeys()).then(k=>{RD.have=new Set(k);renderDay();if(RD.tab!=='notes')renderSide()}).catch(()=>RD.have=new Set);
 }
