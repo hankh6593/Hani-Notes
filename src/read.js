@@ -196,7 +196,7 @@ function drawPick(){const k=RD.pick;k.a=Math.min(k.from[0],k.to[0]);k.z=Math.max
 function markAt(m,a,z){return marks().filter(x=>x.i===RD.i&&x.c!=null).find(x=>{const g=spot(m,x.q,x.at);return g&&g[0]<z&&g[1]>a})}
 function pickBar(handles){
   const k=RD.pick;if(!k?.g)return;const s=$('#rscroll'),q=s.getBoundingClientRect(),r=[...k.g.getClientRects()].filter(b=>b.width>0);if(!r.length)return;const old=k.mark=markAt(k.m,k.a,k.z),b=$('#rbar');
-  b.innerHTML=`<span class="dots">${HLC.map((c,i)=>`<button data-r="hl" data-v="${i}" style="--c:${c}" title="Tô sáng" aria-label="Tô sáng màu ${i+1}" aria-pressed="${old?.c===i}"></button>`).join('')}</span>${old?`${N.note?'<button class="pill" data-r="send">Sang trang ghi chú</button>':''}<button class="pill bad" data-r="unhl">Bỏ tô</button>`:''}<button class="pill" data-r="short">Ghi chú ngắn</button><button class="pill" data-r="ai">Dịch</button><button class="pill" data-r="copy">Chép</button><button class="pill" data-r="pin" title="Ghim lên Bảng ghim">Ghim</button>${pickText().trim().split(/\s+/).length>3?'<button class="pill" data-r="ana">Phân tích câu</button>':''}`;
+  b.innerHTML=`${tnPick(HLC,HLC[old?.c],(c,i)=>`data-r="hl" data-v="${i}"`)}${old?`${N.note?'<button class="pill" data-r="send">Sang trang ghi chú</button>':''}<button class="pill bad" data-r="unhl">Bỏ tô</button>`:''}<button class="pill" data-r="short">Ghi chú ngắn</button><button class="pill" data-r="ai">Dịch</button><button class="pill" data-r="copy">Chép</button><button class="pill" data-r="pin" title="Ghim lên Bảng ghim">Ghim</button>${pickText().trim().split(/\s+/).length>3?'<button class="pill" data-r="ana">Phân tích câu</button>':''}`;
   b.hidden=false;RD.barAt=s.scrollTop;const top=r[0].top-q.top,bot=r[r.length-1].bottom-q.top,box=$('#src').getBoundingClientRect(),y=top>b.offsetHeight+16?top-b.offsetHeight-12:Math.min(q.height-b.offsetHeight-8,bot+(handles?34:12));b.style.top=q.top-box.top+Math.max(6,y)+'px';b.style.left=Math.max(6,Math.min(box.width-b.offsetWidth-6,r[0].left-box.left+(r[0].width-b.offsetWidth)/2))+'px';
   document.querySelectorAll('.rh').forEach(x=>x.remove());if(handles)[[r[0].left,r[0].bottom],[r[r.length-1].right,r[r.length-1].bottom]].forEach(([x,y],i)=>{const h=document.createElement('div');h.className='rh';h.dataset.end=i;h.style.left=x-q.left+s.scrollLeft-22+'px';h.style.top=y-q.top+s.scrollTop-6+'px';s.append(h)});
 }
@@ -262,15 +262,16 @@ function noteLine(t,q=t,x,named){
 }
 // Tô bằng bút dạ quang ngay trên trang PDF: lấy chữ nằm dưới nét, gộp các nét liền nhau rồi mới đưa sang ghi chú
 let hlBuf=[],hlT;
-function wordsUnder(s){
-  if(!RD.tc)return [];const [a,b,c,d]=bounds([s]),H=RD.ph/RD.k,out=[];
-  RD.tc.items.forEach((it,n)=>{if(!it.str?.trim())return;const h=(it.height||10)*RD.k,x=it.transform[4]*RD.k,y=(H-it.transform[5])*RD.k,w=it.width*RD.k,mid=y-h*.35;if(x>c||x+w<a||mid<b||mid>d)return;
+function wordsUnder(s,tc=RD.tc,ph=RD.ph,K=RD.k){
+  if(!tc)return [];const [a,b,c,d]=bounds([s]),H=ph/K,out=[];
+  tc.items.forEach((it,n)=>{if(!it.str?.trim())return;const h=(it.height||10)*K,x=it.transform[4]*K,y=(H-it.transform[5])*K,w=it.width*K,mid=y-h*.35;if(x>c||x+w<a||mid<b||mid>d)return;
     const hit=(px)=>{const p=s.p;if(px<a+s.w/2-3||px>c-s.w/2+3)return false;for(let i=0;i<p.length;i+=3){const j=i+3<p.length?i+3:i;if(segD(px,mid,p[i],p[i+1],p[j],p[j+1])<s.w/2+h*.15)return true}return false};
     for(const m of it.str.matchAll(/\S+/g)){const L=it.str.length,x0=x+w*m.index/L,x1=x+w*(m.index+m[0].length)/L;let k=0;for(const t of [.2,.5,.8])if(hit(x0+(x1-x0)*t))k++;if(k>=2)out.push({n,o:m.index,t:m[0]})}});
   return out;
 }
 function drew(s){if(!s.hl)return;const w=wordsUnder(s);if(!w.length){if(RD.tc&&!RD.tc.items.some(i=>i.str?.trim()))toast('Trang này là ảnh chụp, không có chữ để chép sang ghi chú.');return}hlBuf.push(...w);clearTimeout(hlT);hlT=setTimeout(flushHl,1300)}
-function flushHl(){clearTimeout(hlT);if(!hlBuf.length)return;const l=[...new Map(hlBuf.map(w=>[w.n+'.'+w.o,w])).values()].sort((a,b)=>a.n-b.n||a.o-b.o);hlBuf=[];const t=tidy(l.map((w,i)=>w.t+(l[i+1]&&l[i+1].n!==w.n&&/-$/.test(w.t)?'\n':'')).join(' '));if(t)autoSend(t)}
+const hlText=b=>{const l=[...new Map(b.map(w=>[w.n+'.'+w.o,w])).values()].sort((a,b)=>a.n-b.n||a.o-b.o);return tidy(l.map((w,i)=>w.t+(l[i+1]&&l[i+1].n!==w.n&&/-$/.test(w.t)?'\n':'')).join(' '))};
+function flushHl(){clearTimeout(hlT);if(!hlBuf.length)return;const t=hlText(hlBuf);hlBuf=[];if(t)autoSend(t)}
 /* Chọn chữ bằng ngón tay và bút: Android luôn che bằng thanh riêng của nó, nên app tự chọn. Giữ một từ rồi kéo; bút thì kéo luôn */
 function initPicking(){
   const s=$('#rscroll');let hold=0,p=null,mode='',pen=false,pinch=null;const stop=()=>{clearTimeout(hold);hold=0};

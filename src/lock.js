@@ -150,7 +150,7 @@ async function khStart(n){ // nút ổ khoá trên một ghi chú chưa khoá
   if(GA.st&&GA.note===n.id)return toast('Bạn dừng ghi âm trước rồi khoá nhé.');N.board.unsel();if(isMind(n))mindDone();
   const env=khEnv(),key=env&&KH.keys.get(env.id),au=gaList(n.id).length,tk=live('tasks').filter(t=>t.nl?.n===n.id).length;
   const warn=[au?`${au} đoạn ghi âm của ghi chú này chỉ được giấu, chưa mã hoá.`:'',tk?`${tk} việc lấy từ ghi chú này vẫn hiện tên ngoài lịch.`:'','File sao lưu đã tải trước đây vẫn còn bản chưa khoá.'].filter(Boolean);
-  let made=null;const got=await khDlg(`<h2>Khoá ghi chú này</h2><form class="g" novalidate><p>Chữ, nét viết và ảnh được mã hoá. Ghi chú không còn hiện trong ô tìm, Hỏi lại, Bầu trời, Nhìn lại.</p>
+  let made=null;const got=await khDlg(`<h2>Khoá ghi chú này</h2><form class="g" novalidate><p>Chữ, nét viết và ảnh được mã hoá. Ghi chú không còn hiện trong ô tìm, Đoạn tô, Hỏi lại, Bầu trời, Nhìn lại.</p>
     ${env?key?'':khInp('a','Mã số bạn đang dùng',env.t):khInp('a','Đặt mã số, ít nhất 6 số')+khInp('b','Nhập lại mã số')+'<button type="button" class="lk" data-abc>Dùng cả chữ</button><p class="hint">Một mã dùng chung cho mọi ghi chú khoá. Mã dài hoặc có chữ thì khó bị dò hơn.</p>'}
     <label>Tên hiện ở ngoài, ai cầm máy cũng thấy<input name="l" type="text" maxlength="80" autocomplete="off" placeholder="Để trống thì hiện: Ghi chú đã khoá"></label><ul class="khwarn">${warn.map(w=>`<li>${w}</li>`).join('')}</ul>${khActs(env?'Khoá':'Tiếp',env&&!key?'<button type="button" class="btn khlost" data-lost>Quên mã?</button>':'')}</form>`,async(f,say)=>{
       const label=f.l.value.trim();if(!env){const p=khTwo(f,say);if(!p)return false;made=await khNew(p);return {label,key:made}}
