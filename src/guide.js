@@ -5,9 +5,9 @@
 const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
  ['start','Bắt đầu','star',[
   ['tim','Tìm mọi thứ, gõ câu thành việc','Gõ vài chữ để tìm trong việc, ghi chú, sách, từ vựng; gõ "thêm việc gọi anh Nam 9h mai" thì thành việc có sẵn ngày giờ.','Nút Tìm trên cùng menu. Điện thoại: Thêm, rồi Tìm hoặc thêm việc.','kính lúp search tạo nhanh',()=>fdOpen(),''],
-  ['ghinhanh','Ghi nhanh','Bấm tia sét ở góc màn hình, gõ, viết tay hoặc thả ảnh, rồi bấm Cất vào hộp chờ để tính sau.','Nút nổi hình tia sét, có ở mọi trang.','hộp chờ ý tưởng nháp','day','#qbtn'],
+  ['ghinhanh','Ghi nhanh','Bấm tia sét ở góc màn hình, gõ, viết tay hoặc thả ảnh, rồi bấm Cất vào hộp chờ để tính sau.','Nút nổi hình tia sét, có ở mọi trang. Khi đọc sách thì nằm trên đầu sách.','hộp chờ ý tưởng nháp','day','#qbtn'],
   ['chiase','Chia sẻ thẳng vào app','Đang xem web, ảnh hay tin nhắn trên điện thoại, bấm Chia sẻ rồi chọn Hani Workspace, nó tự nằm trong hộp chờ.','Cần cài app trước: mở app bằng Chrome, bấm ba chấm, chọn Thêm vào màn hình chính.','share link ảnh zalo cài app android hộp chờ màn hình chính','day','#dinbox','w'],
-  ['tratu','Tra từ ở mọi trang','Bấm nút nổi hình quyển từ điển ở góc màn hình, gõ từ Anh hoặc Việt, app tìm trong máy trước rồi mới hỏi AI.','Nút nổi hình quyển từ điển, ngay trên tia sét.','từ điển dịch nghĩa tiếng anh','day','#twbtn'],
+  ['tratu','Tra từ ở mọi trang','Bấm nút nổi hình quyển từ điển ở góc màn hình, gõ từ Anh hoặc Việt, app tìm trong máy trước rồi mới hỏi AI.','Nút nổi hình quyển từ điển, ngay trên tia sét. Khi đọc sách thì nằm trên đầu sách.','từ điển dịch nghĩa tiếng anh','day','#twbtn'],
   ['menugap','Gập nhóm, thu nhỏ menu','Chạm tên nhóm trên menu để gập hoặc mở các trang bên trong; bấm hình khung cạnh nút Tìm để menu chỉ còn hình, chỗ viết rộng hơn.','Menu bên trái. Điện thoại: nút Thêm có nhóm gập, không có nút thu nhỏ.','gọn sidebar rộng hẹp danh sách nhóm mở','day','#nmini'],
   ['menu','Ẩn bớt trang trên menu','Bỏ chọn trang ít dùng cho menu gọn lại; dữ liệu trong trang đó vẫn còn nguyên.','Nút đám mây, rồi Chọn trang trên menu.','cất hiện sắp xếp','set','#navopen'],
   ['giaodien','Đổi giao diện, nền tối','Chọn Dễ thương hoặc Chuyên nghiệp, rồi chọn màu, hoặc nền sáng hay tối.','Nút đám mây, mục Giao diện.','dark mode màu chế độ tối theme','set','#looks'],
@@ -98,6 +98,7 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['danhdau','Đánh dấu trang','Bấm hình dải ruy băng để nhớ trang này, xem lại trong mục Dấu trang.','Trên đầu sách.','bookmark dấu trang','rd','#rmark'],
   ['dangchu','Đọc dạng chữ','Bấm Dạng chữ để chữ PDF xếp lại vừa màn hình, bấm Trang gốc để xem lại đúng trang sách. Nút tô màu là dạng đang xem.','Trên đầu sách PDF.','reflow chữ to','rd','#rtext'],
   ['chukich','Phóng to, thu nhỏ','Bấm Aa rồi chọn Phóng to, Thu nhỏ hoặc Vừa khung.','Trên đầu sách.','cỡ chữ zoom gạch chân từ','rd','#raa'],
+  ['diumat','Đọc buổi tối cho dịu mắt','Bấm Aa rồi chọn Nền tối, các thanh và menu tối theo trang sách. Trên điện thoại, kéo đọc thì các thanh tự cất; chạm vào trang để hiện lại.','Nút Aa trên đầu sách. Sách PDF thì bấm Dạng chữ trước.','dark mode nền tối chói nhức mắt ẩn thanh toàn màn hình ban đêm','rd','#raa'],
   ['damchu','Đậm đầu chữ cho dễ tập trung','Bấm Aa rồi chọn Đậm đầu chữ, mấy chữ cái đầu mỗi từ đậm lên cho mắt có chỗ bám; không hợp thì bấm lần nữa để tắt.','Nút Aa trên đầu sách. Sách PDF thì app mở Dạng chữ.','bionic reading phân tâm tô đậm in đậm tập trung mắt','rd','#raa'],
   ['vietsach','Viết lên trang sách','Chuyển sang Viết rồi dùng bút viết thẳng lên PDF.','Nút Đọc và Viết trên đầu sách PDF.','bút ghi annotate','rd','#rmode'],
   ['chupkhung','Cắt hình từ sách','Bấm hình khung, kéo quanh chỗ muốn lấy, rồi bấm Sang ghi chú.','Trên đầu sách PDF.','chụp crop cắt ảnh','rd','#rcam'],

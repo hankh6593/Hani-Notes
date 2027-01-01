@@ -1,0 +1,12 @@
+/* ---- Khi đọc sách: thanh trên, thanh số trang, menu, nút nổi theo màu nền trang sách (src/dim.js đặt data-rb, data-ra) ---- */
+[data-rb=night]{--rb-bg:#16211e}[data-rb=sepia]{--rb-bg:#f8efdc}[data-rb=mint]{--rb-bg:#e3f6ee}
+[data-rb=night] #src,[data-rb=night][data-ra] :is(nav,#pop,#nsheet,#twbox,#qdlg,#ndlg,#toast){color-scheme:dark;--bg:#16211e;--side:#121b18;--card:#1f2b27;--ink:#cfdcd7;--mute:#8fa39c;--line:#26342f;--hover:#2a3934;--acc:#2c4a40;--on:#cdeee1;--foc:#6fb79f;--sel:#33453f;--field:#212e2a;--desk:#101815;--red:#ff9a90;--bo:#2b3b36;--sh:0 0 0 1px #26342f}
+[data-rb=sepia] #src,[data-rb=sepia][data-ra] :is(nav,#pop,#nsheet){color-scheme:light;--bg:#f8efdc;--side:#f1e5cb;--card:#fffaf0;--ink:#3b2f20;--mute:#7a6547;--line:#e9dcc0;--hover:#e9dbbb;--acc:#dcc493;--on:#3b2f20;--foc:#7d5d2a;--sel:#fffaf0;--field:#efe3c8;--desk:#eadfc6;--red:#a8322a}
+[data-rb=mint] #src,[data-rb=mint][data-ra] :is(nav,#pop,#nsheet){color-scheme:light;--bg:#e3f6ee;--side:#d6efe4;--card:#f7fffb;--ink:#1c4238;--mute:#47716a;--line:#c9e6da;--hover:#c3e6d8;--acc:#86e0c4;--on:#123c31;--foc:#1f7a62;--sel:#f7fffb;--field:#d0ecdf;--desk:#cdeee1;--red:#b3263f}
+[data-rb] #src,[data-rb][data-ra] :is(nav,#pop,#nsheet,#twbox,#qdlg,#ndlg){color:var(--ink)}[data-rb][data-ra] body{background:var(--rb-bg)}
+[data-rb=night][data-ra] :is(#pop,#twbox){box-shadow:0 0 0 1px #33453f,0 12px 40px #0006}
+/* Chỉ đọc sách: hai nút nổi vào hẳn thanh trên, không đè lên chữ */
+#rlook,#rquick{display:none}[data-ra] :is(#rlook,#rquick){display:inline-grid}[data-ra] :is(#qbtn,#twbtn){display:none!important}
+@container(max-width:400px){[data-ra] .rhead:has(#rtext:not([hidden]))>:not(#rclose,#rname,#rflip,#rmode,#rtext){width:36px!important}}
+/* Điện thoại: đang đọc thì cất các thanh, chạm vào trang là hiện lại */
+@media(max-width:760px){[data-ra][data-rfull] :is(nav,.rhead,#rfoot){display:none}[data-ra][data-rfull] #src #rribbon{top:0}[data-ra][data-rfull] #rscroll{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
