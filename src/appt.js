@@ -54,7 +54,7 @@ function apSee(p,side){if(!p.n){show('meet');return openMeet(p.r.id)}if(side&&N.
 /* ---- Nút trên lịch và trang Hôm nay ---- */
 const apBtn=(t,c='apb')=>t.del||!t.date||!t.ev&&!apNote(t)?'':`<button type="button" class="${c} ${apNote(t)?'has':''}" data-a="ap" title="${apNote(t)?'Mở ghi chú cuộc hẹn':'Ghi chú cho cuộc hẹn này'}" aria-label="${apNote(t)?'Mở ghi chú':'Ghi chú cho'} ${esc(t.t)}">${sv('note')}</button>`;
 /* ---- Trong hộp sửa cuộc hẹn ---- */
-const apForm=()=>{const f=$('#tform');return JSON.stringify([[...new FormData(f)].filter(x=>typeof x[1]==='string'),!!f._ev,rpKey(f),subs,[...f._lb]])};
+const apForm=()=>{const f=$('#tform');return JSON.stringify([[...new FormData(f)].filter(x=>typeof x[1]==='string'),!!f._ev,rpKey(f),subs,[...f._lb],KT.ed])};
 function apDlg(t,isNew){ // gọi ở cuối editTask
   const e=$('#tap');AP.f0=apForm();AP.id=t.id;e.hidden=isNew||!apCan(t);if(e.hidden){e.textContent='';return}
   const n=apNote(t),l=AP.prev=apPrev(t),p=l[0],now=n&&apSaid(n);

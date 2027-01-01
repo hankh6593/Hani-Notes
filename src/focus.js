@@ -36,7 +36,7 @@ function fDraw(){
 async function keepOn(v){try{if(v&&!wake){wake=await navigator.wakeLock?.request('screen');wake?.addEventListener('release',()=>wake=null)}else if(!v){await wake?.release();wake=null}}catch{wake=null}}
 function fShow(v){$('#focus').hidden=!v;for(const e of document.querySelectorAll('#app,nav'))e.inert=v;keepOn(v);clearInterval(fTick);if(F)fTick=setInterval(fDraw,500);fDraw();if(v)$('#fpause').focus()}
 function initFocus(){
-  $('#fpause').onclick=()=>{if(F.ph==='b'){F.ph='w';F.run=0;F.left=F.len=fLen()*6e4;F.acc=0}fPause()};$('#fdone').onclick=()=>fEnd(true);$('#fstop').onclick=()=>fEnd(false);$('#fhide').onclick=()=>fShow(false);$('#fpill').onclick=()=>fShow(true);
+  $('#fpause').onclick=()=>{if(F.ph==='b'){F.ph='w';F.run=0;F.left=F.len=fLen()*6e4;F.acc=0}fPause()};$('#fdone').onclick=()=>fEnd(true);$('#fstop').onclick=()=>{const t=D.tasks.get(F.id);fEnd(false);if(t&&!t.done)toast('Đã dừng.',null,['Ghi chỗ đang dở',()=>ktStop(t.id)])};$('#fhide').onclick=()=>fShow(false);$('#fpill').onclick=()=>fShow(true);
   $('#fmodes').onclick=e=>{const k=e.target.dataset.fm;if(!k||k===F.mode)return;if(F.ph==='w')fLog();F.mode=k;try{localStorage.setItem('pomo',k)}catch{}F.ph='w';F.cyc=0;F.acc=0;F.left=F.len=fLen()*6e4;F.since=Date.now();F.end=F.since+F.left;fSave();fDraw()};
   $('#focus').addEventListener('keydown',e=>{if(e.key==='Escape')fShow(false)});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&F&&!$('#focus').hidden)keepOn(true)});

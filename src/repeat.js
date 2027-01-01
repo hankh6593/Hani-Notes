@@ -2,7 +2,7 @@
    Quy tắc nằm trong D.days: {id:'r…', c, rp:{f:'d'|'w'|'m', wd:[0–6, 0 là Chủ Nhật], md:ngày trong tháng, from, end, v, k:{các trường chép sang từng lượt}, dd:hạn cách ngày làm mấy ngày}}.
    Mỗi lượt là một việc bình thường trong D.tasks, có thêm rid (id quy tắc) và rd (ngày của lượt), được tạo sẵn tới hết tháng sau. Id lượt và u = rp.v giống nhau trên mọi máy, nên hai máy cùng tạo cũng chỉ ra một việc.
    rx: lượt bị bỏ vì đổi quy tắc, có thể dùng lại; còn lượt người dùng tự xoá thì không tạo lại. */
-const RPK=['t','note','est','start','area','en','rem','tags','urgent','pri','ev','plan','bk','who','lb'];
+const RPK=['t','note','est','start','area','en','rem','tags','urgent','pri','ev','plan','bk','who','lb','kit'];
 const ruleOf=t=>{const r=t?.rid&&D.days.get(t.rid);return r?.rp&&!r.del?r:null};
 const rules=()=>live('days').filter(r=>r.rp),runsOf=id=>[...D.tasks.values()].filter(t=>t.rid===id);
 const lastDay=d=>{const x=day(d);return new Date(x.getFullYear(),x.getMonth()+1,0).getDate()};
