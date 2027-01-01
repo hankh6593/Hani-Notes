@@ -2,13 +2,14 @@
    Hai cách, cả hai chỉ lưu tên, bìa, chỗ đọc, phần tô; file sách không vào kho files, không lên Neon hay Firestore.
    d.od = {i}: sách trong OneDrive, i là mã file. PDF lấy từng khúc 256 KB của trang đang xem; EPUB phải lấy cả file, giữ trong bộ nhớ tới khi đóng app.
    d.ext = 1: file người dùng tự chọn bằng bảng chọn file của máy. Máy tính Chrome nhớ được chỗ file (khoá fh_<id>), máy khác thì chọn lại sau khi tắt app.
+   Riêng cuốn d.ext đang đọc được giữ tạm trên máy (kho files, khoá `tam`: {id,f,at}) để thoát ra vào lại là đọc tiếp. Chỉ một cuốn: mở cuốn khác thì thay, 7 ngày không mở thì xoá, tối đa 200 MB.
    Nối Microsoft: mã ứng dụng (công khai được) ở bản ghi `onedrive` của kho days, trường od.c. Đăng nhập kiểu PKCE, chỉ xin Files.Read. Thẻ đăng nhập ở localStorage `onedrive`, riêng từng máy;
    Microsoft cho trang web giữ phiên 24 giờ, hết thì chuyển sang trang Microsoft rồi quay lại. Chỗ khác cần file sách thì gọi bookFile(d, {ask}). Bản artifact không gọi ra ngoài được nên chỉ có cách thứ hai. */
 const OD={mem:new Map,file:new Map,url:new Map,all:new Map,job:null,at:[],run:0,next:'',back:null};
 const ODA='https://login.microsoftonline.com/common/oauth2/v2.0/',ODG='https://graph.microsoft.com/v1.0',ODS='Files.Read offline_access';
 const outside=d=>!!(d?.od||d?.ext),odId=()=>rec('onedrive').od?.c||'',odHome=()=>location.origin+location.pathname.replace(/index\.html$/,'');
 const odGet1=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}},odSet1=(k,v)=>{try{v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k)}catch{}};
-const odErr=m=>Error(m),ODMSG={odlogin:'Phiên OneDrive trên máy này đã hết. Bấm nối lại là đọc tiếp đúng chỗ.',odgone:'Không thấy sách này trong OneDrive nữa. Có thể file đã bị xoá, hoặc bạn đang nối tài khoản khác.',odnet:'Chưa lấy được sách từ OneDrive. Bạn kiểm tra mạng rồi mở lại.',odweb:'Sách này đọc thẳng từ OneDrive, chỉ mở được ở bản web.',pick:'App không giữ bản sao của sách này. Bạn chọn lại file, app mở tiếp đúng chỗ đang đọc.'};
+const odErr=m=>Error(m),ODMSG={odlogin:'Phiên OneDrive trên máy này đã hết. Bấm nối lại là đọc tiếp đúng chỗ.',odgone:'Không thấy sách này trong OneDrive nữa. Có thể file đã bị xoá, hoặc bạn đang nối tài khoản khác.',odnet:'Chưa lấy được sách từ OneDrive. Bạn kiểm tra mạng rồi mở lại.',odweb:'Sách này đọc thẳng từ OneDrive, chỉ mở được ở bản web.',pick:'App chỉ giữ tạm cuốn đọc gần nhất, nên không còn file của cuốn này. Bạn chọn lại file, app mở tiếp đúng chỗ đang đọc.'};
 /* ---- Đăng nhập ---- */
 const odB64=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),odRand=()=>odB64(crypto.getRandomValues(new Uint8Array(32)));
 async function odLogin(then,first){
@@ -65,11 +66,19 @@ async function odBook(d,say){
   if(ART)throw odErr('odweb');const had=OD.mem.get(d.id);if(had)return odKeep(d.id,had);if(!navigator.onLine)throw odErr('odnet');
   const j=await odInfo(d.od.i);if(j.size&&j.size!==d.size){d.size=j.size;save('docs',d)}return odKeep(d.id,d.type==='pdf'?odFile(d.od.i,j.size):await odWhole(d.od.i,say));
 }
+/* ---- Bản giữ tạm: đúng một cuốn ---- */
+const TAMAX=200*1048576,TADAY=7*864e5,tamGet=()=>fileDb('readonly',o=>o.get('tam')).catch(()=>null);
+async function tamPut(id,f){
+  if(f.size>TAMAX)return tamDrop();try{await fileDb('readwrite',o=>o.put({id,f,at:Date.now()},'tam'));OD.tam={id,n:f.size}}catch(e){console.warn('giữ tạm',e);await tamDrop()} // máy hết chỗ: vẫn đọc được, chỉ không nhớ
+  if(!$('#notepage').hidden)renderSide();
+}
+async function tamDrop(id){if(id&&(await tamGet())?.id!==id)return;OD.tam=null;await fileDb('readwrite',o=>o.delete('tam')).catch(()=>{})}
+async function tamTidy(){const t=await tamGet();if(!t)return;const d=D.docs.get(t.id);if(Date.now()-t.at>TADAY||!d||d.del||!d.ext)return tamDrop();OD.tam={id:t.id,n:t.f.size};if(RD.tab==='books')renderSide()}
 /* ---- File của sách, dùng chung cho mọi nơi cần đọc sách. ask: đang có người bấm, được hiện câu hỏi; không thì im lặng trả null ---- */
 async function bookFile(d,{ask,say}={}){
   const f=await fileDb('readonly',o=>o.get(d.id));if(f||!outside(d))return f||null;
   try{if(d.od)return await odBook(d,say);
-    const m=OD.file.get(d.id);if(m)return m;const h=await fileDb('readonly',o=>o.get('fh_'+d.id)).catch(()=>null);
+    const m=OD.file.get(d.id);if(m)return m;const t=await tamGet();if(t?.id===d.id&&t.f?.size){OD.file.set(d.id,t.f);if(ask)tamPut(d.id,t.f);return t.f}const h=await fileDb('readonly',o=>o.get('fh_'+d.id)).catch(()=>null);
     if(h?.getFile){let p=await h.queryPermission({mode:'read'});if(p!=='granted'&&ask)p=await h.requestPermission({mode:'read'}).catch(()=>'');if(p==='granted'){const g=await h.getFile();OD.file.set(d.id,g);return g}}
     throw odErr('pick')}
   catch(e){if(ask)throw e;if(!(e?.message in ODMSG))console.warn('sách ngoài app',e);return null}
@@ -86,7 +95,7 @@ async function outAdd(f,name,more,handle){
   const id=await bookId(f),old=D.docs.get(id);let d=old&&!old.del?old:null;
   if(!d){const x=await bookFacts(f,type);d={id,type,t:(x.t||name.replace(/\.(pdf|epub)$/i,'')).slice(0,200),a:(x.a||'').slice(0,120),n:x.n,cover:x.cover,size:f.size,c:Date.now(),pos:{i:1,f:0},pct:0,marks:[],note:null,u:old?.u,...more};save('docs',d)}
   else if(!d.cloud&&!d.fb&&!await fileDb('readonly',o=>o.get(id))){delete d.od;delete d.ext;Object.assign(d,more);save('docs',d)} // sách đã có nhưng máy không có file: nối vào đây, giữ nguyên phần đã tô
-  if(more.od)odKeep(id,f);else{OD.file.set(id,f);if(handle)await fileDb('readwrite',o=>o.put(handle,'fh_'+id)).catch(e=>console.warn('nhớ chỗ file',e))}
+  if(more.od)odKeep(id,f);else{OD.file.set(id,f);if(D.docs.get(id).ext)await tamPut(id,f);if(handle)await fileDb('readwrite',o=>o.put(handle,'fh_'+id)).catch(e=>console.warn('nhớ chỗ file',e))}
   BT.miss.delete(id);$('#toast').hidden=true;RD.tab='books';if(document.body.dataset.page!=='note')show('note');renderSide();openDoc(id);
 }
 const ODT=[{description:'Sách PDF, EPUB',accept:{'application/pdf':['.pdf'],'application/epub+zip':['.epub']}}];
