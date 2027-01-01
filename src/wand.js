@@ -6,9 +6,13 @@ const wandAI=()=>ART?'Claude':'Gemini',polyBox=p=>{let a=1e9,b=1e9,c=-1e9,d=-1e9
 const touchBox=(r,q)=>r.right>=q[0]&&r.left<=q[2]&&r.bottom>=q[1]&&r.top<=q[3];
 // Chữ có tâm nằm trong vòng. at: [{n: nút chữ, a: vị trí bắt đầu}], poly theo toạ độ màn hình
 function wordsInside(at,poly){
-  const q=polyBox(poly),g=document.createRange(),out=[];
-  for(const x of at){if(!x.n.data.trim())continue;g.selectNodeContents(x.n);if(!touchBox(g.getBoundingClientRect(),q))continue;
-    for(const m of x.n.data.matchAll(/\S+/g)){g.setStart(x.n,m.index);g.setEnd(x.n,m.index+m[0].length);const r=g.getClientRects()[0];if(r&&inside(r.left+r.width/2,r.top+r.height/2,poly))out.push({a:x.a+m.index,z:x.a+m.index+m[0].length,t:m[0],y:r.top,x:r.left})}}
+  const q=polyBox(poly),g=document.createRange(),out=[],ws=[];let end=null;
+  for(const x of at){const L=x.n.data;for(const m of L.matchAll(/\S+/g)){const p=[x,m.index,m.index+m[0].length],o=end&&!m.index&&end.a===x.a&&ws.at(-1); // một từ có thể nằm ở hai nút chữ (Đậm đầu chữ)
+    if(o)o.push(p);else ws.push([p])}
+    if(L)end=/\S$/.test(L)?{a:x.a+L.length}:null}
+  const near=new Map,hit=x=>{if(!near.has(x)){g.selectNodeContents(x.n);near.set(x,touchBox(g.getBoundingClientRect(),q))}return near.get(x)};
+  for(const w of ws){if(!w.some(p=>hit(p[0])))continue;const R=w.map(([x,i,j])=>{g.setStart(x.n,i);g.setEnd(x.n,j);return g.getClientRects()[0]}).filter(Boolean),r=R[0];if(!r)continue;const right=Math.max(...R.filter(b=>Math.abs(b.top-r.top)<r.height/2).map(b=>b.right));
+    if(inside((r.left+right)/2,r.top+r.height/2,poly))out.push({a:w[0][0].a+w[0][1],z:w.at(-1)[0].a+w.at(-1)[2],t:w.map(([x,i,j])=>x.n.data.slice(i,j)).join(''),y:r.top,x:r.left})}
   return out;
 }
 function typedInside(v,poly){ // chữ gõ trong ô và trong ô chữ của trang ghi chú, theo thứ tự đọc

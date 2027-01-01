@@ -89,6 +89,7 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['danhdau','Đánh dấu trang','Bấm hình dải ruy băng để nhớ trang này, xem lại trong mục Dấu trang.','Trên đầu sách.','bookmark dấu trang','rd','#rmark'],
   ['dangchu','Đọc dạng chữ','Bấm Dạng chữ để chữ PDF xếp lại vừa màn hình, dễ đọc trên điện thoại.','Trên đầu sách PDF.','reflow chữ to','rd','#rtext'],
   ['chukich','Phóng to, thu nhỏ','Bấm Aa rồi chọn Phóng to, Thu nhỏ hoặc Vừa khung.','Trên đầu sách.','cỡ chữ zoom gạch chân từ','rd','#raa'],
+  ['damchu','Đậm đầu chữ cho dễ tập trung','Bấm Aa rồi chọn Đậm đầu chữ, mấy chữ cái đầu mỗi từ đậm lên cho mắt có chỗ bám; không hợp thì bấm lần nữa để tắt.','Nút Aa trên đầu sách. Sách PDF thì app mở Dạng chữ.','bionic reading phân tâm tô đậm in đậm tập trung mắt','rd','#raa'],
   ['vietsach','Viết lên trang sách','Chuyển sang Viết rồi dùng bút viết thẳng lên PDF.','Nút Đọc và Viết trên đầu sách PDF.','bút ghi annotate','rd','#rmode'],
   ['chupkhung','Cắt hình từ sách','Bấm hình khung, kéo quanh chỗ muốn lấy, rồi bấm Sang ghi chú.','Trên đầu sách PDF.','chụp crop cắt ảnh','rd','#rcam'],
   ['hensach','Hẹn ngày đọc xong','Bấm lá cờ rồi chọn ngày, app chia ra mỗi ngày mấy trang và cho biết bạn đang nhanh hay chậm.','Cuối thanh dưới của sách; trang Hôm nay có khung Sách đang đọc.','deadline kế hoạch đọc sách theo dõi tiến độ mỗi ngày mấy trang','rd','#rgoal'],
