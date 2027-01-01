@@ -3,16 +3,18 @@
 const TJ=new Map; // tóm tắt đang làm hoặc báo lỗi, không lưu
 const tocKey=x=>x.ch+'|'+(norm(x.t)||foldS(x.t).replace(/\s+/g,'')).slice(0,60),jobKey=(d,x)=>d.id+'|'+tocKey(x);
 const sumOf=(d,x)=>{const m=d.sum?.[tocKey(x)];return m&&!m.del?m:null};
-const tocKeep=(d,l=RD.toc)=>{d.toc=l;d.tocAt=Date.now();save('docs',d);if(RD.open===d)RD.toc=l};
+const tocKeep=(d,l=RD.toc)=>{d.toc=l;d.tocAt=Date.now();save('docs',d);if(RD.open===d){RD.toc=l;glChip()}};
 const mergeSum=(a,b)=>{const o={...(a||{})};for(const [k,m] of Object.entries(b||{}))if(!o[k]||m.at>o[k].at)o[k]=m;return o};
 function hidePart(k,on){ // ẩn cả mục con; hiện lại thì hiện luôn mục lớn chứa nó
   const l=RD.toc,x=l[k];let j=k+1;while(j<l.length&&l[j].lv>x.lv)j++;const got=l.slice(k,j).filter(y=>!!y.hid!==on);for(const y of got)if(on)y.hid=1;else delete y.hid;
   if(!on)for(let q=k-1,lv=x.lv;q>=0&&lv>0;q--)if(l[q].lv<lv){lv=l[q].lv;delete l[q].hid}
   tocKeep(RD.open);return got;
 }
+function tocHid(toc,p,ep){ // true: trang chỉ gồm phần đã ẩn; null: trang PDF mở đầu phần đã ẩn, phải đọc chữ trên trang mới biết chắc
+  const here=toc.filter(x=>x.ch===p),before=toc.filter(x=>x.ch<p).pop();if(here.some(x=>!x.hid)||!before)return false;if(before.hid)return true;if(!here.length)return false;return ep?!here[0].frag:null;
+}
 async function skipped(r,i){ // trang chỉ gồm phần đã ẩn thì lật trang sẽ bỏ qua
-  const p=i-1,here=r.toc.filter(x=>x.ch===p),before=r.toc.filter(x=>x.ch<p).pop();if(here.some(x=>!x.hid)||!before)return false;if(before.hid)return true;if(!here.length)return false;
-  if(r.ep)return !here[0].frag;const c=await pageLines(r,i),t=c.lines.find(l=>l.y>c.H*.1&&sameTitle(l.t,here[0].t));return !!t&&!c.lines.some(l=>l.y>c.H*.13&&l.y<t.y-t.h);
+  const p=i-1,h=tocHid(r.toc,p,!!r.ep);if(h!==null)return h;const here=r.toc.filter(x=>x.ch===p),c=await pageLines(r,i),t=c.lines.find(l=>l.y>c.H*.1&&sameTitle(l.t,here[0].t));return !!t&&!c.lines.some(l=>l.y>c.H*.13&&l.y<t.y-t.h);
 }
 async function stepPage(d){
   const o=RD.open,from=RD.i;let i=from+d;if(!o)return;if(RD.toc.some(x=>x.hid))try{while(i>=1&&i<=RD.n&&await skipped(RD,i))i+=d}catch(e){console.warn('ẩn',e)}

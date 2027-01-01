@@ -87,6 +87,7 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['chukich','Phóng to, thu nhỏ','Bấm Aa rồi chọn Phóng to, Thu nhỏ hoặc Vừa khung.','Trên đầu sách.','cỡ chữ zoom gạch chân từ','rd','#raa'],
   ['vietsach','Viết lên trang sách','Chuyển sang Viết rồi dùng bút viết thẳng lên PDF.','Nút Đọc và Viết trên đầu sách PDF.','bút ghi annotate','rd','#rmode'],
   ['chupkhung','Cắt hình từ sách','Bấm hình khung, kéo quanh chỗ muốn lấy, rồi bấm Sang ghi chú.','Trên đầu sách PDF.','chụp crop cắt ảnh','rd','#rcam'],
+  ['hensach','Hẹn ngày đọc xong','Bấm lá cờ rồi chọn ngày, app chia ra mỗi ngày mấy trang và cho biết bạn đang nhanh hay chậm.','Cuối thanh dưới của sách; trang Hôm nay có khung Sách đang đọc.','deadline kế hoạch đọc sách theo dõi tiến độ mỗi ngày mấy trang','rd','#rgoal'],
   ['doanto','Xem lại đoạn đã tô','Chọn một màu để thấy mọi đoạn tô màu đó, từ mọi sách và ghi chú.','Trang Đoạn tô.','highlight ý chính chưa hiểu từ mới','tint',''],
   ['clip','Xem clip cạnh ghi chú','Dán địa chỉ YouTube; lúc dừng clip, app tự ghi tên và thời gian vào ghi chú.','Ghi chú, tab Clip, rồi Thêm clip.','youtube video thời gian','side:clips','#addclip','n'],
   ['nguon','Ẩn hiện nguồn','Chạm dấu đầu dòng để xem ý đó từ trang sách hay phút nào của clip.','Hình danh sách ở thanh dưới, khi ghi chú có nguồn.','số trang thời gian trích dẫn','type','#srcb']]],

@@ -23,14 +23,14 @@ onStatus=s=>{saveState=s;showStatus()};onSaved=()=>pushSoon();
 onRemote=got=>{ // dữ liệu đổi từ tab khác hoặc máy khác
   khRemote(got);
   if(got.some(g=>['tasks','plans','days'].includes(g[0]))){renderDay();renderImp();drawMail();capChanged();drawMeet();gaBar();vocChanged();tkSoon();if(Y.ready&&got.some(g=>D[g[0]].get(g[1])?.rp))rpSoon()}
-  if(got.some(g=>g[1]==='menu')){navDraw();if($('#navdlg').open)navRows()}
+  if(got.some(g=>g[0]==='docs'))renderDay();if(got.some(g=>g[1]==='menu')){navDraw();if($('#navdlg').open)navRows()}
   if(got.some(g=>['days','docs','notes','tasks'].includes(g[0])))renderLinks();
   if(got.some(g=>g[0]==='tasks'||g[0]==='plans')){if(!drag&&!$('#calpage').hidden)renderCal();if(!pd)renderPlans()}
   if(got.some(g=>g[1]==='kieu'))richStyled();
   skyChanged();pnChanged();for(const [s,id] of got){pastSeen(s,raw(s,id));peekSeen(id)}pastChanged();tnChanged();
   const inks=got.filter(g=>g[0]==='ink').map(g=>g[1]);for(const id of inks)HIST.delete(id); // nét đã đổi nên bỏ lịch sử hoàn tác cũ
   if(N.note){const cur=pg()?.id,n=noteRd(N.note.id);if(!n&&isLocked(N.note))toast('Ghi chú này vừa được khoá ở máy khác.');N.note=n&&!n.del?n:null;if(N.note){const i=n.pages.findIndex(p=>p.id===cur);N.page=i>=0?i:Math.min(N.page,n.pages.length-1)}}
-  if(RD.open&&got.some(g=>g[1]===RD.open.id)){const d=D.docs.get(RD.open.id);if(!d||d.del)closeDoc();else{RD.open=d;if(d.toc)RD.toc=d.toc;paintMarks();if(!$('#rpanel').hidden)panel()}}
+  if(RD.open&&got.some(g=>g[1]===RD.open.id)){const d=D.docs.get(RD.open.id);if(!d||d.del)closeDoc();else{RD.open=d;if(d.toc)RD.toc=d.toc;glChip();paintMarks();if(!$('#rpanel').hidden)panel()}}
   if(inks.includes(RD.board?.o.id()))RD.board.draw();
   if($('#notepage').hidden)return;if(got.some(g=>g[0]!=='ink'&&g[0]!=='tasks'))renderSide();
   if(!N.note||got.some(g=>g[1]===N.note.id)){
@@ -47,7 +47,7 @@ if(!ART&&(location.protocol==='https:'||location.hostname==='localhost')){ // b�
   try{await openStore()}catch(e){console.error(e);onStatus('error');$('#nostore').hidden=false}
   await Promise.all([400,600,700].map(w=>document.fonts.load(w+' 16px "Be Vietnam Pro"','Aạ'))).catch(()=>{});
   if((db||ART)&&!D.books.size)['Ghi chú chung','Từ vựng','Ngữ pháp','Requirement'].forEach((n,i)=>save('books',{id:'book'+i,n,c:i+1,u:0},true)); // id cố định để hai máy không tạo sổ trùng
-  initCal();initNotes();initTags();initMove();initTick();initAppt();initSend();initLock();initFlap();initTable();initShelf();initMind();initHand();initChart();initPlans();initSubs();initCalc();initEq();initRead();initPeek();initSnap();initWand();initShort();initPlanner();initDay();initImp();initLinks();initMail();initMeet();initGa();initRepeat();initSay();initMeetTask();initCalPen();initVoc();initKn();initAsk();initSky();initPin();initPast();initTint();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});{const n=last&&noteRd(last);if(n&&!n.del)N.note=n}
+  initCal();initNotes();initTags();initMove();initTick();initAppt();initSend();initLock();initFlap();initTable();initShelf();initMind();initHand();initChart();initPlans();initSubs();initCalc();initEq();initRead();initGoal();initPeek();initSnap();initWand();initShort();initPlanner();initDay();initImp();initLinks();initMail();initMeet();initGa();initRepeat();initSay();initMeetTask();initCalPen();initVoc();initKn();initAsk();initSky();initPin();initPast();initTint();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});{const n=last&&noteRd(last);if(n&&!n.del)N.note=n}
   document.querySelectorAll('nav [data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
   initMore();navInit();initFind();initLearn();initNet();initLookup();
   $('#bopen').onclick=()=>{backupInfo();$('#bdlg').showModal()};$('#bclose').onclick=()=>$('#bdlg').close();

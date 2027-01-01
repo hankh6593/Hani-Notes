@@ -586,6 +586,11 @@ dialog label.khck{display:flex;align-items:center;gap:10px;min-height:44px}.khck
 @container (max-width:90px){.ev .apb{display:none}.ev.evt{padding-right:5px}}
 .ib.apd{color:var(--mute)}.ib.apd.has{color:var(--foc)}.ups li{display:flex;align-items:center}.ups li>button:first-child{flex:1;min-width:0}.ups button.ib{width:44px;flex:none;padding:0;display:grid;place-items:center}
 @media(max-width:760px){#apbar{flex-wrap:wrap;padding:2px 8px 6px;font-size:13px}#apbar button{min-height:36px;padding:0 11px}#apbar .apl{flex:1 1 100%;order:5}}
+/* Hẹn đọc xong sách: thẻ ở trang Hôm nay, nút dưới sách, bảng đặt hẹn */
+#dbook li{padding:8px 0 10px}#dbook li+li{border-top:1px solid var(--line)}.glb{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:58px}.glb>span:last-child{display:grid;gap:2px}.glb strong{font-weight:var(--w8);overflow-wrap:anywhere;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.glb strong+span{font-size:15px;font-weight:500}.glb strong+span b{font-weight:var(--w8)}
+#dbook .pbar{height:8px;background:var(--field);margin:8px 0 2px}.glr{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:14px}.glr small{color:var(--mute);font-size:14px}.glr .lk{margin-left:auto}.glr em{font-style:normal;font-weight:var(--w8);font-size:13px;border-radius:calc(10px*var(--k));padding:3px 9px;background:var(--field)}.glr em.good{background:var(--acc);color:var(--on)}.glr em.bad{background:var(--urg);color:var(--urgi)}
+#rgoal{flex:none;white-space:nowrap;color:var(--ink);font-size:13px;padding:0 11px}#rgoal.ok{background:var(--acc);color:var(--on)}
+#glt{margin:-10px 0 14px;color:var(--mute);overflow-wrap:anywhere}#glq{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#glq .pill{justify-content:center;padding:0 4px;white-space:nowrap;min-height:44px;border-radius:calc(22px*var(--k));background:var(--field)}#glq [aria-pressed=true]{background:var(--acc);color:var(--on)}#glmsg{min-height:5.6em;display:grid;gap:4px;align-content:start;font-size:15px;font-weight:500}#glmsg b{font-size:20px;font-weight:var(--w8)}#glmsg span+span{color:var(--mute);font-size:14px}
 
 /* ---- Giao diện Chuyên nghiệp: chỉ đổi biến màu, độ bo góc (--k), độ đậm chữ (--w…) và vài chỗ riêng.
    Bo góc và độ đậm trong style.css được build.mjs đổi sang biến, nên phần mới thêm vào app tự ăn theo ---- */
@@ -952,7 +957,7 @@ const OK={
   books:x=>typeof x.n==='string'&&(x.o==null||Number.isFinite(x.o))&&okCv(x.cv),
   notes:x=>typeof x.book==='string'&&Array.isArray(x.pages)&&x.pages.length>0&&x.pages.every(p=>p&&typeof p.id==='string'&&typeof p.tpl==='string'&&p.f&&typeof p.f==='object'&&(p.mm==null||okMind(p.mm))&&(p.ms==null||okMs(p.ms))),
   plans:x=>typeof x.n==='string'&&Array.isArray(x.bks)&&x.bks.length>0&&x.bks.every(b=>b&&typeof b.id==='string'&&typeof b.n==='string')&&(!x.lb||typeof x.lb==='object'),
-  docs:x=>typeof x.t==='string'&&['pdf','epub','clip'].includes(x.type),
+  docs:x=>typeof x.t==='string'&&['pdf','epub','clip'].includes(x.type)&&okGoal(x.goal),
   days:x=>okKn(x)&&okPin(x)&&(x.lg==null||typeof x.lg==='object'&&/^\d{4}-\d\d-\d\d$/.test(x.lg.d)&&['n','b'].every(k=>x.lg[k]&&typeof x.lg[k]==='object'&&Object.values(x.lg[k]).every(Array.isArray))&&okL(x.lg.w,v=>typeof v==='string'))&&['foc','top','keep','goals'].every(k=>x[k]==null||Array.isArray(x[k]))&&(x.foc||[]).every(f=>f&&Number.isFinite(f.m)&&typeof f.id==='string')&&(x.goals||[]).every(g=>g&&typeof g.t==='string')&&(x.note==null||typeof x.note==='string')&&(x.imp==null||typeof x.imp==='object'&&typeof x.imp.t==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.imp.date)&&['sit','act','res','num','fb','link','plan','k'].every(k=>x.imp[k]==null||typeof x.imp[k]==='string'))&&(x.lk==null||typeof x.lk==='object'&&/^https?:\/\//i.test(x.lk.u)&&typeof x.lk.t==='string'&&['k','n'].every(k=>x.lk[k]==null||typeof x.lk[k]==='string'))&&(x.cap==null||typeof x.cap==='object'&&typeof x.cap.x==='string'&&Number.isFinite(x.c)&&(x.cap.img==null||Array.isArray(x.cap.img)&&x.cap.img.every(i=>typeof i==='string'))&&(x.cap.ink==null||Array.isArray(x.cap.ink.s)&&x.cap.ink.s.every(s=>s&&Array.isArray(s.p)&&s.p.every(Number.isFinite))))&&(x.rp==null||typeof x.rp==='object'&&(x.rp.f==='d'||x.rp.f==='w'&&Array.isArray(x.rp.wd)&&x.rp.wd.length>0&&x.rp.wd.every(n=>Number.isInteger(n)&&n>=0&&n<7)||x.rp.f==='m'&&Number.isInteger(x.rp.md)&&x.rp.md>0&&x.rp.md<32)&&typeof x.rp.from==='string'&&okDate(x.rp.from)&&okDate(x.rp.end)&&Number.isFinite(x.rp.v)&&(x.rp.dd==null||Number.isInteger(x.rp.dd))&&typeof x.rp.k?.t==='string'&&Number.isFinite(x.rp.k.est))&&(x.mt==null||typeof x.mt==='object'&&typeof x.mt.t==='string'&&Number.isFinite(x.c)&&Number.isFinite(x.mt.s)&&Array.isArray(x.mt.x)&&x.mt.x.every(l=>Array.isArray(l)&&Number.isFinite(l[0])&&typeof l[1]==='string')&&['n','sum'].every(k=>x.mt[k]==null||typeof x.mt[k]==='string')&&(x.mt.dec==null||Array.isArray(x.mt.dec)&&x.mt.dec.every(v=>typeof v==='string'))&&(x.mt.td==null||Array.isArray(x.mt.td)&&x.mt.td.every(v=>v&&typeof v.t==='string'&&Number.isFinite(v.est)&&okDate(v.due)&&okDate(v.d)&&['k','w','s','rp','nt','q','id'].every(k=>okS(v[k])))))&&(x.vo==null||typeof x.vo==='object'&&typeof x.vo.w==='string'&&Number.isFinite(x.c)&&['p','k','lv','src','tp'].every(k=>x.vo[k]==null||typeof x.vo[k]==='string')&&['m','ex','fam','syn','ant','col','phr','idi','gra'].every(k=>x.vo[k]==null||Array.isArray(x.vo[k])&&x.vo[k].every(v=>v&&typeof v==='object'&&typeof v[k==='m'?'v':k==='ex'?'e':'w']==='string'&&Object.values(v).every(t=>typeof t==='string')))&&(x.vo.dv==null||Array.isArray(x.vo.dv)&&x.vo.dv.every(v=>typeof v==='string'))&&(x.vo.pr==null||typeof x.vo.pr==='object'&&Object.values(x.vo.pr).every(p=>p&&['r','iv','ef','due','l'].every(k=>Number.isFinite(p[k])))))&&(x.au==null||typeof x.au==='object'&&typeof x.au.n==='string'&&typeof x.au.ty==='string'&&Number.isFinite(x.c)&&Number.isFinite(x.au.s)&&okL(x.au.g,g=>okL(g,Number.isFinite)))&&(x.cfg==null||Number.isFinite(x.cfg.ws)&&Number.isFinite(x.cfg.we)),
   ink:x=>Array.isArray(x.s)&&x.s.every(s=>s&&Array.isArray(s.p))&&(x.hw==null||typeof x.hw.t==='string')};
 function restoreJSON(text){
@@ -4603,7 +4608,7 @@ function renderDay(){
   $('#den').innerHTML=`<div class="enl"><span>Năng lượng của bạn lúc này</span>${enSeg(en)}</div>${en?`<p class="ensug"><b>Hợp với:</b> ${ENS.find(x=>x[0]===en)[2]}.${sug.length?` ${sug.map(t=>`<button class="lk" data-id="${esc(t.id)}" data-a="edit">${esc(t.t)}</button>`).join('')}`:' Chưa có việc nào loại này.'}</p>`:''}`;
   const L=leftovers(),old=openT().filter(t=>t.date&&t.date<T);
   $('#dask').hidden=!L.length;$('#dask').innerHTML=L.length?`<div><b>Còn ${L.length} việc chưa xong hôm nay</b><p>Bạn có muốn chuyển sang ngày mai không? App sẽ tìm giờ trống cho từng việc.</p><ul>${L.slice(0,4).map(t=>`<li>${esc(t.t)} <small>${dur(t.est)}</small></li>`).join('')}${L.length>4?`<li><small>và ${L.length-4} việc nữa</small></li>`:''}</ul></div><div class="acts"><button class="btn" data-a="keep">Để đó</button><button class="btn pri" data-a="late">Tìm giờ ngày mai</button></div>`:'';
-  const top=topOf();
+  glDay();const top=topOf();
   $('#dtop').innerHTML=secHead('Việc chính',!top.mine&&top.l.length?'<button class="lk" data-a="pin">Chọn các việc này</button>':'')+(top.l.length?`${top.mine?'':'<p class="hint">App gợi ý theo hạn và ưu tiên.</p>'}<ol>${top.l.map(t=>`<li class="${t.done?'done':''}" data-id="${esc(t.id)}">${check(t)}<button data-a="edit"><strong>${esc(t.t)}</strong><small>${dur(t.est)}${t.due?` · hạn ${rel(t.due)}`:''}${subN(t)?` · ${subTag(t)}`:''}</small></button>${t.done?'':`<button class="ib" data-a="focus" title="Tập trung" aria-label="Tập trung vào ${esc(t.t)}">${sv('go')}</button>`}</li>`).join('')}</ol>`:'<p class="empty">Bấm ngôi sao cạnh một việc để chọn, tối đa 3 việc.</p>');
   // dòng thời gian
   const day0=timed(T).sort((a,b)=>a.start-b.start||b.est-a.est),all=live('tasks').filter(t=>t.date===T&&t.start==null&&t.ev);let c=C.ws,o='',now=false;const N=()=>{if(!now){now=true;o+=`<li class="now"><time>${hm(n)}</time><span>Bây giờ</span></li>`}};
@@ -5714,10 +5719,10 @@ function addClip(){const f=$('#cform');f.reset();$('#cerr').hidden=true;$('#cdlg
 /* ---- Danh sách bên trái ---- */
 function renderDocs(el){
   const clip=RD.tab==='clips',l=docs(clip?'clip':'book'),q=foldS(N.q).trim(),m=l.filter(d=>!q||foldS(d.t+' '+(d.a||'')).includes(q));
-  el.innerHTML=m.map(d=>`<div class="ditem" ${d===RD.open?'aria-current="true"':''}><button data-doc="${esc(d.id)}"><span class="cov ${clip?'cl':''} ${hue(d)}">${/^data:image\/jpeg;base64,/.test(d.cover||'')?`<img src="${esc(d.cover)}" alt="">`:clip?icn('play'):icn('book')}</span><span class="dt"><b>${esc(d.t)}</b><small>${clip?esc(clipOf(d.url)?.name||''):`${d.web?'Bài viết':d.type==='pdf'?'PDF':'EPUB'} · ${Math.round((d.pct||0)*100)}%${RD.have&&!RD.have.has(d.id)?d.cloud?' · chưa tải về máy này':' · chưa có file trên máy này':''}`}</small></span></button><button class="ib" data-docmenu="${esc(d.id)}" aria-label="Sửa ${esc(d.t)}">⋯</button></div>`).join('')||`<p class="empty">${l.length?'Không tìm thấy.':clip?'Dán địa chỉ clip YouTube hoặc trang khác, clip sẽ mở ngay cạnh ghi chú.':'Thêm file PDF hoặc EPUB, sách sẽ mở ngay cạnh ghi chú.'}</p>`;
+  el.innerHTML=m.map(d=>`<div class="ditem" ${d===RD.open?'aria-current="true"':''}><button data-doc="${esc(d.id)}"><span class="cov ${clip?'cl':''} ${hue(d)}">${/^data:image\/jpeg;base64,/.test(d.cover||'')?`<img src="${esc(d.cover)}" alt="">`:clip?icn('play'):icn('book')}</span><span class="dt"><b>${esc(d.t)}</b><small>${clip?esc(clipOf(d.url)?.name||''):`${d.web?'Bài viết':d.type==='pdf'?'PDF':'EPUB'} · ${Math.round((d.pct||0)*100)}%${RD.have&&!RD.have.has(d.id)?d.cloud?' · chưa tải về máy này':' · chưa có file trên máy này':''}${glSmall(d)}`}</small></span></button><button class="ib" data-docmenu="${esc(d.id)}" aria-label="Sửa ${esc(d.t)}">⋯</button></div>`).join('')||`<p class="empty">${l.length?'Không tìm thấy.':clip?'Dán địa chỉ clip YouTube hoặc trang khác, clip sẽ mở ngay cạnh ghi chú.':'Thêm file PDF hoặc EPUB, sách sẽ mở ngay cạnh ghi chú.'}</p>`;
 }
 function docMenu(at,d){
-  const book=d.type!=='clip',ups=book&&!d.cloud&&RD.have?.has(d.id)&&Y.user;menu(at,[['Đổi tên',()=>ask(book?'Tên sách':'Tên clip',d.t,v=>{d.t=v;save('docs',d);renderSide();if(RD.open===d)$('#rname').textContent=v})],...(ups?[[`Lưu để đọc ở máy khác (${mb(d.size)})`,()=>{d.up=1;save('docs',d);upSoon()}]]:[]),
+  const book=d.type!=='clip',ups=book&&!d.cloud&&RD.have?.has(d.id)&&Y.user;menu(at,[...(book?[[glOn(d)&&!d.goal.done?'Đổi ngày hẹn đọc xong':'Hẹn ngày đọc xong',()=>glOpen(d.id)]]:[]),['Đổi tên',()=>ask(book?'Tên sách':'Tên clip',d.t,v=>{d.t=v;save('docs',d);renderSide();if(RD.open===d)$('#rname').textContent=v})],...(ups?[[`Lưu để đọc ở máy khác (${mb(d.size)})`,()=>{d.up=1;save('docs',d);upSoon()}]]:[]),
     ['Đổi ghi chú đi kèm',()=>{if(RD.open===d)noteFor(d);else openDoc(d.id,true)}],['Xoá khỏi danh sách',()=>sure(cutName(d.t),(d.type==='clip'?'':'File sách, phần đã tô và đánh dấu sẽ mất theo. ')+'Ghi chú đi kèm vẫn còn.',()=>{if(RD.open===d)closeDoc();d.del=1;save('docs',d);renderSide();let back=false;toast(`Đã xoá "${d.t}". Ghi chú vẫn còn.`,()=>{back=true;const y=D.docs.get(d.id);delete y.del;save('docs',y);renderSide()});setTimeout(()=>{if(!back&&D.docs.get(d.id)?.del){fileDb('readwrite',o=>{o.delete('tx_'+d.id);return o.delete(d.id)}).catch(()=>{});HQ.txt.delete(d.id);RD.have?.delete(d.id);dropCloud(d)}},9000)}),'bad']]);
 }
 /* ---- Chia đôi: nguồn và ghi chú ---- */
@@ -5775,7 +5780,7 @@ async function goTo(i,o={}){
   else if(o.find&&RD.doc){const e=[...s.querySelectorAll('.rdx h1,.rdx h2,.rdx h3,.rdx p')].find(x=>sameTitle(x.textContent,o.find));if(e)top(e)}else if(o.frac)s.scrollTop=o.frac*(s.scrollHeight-s.clientHeight);
   requestAnimationFrame(()=>{if(ok()){RD.lock=false;keepPos()}});
 }
-let posT,posF=null;function keepPos(){const d=RD.open;if(!d||d.type==='clip'||RD.lock)return;const i=RD.i,f=Math.round(frac()*1000)/1000;$('#rmark').classList.toggle('on',!!pageMark());clearTimeout(posT);posF=null;if(d.pos?.i===i&&Math.abs((d.pos.f||0)-f)<.02)return;const pct=RD.n>1?(i-1+(RD.ep?f:0))/(RD.ep?RD.n:RD.n-1):1;posF=()=>{clearTimeout(posT);posF=null;const x=D.docs.get(d.id);if(!x||x.del)return;x.pos={i,f};x.pct=pct;save('docs',x)};posT=setTimeout(()=>posF?.(),1200)}
+let posT,posF=null;function keepPos(){const d=RD.open;if(!d||d.type==='clip'||RD.lock)return;const i=RD.i,f=Math.round(frac()*1000)/1000;$('#rmark').classList.toggle('on',!!pageMark());glChip();clearTimeout(posT);posF=null;const e=glFit();if(d.pos?.i===i&&Math.abs((d.pos.f||0)-f)<.02&&!d.pos.e===!e)return;const pct=RD.n>1?(i-1+(RD.ep?f:0))/(RD.ep?RD.n:RD.n-1):1;posF=()=>{clearTimeout(posT);posF=null;const x=D.docs.get(d.id);if(!x||x.del)return;glRoll(x);x.pos=e?{i,f,e}:{i,f};x.pct=pct;save('docs',x)};posT=setTimeout(()=>posF?.(),1200)}
 addEventListener('pagehide',()=>{if(posF){posF();flush()}}); // đóng sách hoặc đóng app ngay sau khi lật trang vẫn nhớ đúng chỗ
 async function drawPdf(ok){
   const p=await RD.doc.getPage(RD.i);if(!ok())return;RD.task?.cancel();const v1=p.getViewport({scale:1}),s=$('#rscroll');RD.p=p;RD.pw=1000;RD.ph=Math.round(1000*v1.height/v1.width);RD.k=1000/v1.width;
@@ -6543,16 +6548,18 @@ function initWords(){
 const TJ=new Map; // tóm tắt đang làm hoặc báo lỗi, không lưu
 const tocKey=x=>x.ch+'|'+(norm(x.t)||foldS(x.t).replace(/\s+/g,'')).slice(0,60),jobKey=(d,x)=>d.id+'|'+tocKey(x);
 const sumOf=(d,x)=>{const m=d.sum?.[tocKey(x)];return m&&!m.del?m:null};
-const tocKeep=(d,l=RD.toc)=>{d.toc=l;d.tocAt=Date.now();save('docs',d);if(RD.open===d)RD.toc=l};
+const tocKeep=(d,l=RD.toc)=>{d.toc=l;d.tocAt=Date.now();save('docs',d);if(RD.open===d){RD.toc=l;glChip()}};
 const mergeSum=(a,b)=>{const o={...(a||{})};for(const [k,m] of Object.entries(b||{}))if(!o[k]||m.at>o[k].at)o[k]=m;return o};
 function hidePart(k,on){ // ẩn cả mục con; hiện lại thì hiện luôn mục lớn chứa nó
   const l=RD.toc,x=l[k];let j=k+1;while(j<l.length&&l[j].lv>x.lv)j++;const got=l.slice(k,j).filter(y=>!!y.hid!==on);for(const y of got)if(on)y.hid=1;else delete y.hid;
   if(!on)for(let q=k-1,lv=x.lv;q>=0&&lv>0;q--)if(l[q].lv<lv){lv=l[q].lv;delete l[q].hid}
   tocKeep(RD.open);return got;
 }
+function tocHid(toc,p,ep){ // true: trang chỉ gồm phần đã ẩn; null: trang PDF mở đầu phần đã ẩn, phải đọc chữ trên trang mới biết chắc
+  const here=toc.filter(x=>x.ch===p),before=toc.filter(x=>x.ch<p).pop();if(here.some(x=>!x.hid)||!before)return false;if(before.hid)return true;if(!here.length)return false;return ep?!here[0].frag:null;
+}
 async function skipped(r,i){ // trang chỉ gồm phần đã ẩn thì lật trang sẽ bỏ qua
-  const p=i-1,here=r.toc.filter(x=>x.ch===p),before=r.toc.filter(x=>x.ch<p).pop();if(here.some(x=>!x.hid)||!before)return false;if(before.hid)return true;if(!here.length)return false;
-  if(r.ep)return !here[0].frag;const c=await pageLines(r,i),t=c.lines.find(l=>l.y>c.H*.1&&sameTitle(l.t,here[0].t));return !!t&&!c.lines.some(l=>l.y>c.H*.13&&l.y<t.y-t.h);
+  const p=i-1,h=tocHid(r.toc,p,!!r.ep);if(h!==null)return h;const here=r.toc.filter(x=>x.ch===p),c=await pageLines(r,i),t=c.lines.find(l=>l.y>c.H*.1&&sameTitle(l.t,here[0].t));return !!t&&!c.lines.some(l=>l.y>c.H*.13&&l.y<t.y-t.h);
 }
 async function stepPage(d){
   const o=RD.open,from=RD.i;let i=from+d;if(!o)return;if(RD.toc.some(x=>x.hid))try{while(i>=1&&i<=RD.n&&await skipped(RD,i))i+=d}catch(e){console.warn('ẩn',e)}
@@ -6646,6 +6653,90 @@ function panelClick(e){
   if(b=q('[data-wd]')){const x=allWords().find(x=>x.id===b.dataset.wd);shut();if(x?.i)goTo(x.i,{q:x.w,at:x.at})}
 }
 function tocOffset(e){if(e.target.id!=='toff')return;const off=(parseInt(e.target.value,10)||1)-1,d=RD.open;d.off=off;tocKeep(d,RD.toc.map(x=>({...x,ch:Math.min(RD.n-1,Math.max(0,(x.p||x.ch+1)-1+off))})));e.target.blur();panel()}
+
+/* ---- Hẹn đọc xong sách: chọn ngày, app chia ra mỗi ngày mấy trang và cho biết đang nhanh hay chậm. Tính trên máy, không AI ----
+   Lưu trong bản ghi của sách: goal:{u, by:ngày hẹn, s:ngày bắt đầu, p:chỗ đọc lúc bắt đầu, day:{d:ngày, p:chỗ đọc đầu ngày đó}, len:[số chữ từng phần, chỉ EPUB], done:ngày đọc xong, off:1 nếu đã bỏ}.
+   Chỉ nhớ chỗ đọc, không nhớ số trang, nên ẩn hay hiện phần nào trong Mục lục thì số trang tự tính lại.
+   EPUB không có trang cố định: một trang tính bằng 1500 chữ cái, cỡ một trang sách in. */
+const GLP=1500,GL={w:new Map,d:null,run:0,len:null};
+const glOn=d=>d&&!d.del&&d.goal&&!d.goal.off?d.goal:null,glDays=(a,b)=>Math.round((day(b)-day(a))/864e5);
+function glW(d,len=d.goal?.len){ // C[i]: số trang từ đầu sách tới hết trang (phần) i, không kể chỗ đã ẩn
+  const n=len?len.length:d.n||1,toc=d.toc||[],key=[n,d.tocAt||0,toc.length,len?len.reduce((a,b)=>a+b,0):''].join(),old=GL.w.get(d.id);if(old?.key===key)return old;
+  const hid=toc.some(x=>x.hid),thin=len&&len.reduce((a,b)=>a+b,0)<n*100,C=[0];let cut=0; // thin: sách toàn hình, mỗi phần tính một trang
+  for(let i=1;i<=n;i++){const w=!len||thin?1:Math.max(len[i-1],150)/GLP,h=hid&&tocHid(toc,i-1,!!len)!==false;if(h)cut+=w;C.push(C[i-1]+(h?0:w))}
+  const o={key,C,n,cut,tot:C[n]};GL.w.set(d.id,o);return o;
+}
+function glAt(d,p,W=glW(d)){ // đã đọc mấy trang nếu đang ở chỗ p; mới mở sách ở trang đầu thì tính là chưa đọc
+  const i=Math.min(W.n,Math.max(1,p?.i||1));if(d.type==='pdf')return i===1&&W.n>1?0:W.C[i];
+  const f=p?.e||(p?.f||0)>=.97?1:p?.f||0;return W.C[i-1]+(W.C[i]-W.C[i-1])*f;
+}
+function glStat(d,pos=d.pos){
+  const g=glOn(d),T=today(),W=glW(d),done=glAt(d,pos,W),base=glAt(d,g.day?.d===T?g.day.p:d.pos,W),from=glAt(d,g.p,W),days=glDays(T,g.by)+1;
+  const quota=Math.ceil((W.tot-base)/Math.max(1,days)-.01),goal=Math.min(W.tot,base+quota),span=Math.max(1,glDays(g.s,g.by)+1),k=glDays(g.s,T),plan=k=>from+(W.tot-from)*Math.min(1,Math.max(0,k)/span);
+  const lo=plan(k),hi=plan(k+1); // đầu hôm nay đáng ra tới lo, hết hôm nay tới hi: còn ở giữa là đúng nhịp
+  return {W,done,tot:W.tot,left:Math.max(0,W.tot-done),days,quota,goal,todo:goal-done>.05?Math.ceil(goal-done-.01):0,diff:done<lo-.5?-Math.ceil(lo-done-.01):done>hi+.95?Math.floor(done-hi+.01):0,end:W.tot-done<.05};
+}
+const glAbout=d=>d.type==='pdf'?'':'khoảng ';
+function glWhere(d,s){ // chỗ cần đọc tới hôm nay
+  const {C,n}=s.W;let i=1;while(i<n&&C[i]<s.goal-.01)i++;if(d.type==='pdf')return `trang ${i}`;
+  const w=C[i]-C[i-1],f=w?(s.goal-C[i-1])/w:1;return f>.96?`hết phần ${i}`:`${Math.max(1,Math.round(f*100))}% phần ${i}`;
+}
+const glPace=s=>s.days<1?['bad',`Quá hẹn ${1-s.days} ngày`]:s.diff<0?['bad',`Chậm ${-s.diff} trang`]:s.diff>0?['good',`Nhanh ${s.diff} trang`]:['','Đúng nhịp'];
+const glLeftDays=s=>s.days<1?'':s.days===1?', hôm nay là ngày cuối':`, còn ${s.days} ngày`;
+const glSmall=d=>{const g=glOn(d);if(!g)return '';if(g.done)return ` · đọc xong ${dm(g.done)}`;const s=glStat(d);return ` · hẹn ${dm(g.by)}, ${s.end?'đã tới cuối':glPace(s)[1].toLowerCase()}`}; // dòng nhỏ ở danh sách sách
+/* ---- Trang Hôm nay ---- */
+function glDay(){
+  const T=today(),l=docs('book').filter(d=>{const g=glOn(d);return g&&(!g.done||g.done===T)}).sort((a,b)=>!!a.goal.done-!!b.goal.done||a.goal.by.localeCompare(b.goal.by)),e=$('#dbook');e.hidden=!l.length;
+  e.innerHTML=l.length?secHead('Sách đang đọc')+`<ul>${l.map(d=>{const g=d.goal,s=glStat(d),[c,t]=g.done?['good','Đã đọc xong']:glPace(s),pc=g.done?100:Math.min(100,Math.floor(s.done/(s.tot||1)*100)),ab=glAbout(d);
+    const how=g.done?(g.done<g.by?`Sớm hơn hẹn ${glDays(g.done,g.by)} ngày.`:g.done===g.by?'Đúng ngày đã hẹn.':`Trễ hơn hẹn ${glDays(g.by,g.done)} ngày.`):s.end?'Bạn đã tới cuối sách.':s.todo?s.days<1?`Còn ${ab}${s.todo} trang nữa là hết sách.`:`Hôm nay đọc tới <b>${glWhere(d,s)}</b>, còn ${ab}${s.todo} trang.`:'Xong phần hôm nay rồi.';
+    return `<li data-gl="${esc(d.id)}"><button class="glb" data-go><span class="cov ${hue(d)}">${/^data:image\/jpeg;base64,/.test(d.cover||'')?`<img src="${esc(d.cover)}" alt="">`:icn('book')}</span><span><strong>${esc(d.t)}</strong><span>${how}</span></span></button><div class="pbar" role="progressbar" aria-label="Đã đọc" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div><div class="glr"><em class="${c}">${t}</em>${g.done?'':`<small>Hẹn ${dm(g.by)}${glLeftDays(s)}</small>${s.end?'<button class="lk" data-end>Đã đọc xong</button>':'<button class="lk" data-set>Đổi hẹn</button>'}`}</div></li>`}).join('')}</ul>`:'';
+}
+/* ---- Nút ở thanh dưới của sách ---- */
+function glChip(){
+  const d=RD.open,b=$('#rgoal');if(!d||d.type==='clip')return;const g=glOn(d),s=g&&!g.done&&glStat(d,glPos()),t=!s?'':s.end?'Cuối sách':s.todo?`còn ${s.todo} tr.`:'Xong hôm nay',h=!s?'Hẹn ngày đọc xong':s.end?'Đã tới cuối sách':s.todo?`Hôm nay còn ${glAbout(d)}${s.todo} trang, đọc tới ${glWhere(d,s)}`:'Xong phần hôm nay';
+  b.classList.toggle('ok',!!s&&!s.todo);if(b.title!==h){b.title=h;b.setAttribute('aria-label',h)}const x=b.lastElementChild;if(x.textContent!==t)x.textContent=t;x.hidden=!t;
+}
+const glFit=()=>{const s=$('#rscroll');return RD.ep&&s.scrollHeight<=s.clientHeight+1?1:0},glPos=()=>({i:RD.i,f:frac(),e:glFit()}); // e: phần ngắn nằm gọn một màn hình, mở ra là đọc hết
+const glRoll=x=>{const g=glOn(x),T=today();if(g&&!g.done&&g.day?.d!==T)x.goal={...g,day:{d:T,p:x.pos}}}; // gọi trước khi ghi chỗ đọc mới: sang ngày mới thì nhớ chỗ đầu ngày
+function glMerge(a,b){if(!a||!b)return a||b;const [g,o]=a.u>=b.u?[a,b]:[b,a];return o.day&&!g.off&&!g.done&&o.day.d>(g.day?.d||'')?{...g,day:o.day}:g}
+/* ---- Bảng đặt hẹn ---- */
+async function glLen(d){ // độ dài từng phần của EPUB, đếm một lần lúc đặt hẹn
+  if(d.type==='pdf')return null;if(d.goal?.len)return d.goal.len;let ep=RD.open===d&&RD.ep;if(!ep){const f=await fileDb('readonly',o=>o.get(d.id));if(!f)throw Error('nofile');ep=await openEpub(f)}
+  const l=[];for(let i=0;i<ep.n;i++)l.push(await ep.words(i).then(t=>t.length,()=>0));return l;
+}
+const glNow=d=>RD.open===d&&!RD.lock&&(RD.doc||RD.ep)?glPos():d.pos;
+function glView(){
+  const d=D.docs.get(GL.d),g=glOn(d),T=today(),by=$('#glby').value,ok=$('#glok'),m=$('#glmsg');ok.disabled=true;document.querySelectorAll('#glq button').forEach(b=>b.setAttribute('aria-pressed',addD(T,+b.dataset.d)===by));
+  if(GL.len===undefined)return;const pos=glNow(d),W=glW(d,GL.len),at=glAt(d,pos,W),left=W.tot-at,ab=glAbout(d),cut=Math.round(W.cut),again=g&&!g.done&&by===g.by;
+  if(left<.05)return void(m.textContent=g&&!g.done?'Bạn đã tới cuối sách. Bấm Đã đọc xong để khép lại hẹn này.':'Bạn đang ở cuối sách. Muốn đọc lại thì lật về chỗ muốn bắt đầu rồi đặt hẹn.');
+  if(!by||by<T)return void(m.textContent='Bạn chọn từ hôm nay trở đi nhé.');
+  const n=glDays(T,by)+1,s=again&&glStat(d,pos),q=s?s.quota:Math.ceil(left/n-.01);ok.disabled=false;
+  m.innerHTML=`<b>Mỗi ngày ${ab}${q} trang</b><span>${s?`Hôm nay ${s.todo?`còn ${ab}${s.todo} trang`:'đã xong phần của mình'}. ${glPace(s)[1]}.`:`Còn ${ab}${Math.ceil(left-.01)} trang, đọc trong ${n} ngày kể cả hôm nay.`}${cut?` Không tính ${ab}${cut} trang ở các phần bạn đã ẩn.`:''}</span>${d.type==='pdf'?'':'<span>Sách EPUB không có số trang cố định, nên app tính theo độ dài chữ, cỡ một trang sách in.</span>'}`;
+}
+async function glOpen(id){
+  const d=D.docs.get(id),g=glOn(d),run=++GL.run;if(!d||d.del)return;GL.d=id;GL.len=undefined;const live=g&&!g.done;
+  $('#glt').textContent=d.t;const i=$('#glby');i.min=today();i.value=live?g.by:addD(today(),14);$('#gloff').hidden=!live;$('#glend').hidden=!live;$('#glok').textContent=live?'Lưu':'Đặt hẹn';$('#glmsg').textContent=d.type==='pdf'||g?.len?'':'Đang tính độ dài sách…';glView();if(!$('#gldlg').open)$('#gldlg').showModal();
+  try{const l=await glLen(d);if(GL.run!==run)return;GL.len=l;glView()}catch(e){if(GL.run===run){if(e?.message!=='nofile')console.error('hẹn sách',e);$('#glmsg').textContent=e?.message==='nofile'?'Máy này chưa có file của sách. Bạn mở sách một lần ở đây rồi đặt hẹn nhé.':openErr(e)}}
+}
+function glPut(d,goal){const x=D.docs.get(d.id);if(!x||x.del)return;x.goal={...goal,u:Math.max(Date.now(),(x.goal?.u||0)+1)};save('docs',x);glShow()}
+function glShow(){glChip();renderSide();renderDay()}
+function glSave(){
+  const d=D.docs.get(GL.d),g=glOn(d),T=today(),by=$('#glby').value;if(!d||$('#glok').disabled)return;$('#gldlg').close();if(g&&!g.done&&g.by===by)return;
+  const now=glNow(d)||{i:1,f:0},p=g&&!g.done&&g.day?.d===T?g.day.p:now; // đổi hẹn giữa ngày: phần đã đọc hôm nay vẫn được tính
+  glPut(d,{by,s:T,p,day:{d:T,p},...(GL.len?{len:GL.len}:{})});toast(`Đã hẹn đọc xong ngày ${dm(by)}. Trang Hôm nay sẽ nhắc mỗi ngày đọc tới đâu.`);
+}
+function glEnd(id){const d=D.docs.get(id),g=glOn(d);if(!g)return;glPut(d,{...g,done:today()});toast(`Đã đọc xong ${cutName(d.t)}!`,()=>glPut(d,g))}
+function initGoal(){
+  $('#dup').insertAdjacentHTML('beforebegin','<section id="dbook" hidden></section>');
+  $('#rnext').insertAdjacentHTML('afterend',`<button class="pill" id="rgoal">${icn('flag')}<span hidden></span></button>`);$('#rgoal').onclick=()=>glOpen(RD.open.id);
+  document.body.insertAdjacentHTML('beforeend',`<dialog id="gldlg" aria-labelledby="glh"><h2 id="glh">Hẹn ngày đọc xong</h2><p id="glt"></p><form id="glf" novalidate><div id="glq" role="group" aria-label="Chọn nhanh">${[[7,'1 tuần'],[14,'2 tuần'],[30,'1 tháng'],[60,'2 tháng']].map(([n,t])=>`<button type="button" class="pill" data-d="${n}">${t}</button>`).join('')}</div><label>Đọc xong vào ngày<input type="date" id="glby"></label><div id="glmsg" role="status"></div><div class="acts"><button type="button" class="btn del" id="gloff">Bỏ hẹn</button><button type="button" class="btn" id="glend">Đã đọc xong</button><button class="btn pri" id="glok">Đặt hẹn</button></div></form></dialog>`);
+  $('#glq').onclick=e=>{const n=e.target.dataset.d;if(n){$('#glby').value=addD(today(),+n);glView()}};$('#glby').oninput=glView;$('#glf').onsubmit=e=>{e.preventDefault();glSave()};
+  $('#glend').onclick=()=>{$('#gldlg').close();glEnd(GL.d)};
+  $('#gloff').onclick=()=>{const d=D.docs.get(GL.d),g=glOn(d);if(g)sure('ngày hẹn này','Sách, chỗ đang đọc, phần đã tô và ghi chú vẫn còn nguyên.',()=>{$('#gldlg').close();glPut(d,{off:1});toast('Đã bỏ hẹn.',()=>glPut(d,g))})};
+  $('#dbook').onclick=e=>{const id=e.target.closest('[data-gl]')?.dataset.gl;if(!id)return;if(e.target.closest('[data-end]'))glEnd(id);else if(e.target.closest('[data-set]'))glOpen(id);else if(e.target.closest('[data-go]'))pastOpen('book',id)};
+}
+const okPosG=p=>p==null||typeof p==='object'&&Number.isFinite(p.i);
+const okGoal=g=>g==null||typeof g==='object'&&(!!g.off||[g.by,g.s].every(x=>typeof x==='string'&&okDate(x))&&okDate(g.done)&&okPosG(g.p)&&(g.day==null||okDate(g.day.d)&&okPosG(g.day.p))&&(g.len==null||okL(g.len,Number.isFinite)&&g.len.length>0));
 
 /* ---- Hai cách đọc sách, và ghi chú ngắn ----
    d.plain=1: chỉ đọc, không mở trang ghi chú bên cạnh. Ghi chú ngắn nằm ngay trong marks của sách: n là lời ghi;
@@ -8628,7 +8719,7 @@ function merge(s,x,r){ // trả true nếu dữ liệu trên máy này thay đ�
   if(r.by===Y.me&&l.u>x.u)return false;
   const both=base!==undefined?l.u!==base&&x.u!==base:!!Y.first; // cả hai máy cùng sửa
   if(both){
-    if(s==='docs'&&!l.del&&!x.del){const w=l.u>x.u?l:x;w.marks=mergeMarks(l.marks,x.marks);w.words=mergeMarks(l.words,x.words);if(l.sum||x.sum)w.sum=mergeSum(l.sum,x.sum);{const o=(l.tocAt||0)>(x.tocAt||0)?l:x;if(o.tocAt){w.toc=o.toc;w.tocAt=o.tocAt;w.off=o.off}}for(const k of ['cloud','asset','fb']){const v=l[k]||x[k];if(v)w[k]=v}w.note=w.note||l.note||x.note;w.u=Math.max(l.u,x.u);save(s,w);return true}
+    if(s==='docs'&&!l.del&&!x.del){const w=l.u>x.u?l:x;w.marks=mergeMarks(l.marks,x.marks);w.words=mergeMarks(l.words,x.words);if(l.sum||x.sum)w.sum=mergeSum(l.sum,x.sum);{const o=(l.tocAt||0)>(x.tocAt||0)?l:x;if(o.tocAt){w.toc=o.toc;w.tocAt=o.tocAt;w.off=o.off}}{const g=glMerge(l.goal,x.goal);if(g)w.goal=g}for(const k of ['cloud','asset','fb']){const v=l[k]||x[k];if(v)w[k]=v}w.note=w.note||l.note||x.note;w.u=Math.max(l.u,x.u);save(s,w);return true}
     if(s==='days'&&!l.del&&!x.del){const w=l.u>x.u?l:x,o=w===l?x:l;w.foc=[...new Map([...(o.foc||[]),...(w.foc||[])].map(f=>[f.id,f])).values()].sort((a,b)=>a.s-b.s);if(o.note&&w.note!==o.note&&!(w.note||'').includes(o.note))w.note=[w.note,o.note].filter(Boolean).join('\n');if(o.goals){const g=new Set((w.goals||[]).map(a=>a.t));w.goals=[...(w.goals||[]),...o.goals.filter(a=>!g.has(a.t))]}if(l.vo&&x.vo)w.vo.pr=mergePr(l.vo.pr,x.vo.pr);if(l.gr&&x.gr)w.gr=mergeGr(l.gr,x.gr);w.u=Math.max(l.u,x.u);save(s,w);return true}
     if((l.lk||x.lk)&&(s==='ink'||s==='notes'&&!l.del===!x.del)){const w=l.lk&&!x.lk?l:x.lk&&!l.lk?x:l.u>x.u?l:x,o=w===l?x:l; // có khoá: không đọc được để gộp, nên giữ cả hai, lúc mở khoá mới gộp
       if(s==='ink'){const a=[...(l.lk?.o||[]),...(x.lk?.o||[]),...(o.lk&&o.lk.d!==w.lk.d?[{k:o.lk.k,d:o.lk.d}]:[])];if(a.length)w.lk.o=a;if(!o.lk||o.s.length)w.s=[...w.s,...o.s]}else if(!l.del&&(o.lk?o.lk.d!==w.lk.d:true))khCopy(o,w);
@@ -8753,6 +8844,7 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['chukich','Phóng to, thu nhỏ','Bấm Aa rồi chọn Phóng to, Thu nhỏ hoặc Vừa khung.','Trên đầu sách.','cỡ chữ zoom gạch chân từ','rd','#raa'],
   ['vietsach','Viết lên trang sách','Chuyển sang Viết rồi dùng bút viết thẳng lên PDF.','Nút Đọc và Viết trên đầu sách PDF.','bút ghi annotate','rd','#rmode'],
   ['chupkhung','Cắt hình từ sách','Bấm hình khung, kéo quanh chỗ muốn lấy, rồi bấm Sang ghi chú.','Trên đầu sách PDF.','chụp crop cắt ảnh','rd','#rcam'],
+  ['hensach','Hẹn ngày đọc xong','Bấm lá cờ rồi chọn ngày, app chia ra mỗi ngày mấy trang và cho biết bạn đang nhanh hay chậm.','Cuối thanh dưới của sách; trang Hôm nay có khung Sách đang đọc.','deadline kế hoạch đọc sách theo dõi tiến độ mỗi ngày mấy trang','rd','#rgoal'],
   ['doanto','Xem lại đoạn đã tô','Chọn một màu để thấy mọi đoạn tô màu đó, từ mọi sách và ghi chú.','Trang Đoạn tô.','highlight ý chính chưa hiểu từ mới','tint',''],
   ['clip','Xem clip cạnh ghi chú','Dán địa chỉ YouTube; lúc dừng clip, app tự ghi tên và thời gian vào ghi chú.','Ghi chú, tab Clip, rồi Thêm clip.','youtube video thời gian','side:clips','#addclip','n'],
   ['nguon','Ẩn hiện nguồn','Chạm dấu đầu dòng để xem ý đó từ trang sách hay phút nào của clip.','Hình danh sách ở thanh dưới, khi ghi chú có nguồn.','số trang thời gian trích dẫn','type','#srcb']]],
@@ -8845,14 +8937,14 @@ onStatus=s=>{saveState=s;showStatus()};onSaved=()=>pushSoon();
 onRemote=got=>{ // dữ liệu đổi từ tab khác hoặc máy khác
   khRemote(got);
   if(got.some(g=>['tasks','plans','days'].includes(g[0]))){renderDay();renderImp();drawMail();capChanged();drawMeet();gaBar();vocChanged();tkSoon();if(Y.ready&&got.some(g=>D[g[0]].get(g[1])?.rp))rpSoon()}
-  if(got.some(g=>g[1]==='menu')){navDraw();if($('#navdlg').open)navRows()}
+  if(got.some(g=>g[0]==='docs'))renderDay();if(got.some(g=>g[1]==='menu')){navDraw();if($('#navdlg').open)navRows()}
   if(got.some(g=>['days','docs','notes','tasks'].includes(g[0])))renderLinks();
   if(got.some(g=>g[0]==='tasks'||g[0]==='plans')){if(!drag&&!$('#calpage').hidden)renderCal();if(!pd)renderPlans()}
   if(got.some(g=>g[1]==='kieu'))richStyled();
   skyChanged();pnChanged();for(const [s,id] of got){pastSeen(s,raw(s,id));peekSeen(id)}pastChanged();tnChanged();
   const inks=got.filter(g=>g[0]==='ink').map(g=>g[1]);for(const id of inks)HIST.delete(id); // nét đã đổi nên bỏ lịch sử hoàn tác cũ
   if(N.note){const cur=pg()?.id,n=noteRd(N.note.id);if(!n&&isLocked(N.note))toast('Ghi chú này vừa được khoá ở máy khác.');N.note=n&&!n.del?n:null;if(N.note){const i=n.pages.findIndex(p=>p.id===cur);N.page=i>=0?i:Math.min(N.page,n.pages.length-1)}}
-  if(RD.open&&got.some(g=>g[1]===RD.open.id)){const d=D.docs.get(RD.open.id);if(!d||d.del)closeDoc();else{RD.open=d;if(d.toc)RD.toc=d.toc;paintMarks();if(!$('#rpanel').hidden)panel()}}
+  if(RD.open&&got.some(g=>g[1]===RD.open.id)){const d=D.docs.get(RD.open.id);if(!d||d.del)closeDoc();else{RD.open=d;if(d.toc)RD.toc=d.toc;glChip();paintMarks();if(!$('#rpanel').hidden)panel()}}
   if(inks.includes(RD.board?.o.id()))RD.board.draw();
   if($('#notepage').hidden)return;if(got.some(g=>g[0]!=='ink'&&g[0]!=='tasks'))renderSide();
   if(!N.note||got.some(g=>g[1]===N.note.id)){
@@ -8869,7 +8961,7 @@ if(!ART&&(location.protocol==='https:'||location.hostname==='localhost')){ // b�
   try{await openStore()}catch(e){console.error(e);onStatus('error');$('#nostore').hidden=false}
   await Promise.all([400,600,700].map(w=>document.fonts.load(w+' 16px "Be Vietnam Pro"','Aạ'))).catch(()=>{});
   if((db||ART)&&!D.books.size)['Ghi chú chung','Từ vựng','Ngữ pháp','Requirement'].forEach((n,i)=>save('books',{id:'book'+i,n,c:i+1,u:0},true)); // id cố định để hai máy không tạo sổ trùng
-  initCal();initNotes();initTags();initMove();initTick();initAppt();initSend();initLock();initFlap();initTable();initShelf();initMind();initHand();initChart();initPlans();initSubs();initCalc();initEq();initRead();initPeek();initSnap();initWand();initShort();initPlanner();initDay();initImp();initLinks();initMail();initMeet();initGa();initRepeat();initSay();initMeetTask();initCalPen();initVoc();initKn();initAsk();initSky();initPin();initPast();initTint();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});{const n=last&&noteRd(last);if(n&&!n.del)N.note=n}
+  initCal();initNotes();initTags();initMove();initTick();initAppt();initSend();initLock();initFlap();initTable();initShelf();initMind();initHand();initChart();initPlans();initSubs();initCalc();initEq();initRead();initGoal();initPeek();initSnap();initWand();initShort();initPlanner();initDay();initImp();initLinks();initMail();initMeet();initGa();initRepeat();initSay();initMeetTask();initCalPen();initVoc();initKn();initAsk();initSky();initPin();initPast();initTint();const shared=initCap();initFocus();if(ART)initClaude();PL.id=await meta('plan').catch(()=>{});const last=await meta('lastNote').catch(()=>{});{const n=last&&noteRd(last);if(n&&!n.del)N.note=n}
   document.querySelectorAll('nav [data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
   initMore();navInit();initFind();initLearn();initNet();initLookup();
   $('#bopen').onclick=()=>{backupInfo();$('#bdlg').showModal()};$('#bclose').onclick=()=>$('#bdlg').close();
