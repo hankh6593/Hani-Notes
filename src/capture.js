@@ -99,6 +99,28 @@ function initCapBtn(){
   const up=()=>{if(d&&moved)try{localStorage.setItem('nutghi',JSON.stringify(pos))}catch{}QC.byPen=d?.pen;d=null};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
   b.addEventListener('click',()=>{if(moved){moved=0;return}openCap({pen:QC.byPen});QC.byPen=false});
 }
+/* ---- Nhận từ nút Chia sẻ của Android (chỉ bản web đã cài ra màn hình chính) ----
+   sw.js cất gói vào ngăn 'chia-se'. Id của mục và của ảnh lấy từ tên gói, nên app bị tắt giữa chừng rồi lấy lại cũng không thành hai mục. Không lưu được thì giữ gói, lần mở sau thử lại. */
+const shareText=f=>['title','text','url'].map(k=>String(f.get(k)||'').trim()).filter((v,i,l)=>v&&!l.some((o,j)=>o.includes(v)&&(o!==v||j<i))).join('\n');
+async function shareTake(){
+  if(ART||!self.caches||!await caches.has('chia-se'))return;const box=await caches.open('chia-se'),got=[];let bad=0,fail=0;
+  for(const k of await box.keys()){
+    const id=k.url.split('/').pop(),rid='q'+id;if(!db){fail++;continue}
+    if(!D.days.has(rid)){
+      let f;try{f=await (await box.match(k)).formData()}catch(e){console.error(e);bad++;await box.delete(k);continue}
+      const files=f.getAll('img').filter(v=>v instanceof File&&v.size),cap={x:shareText(f)},img=[];if(files.length)toast('Đang cất ảnh vào hộp chờ…');
+      for(const [i,v] of files.entries())try{const r=await shrinkImage(v),n=`img_${id}_${i}`;save('ink',{id:n,note:'ghinhanh',s:[],d:r.d,w:r.w,h:r.h});img.push(n)}catch{bad++}
+      if(img.length)cap.img=img;if(!cap.x&&!img.length){if(!files.length)bad++;await box.delete(k);continue}
+      save('days',{id:rid,c:parseInt(id,36)||Date.now(),cap});await flush();got.push(rid);
+      if(queue.has('days/'+rid)){fail++;continue}
+    }
+    await box.delete(k);
+  }
+  if(!got.length&&!bad&&!fail)return;capChanged();
+  toast(fail?'Chưa lưu được thứ vừa chia sẻ. App sẽ thử lại ở lần mở sau.':got.length?`Đã cất ${got.length>1?got.length+' mục':'thứ vừa chia sẻ'} vào hộp chờ.${bad?' Có ảnh không đọc được.':''}`:'Không đọc được thứ vừa chia sẻ.',
+    got.length&&!fail?()=>got.forEach(i=>capDel(D.days.get(i),1)):null,got.length?['Mở hộp chờ',()=>openCap({tab:'box'})]:null);
+}
+const shareIn=()=>(navigator.locks?navigator.locks.request('chia-se',shareTake):shareTake()).catch(console.error); // hai cửa sổ cùng mở thì lần lượt
 function initCap(){
   initCapBtn();initPad();const g=$('#qdlg');try{$('#qx').value=localStorage.getItem('ghinhanh')||''}catch{}
   $('#qx').oninput=qDraft;$('#qform').onsubmit=e=>{e.preventDefault();qSave()};$('#qdraw').onclick=()=>qPad(!QC.pad);$('#qimg').onclick=()=>$('#qfile').click();$('#qfile').onchange=e=>{const l=[...e.target.files];e.target.value='';qAddImgs(l)};
@@ -109,5 +131,6 @@ function initCap(){
     if(a==='edit')return openCap({edit:r});if(a==='task')return capTask(r);if(a==='note')return capNote(r);if(a==='pin')return capPin(r);if(a==='word')return capWord(r);if(a==='link')return capLink(r);if(a==='imp'){g.close();return editImp(null,null,r)}if(a==='del')sure('mục này khỏi hộp chờ',(r.cap.t||'').slice(0,120),()=>{capDel(r,1);toast('Đã xoá khỏi hộp chờ.',()=>capDel(r,0))})});
   addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey){if(e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){e.preventDefault();openCap()}else if(e.key==='Enter'&&g.open&&QC.tab==='new'){e.preventDefault();qSave()}}});
   addEventListener('resize',()=>{if(g.open&&QC.pad)qDraw()});capCount();
-  const u=new URLSearchParams(location.search);if(u.has('ghi')){const x=[...new Set(['title','text','url'].map(k=>u.get(k)?.trim()).filter(Boolean))].join('\n');history.replaceState(null,'',location.pathname);return ()=>openCap({x})} // mở từ menu Chia sẻ của Android
+  const u=new URLSearchParams(location.search);if(u.has('ghi')){const x=[...new Set(['title','text','url'].map(k=>u.get(k)?.trim()).filter(Boolean))].join('\n');history.replaceState(null,'',location.pathname);return ()=>{openCap({x});shareIn()}} // nút Ghi nhanh khi nhấn giữ biểu tượng app, và máy còn giữ kiểu Chia sẻ cũ
+  const no=u.get('chia')==='0';if(u.has('chia'))history.replaceState(null,'',location.pathname);return async()=>{await shareIn();if(no)toast('Máy không còn chỗ để nhận thứ vừa chia sẻ.')}
 }
