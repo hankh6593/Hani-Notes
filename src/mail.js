@@ -16,16 +16,18 @@ const gHash=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCod
 function gParts(e){ // một cuộc hẹn của Google thành một hay nhiều sự kiện theo ngày
   const t=(e.summary||'(Không có tên)').slice(0,300),a=e.start,b=e.end;if(!a||!b)return [];
   if(a.date){const o=[];for(let d=a.date;d<b.date&&o.length<31;d=addD(d,1))o.push({t,date:d,start:null,est:30});return o}
-  const s=new Date(a.dateTime),z=new Date(b.dateTime),m=s.getHours()*60+s.getMinutes();return [{t,date:iso(s),start:m,est:Math.min(1440-m,Math.max(5,Math.round((z-s)/6e4)))}];
+  const s=new Date(a.dateTime),z=new Date(b.dateTime),m=s.getHours()*60+s.getMinutes();const o=[{t,date:iso(s),start:m,est:Math.min(1440-m,Math.max(5,Math.round((z-s)/6e4)))}];
+  for(let d=addD(iso(s),1);o.length<31;d=addD(d,1)){const r=Math.round((z-day(d))/6e4);if(r<=0)break;o.push({t,date:d,start:0,est:Math.min(1440,Math.max(5,r))})}return o; // qua nửa đêm thì ngày sau cũng bận
 }
 async function pullCal(same){
   const from=addD(today(),-1),to=addD(today(),31),l=[];let pageToken='';
   do{const r=await gget('cal','calendars/primary/events',[['timeMin',day(from).toISOString()],['timeMax',day(to).toISOString()],['singleEvents','true'],['maxResults','250'],...(pageToken?[['pageToken',pageToken]]:[])]);if(!same())return;l.push(...r.items||[]);pageToken=r.nextPageToken}while(pageToken&&l.length<2000);
   const seen=new Set;let n=0;
   for(const e of l){if(e.status==='cancelled'||e.eventType==='workingLocation'||e.attendees?.some(a=>a.self&&a.responseStatus==='declined'))continue;
-    for(const p of gParts(e)){const id='gc'+gHash(Y.user.uid+'|'+e.id+(p.start==null?'|'+p.date:'')),h=JSON.stringify([p.t,p.date,p.start,p.est]),o=D.tasks.get(id);seen.add(id);
-      if(o?.gc?.h===h&&!(o.del&&o.gc.off))continue; // Google không đổi thì giữ những gì người dùng đã sửa hoặc xoá trong app
-      const x=o?{...o,...p}:newTask({id,...p,ev:true,src:'gcal'});delete x.del;x.gc={id:e.id,h};save('tasks',x);n++}}
+    const fr=e.transparency==='transparent'; // Google để "Rảnh": vẫn hiện trên lịch, không tính là bận khi tìm giờ trống
+    for(const [i,p] of gParts(e).entries()){const id='gc'+gHash(Y.user.uid+'|'+e.id+(i||p.start==null?'|'+p.date:'')),h=JSON.stringify([p.t,p.date,p.start,p.est]),o=D.tasks.get(id);seen.add(id);
+      if(o?.gc?.h===h&&!(o.del&&o.gc.off)){if(!o.del&&!!o.gc.fr!==fr){if(fr)o.gc.fr=1;else delete o.gc.fr;save('tasks',o);n++}continue} // Google không đổi thì giữ những gì người dùng đã sửa hoặc xoá trong app
+      const x=o?{...o,...p}:newTask({id,...p,ev:true,src:'gcal'});delete x.del;x.gc={id:e.id,h,...(fr?{fr:1}:{})};save('tasks',x);n++}}
   if(!pageToken)for(const t of live('tasks'))if(t.gc&&t.date>=from&&t.date<to&&!seen.has(t.id)){t.del=1;t.gc.off=1;save('tasks',t);n++} // cuộc hẹn đã huỷ hoặc dời đi
   if(n)refresh();
 }
