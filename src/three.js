@@ -54,7 +54,7 @@ function m3Draw(top){
   else if(c.k==='t')h=m3Task(c);
   else if(c.k==='w'){while(c.i<c.q.length&&!(h=m3Word(c)))c.i++;if(!h){c.end=1;return m3Draw(true)}}
   else h=`<small class="m3k">${icn('book')}Mẩu sách ${c.i+1} trên ${M3B}</small><p class="m3s" id="m3h">${esc(D.docs.get(c.d)?.t||'')}</p><div class="m3t">${btHtml(c.b)}</div>${m3Acts(`<button class="btn pri" data-m3="more">${c.i<M3B-1?'Đọc tiếp':'Đọc xong rồi'}</button>`,!c.i?m3Other:c.i<M3B-1?'<button class="btn" data-m3="read">Dừng ở đây</button>':'')}`;
-  e.innerHTML=h;if(c?.k==='b'&&!c.end)bhOn(e.querySelector('.m3t'));if(top)$('#m3dlg').scrollTop=0;e.querySelector('.btn.pri')?.focus({preventScroll:true});
+  gkShut();e.innerHTML=h;if(c?.k==='b'&&!c.end){const t=e.querySelector('.m3t');gkTag(t,c.b);bhOn(t);gkAdd(t,{id:c.d})}if(top)$('#m3dlg').scrollTop=0;e.querySelector('.btn.pri')?.focus({preventScroll:true});
 }
 function m3Grade(ok){ // từ tới lượt thì tính vào lịch ôn; quên thì từ nào cũng cho gặp lại sớm
   const c=M3.cur,x=c.q[c.i],r=D.days.get(x.id),p=r?.vo?.pr?.[x.k];if(p&&(x.due||!ok)){vGrade(p,ok?4:1);save('days',r);vocChanged()}
@@ -70,7 +70,7 @@ function m3Act(a){
 function initThree(){
   document.body.insertAdjacentHTML('beforeend','<dialog id="m3dlg" aria-labelledby="m3h"><div id="m3b"></div></dialog>');
   $('#dthree').onclick=m3Open;$('#m3dlg').addEventListener('click',e=>{const s=e.target.closest('[data-vsay]');if(s)return vSpeak(s.dataset.vsay);const b=e.target.closest('[data-m3]');if(b)m3Act(b.dataset.m3)});
-  $('#m3dlg').addEventListener('close',()=>{M3.run++;if(!$('#daypage').hidden)renderDay()});
+  $('#m3dlg').addEventListener('close',()=>{gkShut();M3.run++;if(!$('#daypage').hidden)renderDay()});
 }
 /* ---- Mẩu sách (cắt ở src/cards.js, mỗi mẩu chừng 1 phút): ba mẩu liền nhau của cuốn đang đọc. Đọc tới đâu nhớ chỗ tới đó ---- */
 async function m3Book(){

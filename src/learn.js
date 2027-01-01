@@ -23,10 +23,10 @@ function lnPaint(m){ // gọi từ renderWords mỗi khi trang sách vẽ lại
   const did=new Set(pageWords().map(x=>x.w.toLowerCase())),t=m||textMap();paintHl('doc-l',LN.hit.filter(h=>!did.has(t.t.slice(h.a,h.z).toLowerCase())).map(h=>t.range(h.a,h.z)).filter(Boolean));
 }
 const lnShut=()=>{const e=$('#lncard');if(e)e.hidden=true};
+function lnHtml(h){const it=vItem(h.r.vo,h.k),p=h.r.vo.pr?.[h.k];if(!it)return '';const mean=h.k?it.v||'':vMean(h.r.vo);return `<div><b>${esc(it.w)}</b>${vSay(it.w)}<button type="button" class="ib" data-ln="x" title="Đóng" aria-label="Đóng">${icn('x')}</button></div>${it.p||it.k?`<small>${esc([it.p,it.k].filter(Boolean).join(' · '))}</small>`:''}<p>${esc(mean||'Từ này chưa có nghĩa trong sổ.')}</p><footer><small>${p?vWhen(p):''}</small><button type="button" class="pill" data-ln="go">Mở trong sổ từ</button></footer>`}
 function lnTap(m,w,g){ // chạm vào từ đang học: hiện nghĩa cạnh từ
-  const h=RD.nolearn?null:LN.hit.find(h=>h.a<=w[0]&&h.z>=w[1]);if(!h||h.r.del)return false;const it=vItem(h.r.vo,h.k),p=h.r.vo.pr?.[h.k];if(!it)return false;
-  const main=!h.k,mean=main?vMean(h.r.vo):it.v||'',e=$('#lncard'),box=$('#src').getBoundingClientRect();
-  e.innerHTML=`<div><b>${esc(it.w)}</b>${vSay(it.w)}<button type="button" class="ib" data-ln="x" title="Đóng" aria-label="Đóng">${icn('x')}</button></div>${it.p||it.k?`<small>${esc([it.p,it.k].filter(Boolean).join(' · '))}</small>`:''}<p>${esc(mean||'Từ này chưa có nghĩa trong sổ.')}</p><footer><small>${p?vWhen(p):''}</small><button type="button" class="pill" data-ln="go">Mở trong sổ từ</button></footer>`;
+  const h=RD.nolearn?null:LN.hit.find(h=>h.a<=w[0]&&h.z>=w[1]);if(!h||h.r.del)return false;const t=lnHtml(h);if(!t)return false;
+  const e=$('#lncard'),box=$('#src').getBoundingClientRect();e.innerHTML=t;
   e.dataset.id=h.r.id;e.hidden=false;const r=(m.range(h.a,h.z)||g).getBoundingClientRect(),y=r.bottom-box.top+8,H=e.offsetHeight;e.style.top=Math.max(6,y+H>box.height-8?r.top-box.top-H-8:y)+'px';e.style.left=Math.max(8,Math.min(box.width-e.offsetWidth-8,r.left-box.left+r.width/2-e.offsetWidth/2))+'px';return true;
 }
 function initLearn(){

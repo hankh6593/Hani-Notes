@@ -1,6 +1,6 @@
 /* ---- Lướt thẻ: sách cắt thành từng thẻ vài câu, vuốt lên là qua thẻ mới. Và "Đọc 1 phút" ở trang Hôm nay. Cắt trên máy, không AI ----
    Thẻ cắt từ đúng phần chữ của cách đọc thường (chương EPUB, hoặc trang PDF dựng lại bằng pdfArt), nên chỗ đang đọc dùng chung: pos:{i, f, c}, c là chữ cái thứ mấy trong phần đó.
-   Mẩu ở trang Hôm nay nằm trong kho days, bản ghi 'mau-<id sách>': bt:{s:chỗ bắt đầu, x:[{k,t}], z:chỗ kết thúc, dn:ngày đã đọc}. Để riêng khỏi bản ghi sách cho hai máy không đè chỗ đọc của nhau,
+   Mẩu ở trang Hôm nay nằm trong kho days, bản ghi 'mau-<id sách>': bt:{s:chỗ bắt đầu, x:[{k,t,p:chỗ của chữ trong sách, xem hold.js}], z:chỗ kết thúc, dn:ngày đã đọc}. Để riêng khỏi bản ghi sách cho hai máy không đè chỗ đọc của nhau,
    và máy chưa có file sách vẫn hiện được chữ. */
 /* Khung vuốt dùng chung: cvFeed({t:tiêu đề, first:thẻ đầu, card(p)=>phần tử (dựng bằng cvBox), step(p,d)=>thẻ kế (d=1) hoặc trước (-1) hoặc null, info(p): gọi cvSay, move(p): vừa qua thẻ mới, shut()}).
    Mẩu sách cho chỗ khác: await btGet(id) => bt hoặc null, btHtml(bt) => HTML, btRead(d, bt): ghi là đã đọc và dời chỗ đọc, cvOpen(id, chỗ) mở lướt thẻ, btBooks()[0] là cuốn đang đọc. */
@@ -61,14 +61,14 @@ async function cvCard(r,p){
   if(p.end){const g=glOn(r.d);b.innerHTML=`<h2>Hết sách rồi!</h2><p>Bạn đã đọc tới cuối "${esc(r.d.t)}".</p>${g&&!g.done?'<button class="btn pri" data-cv="done">Đã đọc xong</button>':'<button class="btn pri" data-cv="x">Đóng</button>'}`;e.classList.add('mid');return e}
   const {l,m}=await cvPart(r,p.i),c=l[p.k];
   if(c.scan){e.classList.add('pic');b.innerHTML='<small>Trang này là ảnh chụp, không có chữ để cắt, nên hiện nguyên trang.</small>';cvScan(r,c.scan,b)}
-  else if(c.im){e.classList.add('pic');b.append(cvCopy(c.im))}else if(c.tb){const t=c.tb.cloneNode(true);t.querySelectorAll('canvas').forEach(x=>x.remove());b.append(t)}else{b.append(...cvText(c,m));bhOn(b)}
+  else if(c.im){e.classList.add('pic');b.append(cvCopy(c.im))}else if(c.tb){const t=c.tb.cloneNode(true);t.querySelectorAll('canvas').forEach(x=>x.remove());b.append(t)}else{const o=cvText(c,m);o.forEach((e,k)=>{const g=c.g[k];gkAt(e,[[0,p.i,g.a,g.z]])});if(c.x)o.at(-1)._gk.push([o.at(-1).textContent.length-c.x.length,p.i+1,0,c.x.length]);b.append(...o);bhOn(b)}if(b.textContent&&!c.scan&&!c.im)gkAdd(b,{id:r.d.id})
   return e;
 }
 function cvFit(e){ // chữ dài thì nhỏ lại cho vừa thẻ; bảng quá dài thì cuộn trong thẻ
   let z=RD.csz||22;const b=e.firstChild,h=e.clientHeight;for(;;z--){e.style.setProperty('--cz',z+'px');if(z<=15||b.offsetHeight<=h)break}e.classList.toggle('long',b.offsetHeight>h+1)}
 const cvMove=(e,y,ease)=>{e.style.transition=ease?'transform .22s ease-out':'none';e.style.transform=`translateY(${y}px)`};
 async function cvSet(p,e){
-  const S=CV.src,run=++CV.run,box=$('#kds');CV.at={};CV.el={};e||=await S.card(p);if(CV.run!==run)return;CV.cur=p;CV.el[0]=e;box.replaceChildren(e);e.removeAttribute('aria-hidden');cvMove(e,0);cvFit(e);S.info?.(p);
+  gkShut();  const S=CV.src,run=++CV.run,box=$('#kds');CV.at={};CV.el={};e||=await S.card(p);if(CV.run!==run)return;CV.cur=p;CV.el[0]=e;box.replaceChildren(e);e.removeAttribute('aria-hidden');cvMove(e,0);cvFit(e);S.info?.(p);
   for(const d of [1,-1])(CV.at[d]=Promise.resolve(S.step(p,d))).then(async q=>{if(q==null||CV.run!==run)return;const x=await S.card(q);if(CV.run!==run)return;x.setAttribute('aria-hidden',true);cvMove(x,d*box.clientHeight);box.append(x);cvFit(x);CV.el[d]=x;if(CV.drag)cvMove(x,d*box.clientHeight+CV.drag.dy)}).catch(x=>CV.run===run&&console.error('thẻ',x));
 }
 async function cvGo(d){
@@ -102,7 +102,7 @@ async function cvOpen(id,from){
   catch(e){console.error('thẻ',e);if(CV.run===run)msg(e?.message==='nofile'?'Máy này chưa có file của sách. Bạn mở sách một lần ở đây rồi quay lại nhé.':e?.message==='offline'?'Chưa tải được sách từ tài khoản. Bạn kiểm tra mạng rồi mở lại nhé.':openErr(e),'<button class="btn" data-cv="x">Đóng</button>')}
 }
 async function cvShut(){
-  if(!CV.on)return;CV.on=false;CV.run++;const r=CV.r,p=CV.cur,moved=CV.move,S=CV.src;CV.src=null;$('#cards').hidden=true;$('#kds').textContent='';document.body.classList.remove('carding');for(const e of [$('#app'),document.querySelector('nav')])e.inert=false;if(TW.on)twShut();twPut();clearTimeout(CV.t);CV.r=null;
+  if(!CV.on)return;gkShut();CV.on=false;CV.run++;const r=CV.r,p=CV.cur,moved=CV.move,S=CV.src;CV.src=null;$('#cards').hidden=true;$('#kds').textContent='';document.body.classList.remove('carding');for(const e of [$('#app'),document.querySelector('nav')])e.inert=false;if(TW.on)twShut();twPut();clearTimeout(CV.t);CV.r=null;
   if(r&&p&&moved){const id=r.d.id;if(CV.put)CV.put();else try{cvPut(id,await cvPos(r,p),r.n)}catch(e){console.error(e)}CV.put=null;btSave(id,{dn:today()});cvSync();renderDay();await btMake(r).catch(console.warn)}else renderDay();cvFree(r);S?.shut?.();
 }
 function cvSync(){const d=RD.open;if(!d||CV.back!==d.id||$('#notepage').hidden||!(RD.doc||RD.ep))return;CV.back=null;goTo(d.pos.i,{frac:d.pos.f,c:d.pos.c})} // sách đang mở cạnh ghi chú lật tới chỗ vừa đọc bằng thẻ
@@ -110,15 +110,15 @@ async function cvBookView(){const id=CV.d.id;await cvShut();show('note');if(RD.o
 function cvLook(at){const size=n=>{RD.csz=Math.min(34,Math.max(16,(RD.csz||22)+n));saveRD();Object.values(CV.el).forEach(cvFit);cvLook(at)},flip=()=>{RD.bh=!RD.bh;saveRD();cvSet(CV.cur);const a=$('#rscroll .rdx');if(a)RD.bh?bhOn(a):bhOff(a)};
   menu(at,[['Chữ to hơn',()=>size(2)],['Chữ nhỏ hơn',()=>size(-2)],...[['app','Nền trắng'],['sepia','Nền giấy ngà'],['mint','Nền mint'],['night','Nền tối']].map(([k,n])=>[n,()=>{RD.bg=k;saveRD();$('#cards').dataset.bg=k;if(RD.open)setSrcBtns()},RD.bg===k?'cur':'']),['Đậm đầu chữ: đang '+(RD.bh?'bật':'tắt'),flip]])}
 function cvWord(x,y){ // chạm một từ thì mở khung tra từ
-  const e=CV.el[0],m=e&&mapOf(e),f=m?offAt(m,x,y):-1,w=f<0?null:wordAt(m,f);if(!w||![...m.range(...w).getClientRects()].some(b=>x>=b.left-4&&x<=b.right+4&&y>=b.top-4&&y<=b.bottom+4))return;const t=m.t.slice(...w);if(/\p{L}/u.test(t))twOpen(t);
+  const e=CV.el[0],gk=e?.querySelector('[data-gk]');if(gk&&gkTap(gk,x,y))return;const m=e&&mapOf(e),f=m?offAt(m,x,y):-1,w=f<0?null:wordAt(m,f);if(!w||![...m.range(...w).getClientRects()].some(b=>x>=b.left-4&&x<=b.right+4&&y>=b.top-4&&y<=b.bottom+4))return;const t=m.t.slice(...w);if(/\p{L}/u.test(t))twOpen(t);
 }
 function initCards(){
   $('#raa').insertAdjacentHTML('beforebegin',`<button class="ib" id="rcard" title="Đọc kiểu lướt thẻ" aria-label="Đọc kiểu lướt thẻ">${icn('cards')}</button>`);$('#rcard').onclick=()=>cvOpen(RD.open.id);
   $('#nplain').insertAdjacentHTML('afterend','<button class="btn" id="ncards"><b>Lướt từng thẻ</b><small>Mỗi thẻ vài câu, vuốt lên là qua thẻ mới</small></button>');$('#ncards').onclick=()=>{$('#nplain').click();if(RD.open)cvOpen(RD.open.id)};
   document.body.insertAdjacentHTML('beforeend',`<section id="cards" role="dialog" aria-modal="true" aria-label="Đọc kiểu lướt thẻ" tabindex="-1" hidden><header><button class="ib" data-cv="x" title="Đóng" aria-label="Đóng">${icn('x')}</button><b id="kdt"></b><button class="ib" data-cv="aa" title="Cỡ chữ và nền" aria-label="Cỡ chữ và nền">Aa</button><button class="ib" data-cv="book" title="Mở trang sách" aria-label="Mở trang sách">${icn('book')}</button></header><div id="kdbar" aria-hidden="true"><i></i></div><div id="kds" aria-live="polite"></div><footer><div><span id="kdn"></span><small id="kdc"></small><small id="kdg"></small></div><button class="ib" data-cv="up" title="Thẻ trước" aria-label="Thẻ trước">${icn('left')}</button><button class="ib" data-cv="down" title="Thẻ sau" aria-label="Thẻ sau">${icn('right')}</button></footer></section>`);
   const box=$('#cards'),s=$('#kds');box.addEventListener('click',e=>{const b=e.target.closest('[data-cv]'),k=b?.dataset.cv;if(!k)return;if(k==='x')cvShut();else if(k==='aa')cvLook(b);else if(k==='book')cvBookView();else if(k==='up')cvGo(-1);else if(k==='down')cvGo(1);else if(k==='done'){const id=CV.d.id;cvShut();glEnd(id)}});
-  s.addEventListener('pointerdown',e=>{if(e.button||CV.busy||CV.cur==null||e.target.closest('button'))return;CV.drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,dy:0,top:CV.el[0].scrollTop,on:false};try{s.setPointerCapture(e.pointerId)}catch{}});
-  s.addEventListener('pointermove',e=>{const g=CV.drag;if(g?.id!==e.pointerId)return;let dy=e.clientY-g.y;if(!g.on&&Math.hypot(dy,e.clientX-g.x)<8)return;g.on=true;const c=CV.el[0],max=c.scrollHeight-c.clientHeight;if(c.classList.contains('long')){const t=Math.max(0,Math.min(max,g.top-dy));c.scrollTop=t;dy+=t-g.top}g.dy=dy;cvMove(c,dy);for(const d of [1,-1])if(CV.el[d])cvMove(CV.el[d],d*s.clientHeight+dy)});
+  s.addEventListener('pointerdown',e=>{if(e.button||CV.busy||CV.cur==null||e.target.closest('button,.gkh'))return;CV.drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,dy:0,top:CV.el[0].scrollTop,on:false};try{s.setPointerCapture(e.pointerId)}catch{}});
+  s.addEventListener('pointermove',e=>{const g=CV.drag;if(g?.id!==e.pointerId)return;let dy=e.clientY-g.y;if(!g.on){if(Math.hypot(dy,e.clientX-g.x)<8)return;gkShut()}g.on=true;const c=CV.el[0],max=c.scrollHeight-c.clientHeight;if(c.classList.contains('long')){const t=Math.max(0,Math.min(max,g.top-dy));c.scrollTop=t;dy+=t-g.top}g.dy=dy;cvMove(c,dy);for(const d of [1,-1])if(CV.el[d])cvMove(CV.el[d],d*s.clientHeight+dy)});
   const end=e=>{const g=CV.drag;if(g?.id!==e.pointerId)return;CV.drag=null;if(!g.on){if(e.type==='pointerup'){if(TW.on)twShut();else cvWord(e.clientX,e.clientY)}return}const fast=Math.abs(g.dy)/Math.max(1,e.timeStamp-g.t)>.45&&Math.abs(g.dy)>24;if(e.type==='pointerup'&&(fast||Math.abs(g.dy)>s.clientHeight*.16))return cvGo(g.dy<0?1:-1);cvMove(CV.el[0],0,true);for(const d of [1,-1])if(CV.el[d])cvMove(CV.el[d],d*s.clientHeight,true)};
   s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end);
   let sum=0,last=0,hush=0;s.addEventListener('wheel',e=>{e.preventDefault();const c=CV.el[0],n=e.timeStamp;if(!c)return;if(c.classList.contains('long')&&(e.deltaY>0?c.scrollTop<c.scrollHeight-c.clientHeight-1:c.scrollTop>0)){c.scrollTop+=e.deltaY;hush=n+250;return}if(n-last>160){sum=0;if(hush>n+250)hush=0}last=n;if(n<hush)return;sum+=e.deltaY;if(Math.abs(sum)>30){hush=n+700;cvGo(sum>0?1:-1);sum=0}},{passive:false}); // một cú lăn hoặc vuốt bàn di là một thẻ
@@ -136,7 +136,7 @@ async function btMake(r){ // gom các thẻ kế tiếp thành một mẩu chừ
   const d=D.docs.get(r.d.id);if(!d||d.del)return;const s=btSig(d),x=[];let p=await cvFrom(r,d.pos),n=0,el=null,tries=0;
   while(p&&!p.end&&n<CVB&&tries++<60){const {l,m}=await cvPart(r,p.i),c=l[p.k];
     if(c.g){if(n>CVB*.45&&c.g[0].k==='h')break;const size=c.g.reduce((a,g)=>a+g.z-g.a,0);if(n&&n+size>CVB+200)break;
-      for(const g of c.g){const t=tidy(m.t.slice(g.a,g.z));if(!t)continue;if(el===g.el&&!g.n)x.at(-1).t+=' '+t;else x.push({k:g.k,t});el=g.el;n+=t.length}if(c.x){const e=x.at(-1);e.t=/\p{Ll}-$/u.test(e.t)?e.t.slice(0,-1)+c.x:e.t+' '+c.x;n+=c.x.length}}
+      for(const g of c.g){const t=tidy(m.t.slice(g.a,g.z));if(!t)continue;const at=o=>[o,p.i,g.a,g.z];if(el===g.el&&!g.n){const e=x.at(-1);e.p.push(at(e.t.length+1));e.t+=' '+t}else x.push({k:g.k,t,p:[at(0)]});el=g.el;n+=t.length}if(c.x){const e=x.at(-1);e.t=/\p{Ll}-$/u.test(e.t)?e.t.slice(0,-1)+c.x:e.t+' '+c.x;e.p.push([e.t.length-c.x.length,p.i+1,0,c.x.length]);n+=c.x.length}}
     p=await cvStep(r,p,1)}
   const z=p&&await cvPos(r,p),y=D.docs.get(d.id);if(!y||y.del||btSig(y)!==s)return;btSave(d.id,{s,x:n>40?x:[],z:z||{i:r.n,f:1},n:r.n});
 }
@@ -155,5 +155,5 @@ function btDraw(){
   if(!d)return void(e.hidden=true);const b=btOf(d.id),done=b?.dn===T,fresh=btOk(d),t=`<button class="btt" data-bt="pick" aria-haspopup="true" title="Đổi sách"><b>${esc(d.t)}</b>${icn('right')}</button>`;if(!fresh&&!BT.miss.has(d.id))btSoon(d.id);
   e.hidden=!fresh&&!done&&!BT.miss.has(d.id)&&!BT.err.has(btKey(d));if(e.hidden)return;e.classList.toggle('thin',done||!fresh||!b.x.length);
   if(done||!fresh||!b.x.length)e.innerHTML=`<div class="bth"><div><span>${done?'Hôm nay đọc rồi':!fresh?'Sách đang đọc':'Sách này là ảnh chụp, không cắt được chữ'}</span>${t}</div><button class="btn${done?'':' pri'}" data-bt="cards">Đọc tiếp</button></div>`;
-  else{e.innerHTML=`<div class="bth"><div>${t}</div></div><div class="btx${BT.wide?' wide':''}"${BT.wide?'':' data-bt="more"'}>${btHtml(b)}</div><div class="bta">${BT.wide?'<button class="btn" data-bt="done">Xong, mai đọc tiếp</button><button class="btn pri" data-bt="next">Đọc tiếp</button>':'<button class="btn" data-bt="cards">Lướt thẻ</button><button class="btn pri" data-bt="more">Đọc mẩu này</button>'}</div>`}
+  else{e.innerHTML=`<div class="bth"><div>${t}</div></div><div class="btx${BT.wide?' wide':''}"${BT.wide?'':' data-bt="more"'}>${btHtml(b)}</div><div class="bta">${BT.wide?'<button class="btn" data-bt="done">Xong, mai đọc tiếp</button><button class="btn pri" data-bt="next">Đọc tiếp</button>':'<button class="btn" data-bt="cards">Lướt thẻ</button><button class="btn pri" data-bt="more">Đọc mẩu này</button>'}</div>`;gkAdd(gkTag(e.querySelector('.btx'),b),{id:d.id})}if(GK.k&&!GK.k.root.isConnected)gkClear();
 }

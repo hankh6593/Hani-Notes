@@ -36,21 +36,21 @@ function feGet(key,tints){
 /* ---- Vẽ ---- */
 function feBody(c,i){
   if(c.k==='b')return `<div class="feb"><p class="mut">Đang lấy mẩu kế tiếp trong sách…</p></div>`;
-  if(c.k==='v'){const v=c.vo,e=(v.ex||[])[0];return `<div class="fev"><p class="few"><b lang="en">${esc(v.w)}</b>${vSay(v.w)}</p>${v.p||v.k?`<small>${esc([v.p,v.k].filter(Boolean).join(' · '))}</small>`:''}${e?`<p class="fee" lang="en">${vMark(e.e)}</p>`:''}<button class="fem" data-bm aria-expanded="false"><span>Chạm để xem nghĩa</span><span hidden><strong>${esc(vMean(v))}</strong>${e?.v?`<em>${esc(e.v)}</em>`:''}</span></button></div>`}
-  if(c.k==='t'){const x=c.x;return `<div class="fet" style="--c:${esc(x.c)}"><i>${esc(x.k<0?'Màu khác':TNK[x.k][0])}</i>${x.q?`<q>${esc(paCut(x.q,700))}</q>`:x.pdf?`<div data-bx="${i}"><p class="mut">Đang đọc chữ trong sách…</p></div>`:`<div class="tns" data-bs="${i}" inert></div>`}${x.n?`<p class="fen2">${esc(paCut(x.n,300))}</p>`:''}</div>`}
-  const t=plainName(c.n),x=pageText(c.p).split('\n').filter(l=>l.trim()&&l.trim()!==t).join('\n');return `<div class="fent"><h2>${esc(t)}</h2>${feInk(c.p).length&&!isMind(c.n)?`<div class="tns" data-bs="${i}" inert></div>`:`<p>${esc(x.length>600?x.slice(0,600).trimEnd()+'…':x)}</p>`}</div>`;
+  if(c.k==='v'){const v=c.vo,e=(v.ex||[])[0];return `<div class="fev"><p class="few"><b lang="en">${esc(v.w)}</b>${vSay(v.w)}</p>${v.p||v.k?`<small>${esc([v.p,v.k].filter(Boolean).join(' · '))}</small>`:''}${e?`<p class="fee" data-gk lang="en">${vMark(e.e)}</p>`:''}<button class="fem" data-bm aria-expanded="false"><span>Chạm để xem nghĩa</span><span hidden><strong>${esc(vMean(v))}</strong>${e?.v?`<em>${esc(e.v)}</em>`:''}</span></button></div>`}
+  if(c.k==='t'){const x=c.x;return `<div class="fet" style="--c:${esc(x.c)}"><i>${esc(x.k<0?'Màu khác':TNK[x.k][0])}</i>${x.q?`<q data-gk${x.kind==='m'?` data-gm="${i}"`:''}>${esc(paCut(x.q,700))}</q>`:x.pdf?`<div data-bx="${i}"><p class="mut">Đang đọc chữ trong sách…</p></div>`:`<div class="tns" data-bs="${i}" inert></div>`}${x.n?`<p class="fen2">${esc(paCut(x.n,300))}</p>`:''}</div>`}
+  const t=plainName(c.n),x=pageText(c.p).split('\n').filter(l=>l.trim()&&l.trim()!==t).join('\n');return `<div class="fent"><h2>${esc(t)}</h2>${feInk(c.p).length&&!isMind(c.n)?`<div class="tns" data-bs="${i}" inert></div>`:`<p data-gk>${esc(x.length>600?x.slice(0,600).trimEnd()+'…':x)}</p>`}</div>`;
 }
 const feFrom=c=>c.k==='b'?c.d.t:c.k==='v'?c.vo.src||c.d?.t||'Sổ từ vựng':c.k==='t'?`${c.x.t}, ${c.x.src==='book'&&D.docs.get(c.x.id)?.type==='epub'?'phần':'trang'} ${c.x.i}`:`${D.books.get(c.n.book)?.n||'Ghi chú'} · ${vdate(c.n.c)}`;
 const feOpenName=c=>c.k==='b'?'Mở sách':c.k==='v'?c.r?'Xem bài học':'Mở trong sách':c.k==='t'?'Mở đúng chỗ':'Mở ghi chú';
 function renderFeed(){
-  const page=$('#feedpage');if(page.hidden)return;const r=feRec();
+  const page=$('#feedpage');if(page.hidden)return;gkShut();const r=feRec();
   if(r.fe.d!==today()||!r.fe.l.length){const fe=feMake(r.fe);if(fe.l.length||r.fe.d){r.fe=fe;if(fe.l.length)save('days',r)}}
   let m=null;const tints=()=>m||=new Map(tnAll().map(x=>[feTk(x),x]));FE.l=r.fe.l.map((k,j)=>{const c=feGet(k,tints);return c&&!(c.k==='b'&&j<r.fe.at&&!r.fe.bk?.[k])&&{...c,j0:j}}).filter(Boolean);FE.sig=r.fe.d+r.fe.l.join();
   const n=FE.l.length,w=$('#fewrap');
   if(!n){w.innerHTML=`<section class="fec feend"><svg class="bun" aria-hidden="true"><use href="#i-bunny"/></svg><h1>Bảng tin còn trống</h1><p>Khi bạn đọc sách, tra từ, tô màu hay viết ghi chú, mỗi ngày app chọn ra vài thứ cho bạn lướt lại ở đây.</p></section>`;return}
   w.innerHTML=FE.l.map((c,i)=>`<article class="fec" data-bi="${i}" aria-label="${FEK[c.k][1]}, thẻ ${i+1} trên ${n}"><header>${icn(FEK[c.k][0])}<span><b>${FEK[c.k][1]}</b><small>${esc(feFrom(c))}</small></span><em>${i+1}/${n}</em></header><div class="fey">${feBody(c,i)}</div><footer>${c.k==='b'?`<button class="btn" data-bk="${i}" disabled>Xem tiếp</button>`:''}<button class="btn" data-bo="${i}">${feOpenName(c)}</button><button class="ib fex" data-bn="${i}" title="Thẻ tiếp" aria-label="Thẻ tiếp">${icn('left')}</button></footer></article>`).join('')
     +`<section class="fec feend" data-bi="${n}"><svg class="bun" aria-hidden="true"><use href="#i-bunny"/></svg><h1>Hết phần hôm nay rồi</h1><p id="ferest">Mai có phần mới. Bạn nghỉ ở đây, hoặc còn thích thì xem thêm một lượt nữa.</p><button class="btn" id="femore">Xem tiếp</button></section>`;
-  FE.on=null;FE.l.forEach((c,i)=>{if(c.k==='b'&&r.fe.bk?.[c.key])feShow(c,i,r.fe.bk[c.key])});feWatch();const at=FE.l.findIndex(c=>c.j0>=r.fe.at),go=at<0?n:at;page.scrollTop=0;if(go)feTo(go,true);feNext(go);
+  FE.on=null;FE.l.forEach((c,i)=>{if(c.k==='b'&&r.fe.bk?.[c.key])feShow(c,i,r.fe.bk[c.key])});for(const e of w.querySelectorAll('[data-gm]')){const x=FE.l[+e.dataset.gm].x;gkAdd(gkAt(e,[[0,x.i,x.at,x.at==null?null:x.at+x.q.length]]),{id:x.id,mark:x.m,after:m=>{const b=e.closest('.fet');if(m.id===x.m&&TNK[m.c]){b.style.setProperty('--c',HLC[m.c]);b.firstElementChild.textContent=TNK[m.c][0]}}})}gkSoon();feWatch();const at=FE.l.findIndex(c=>c.j0>=r.fe.at),go=at<0?n:at;page.scrollTop=0;if(go)feTo(go,true);feNext(go);
 }
 function feTo(i,now){const e=document.querySelector(`#fewrap [data-bi="${i}"]`),p=$('#feedpage');if(!e)return;const y=e.offsetTop-Math.max(12,(p.clientHeight-e.offsetHeight)/2);p.scrollTo({top:y,behavior:now||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
 function fePass(i){ // thẻ i đang ở giữa màn hình: các thẻ trước nó coi như đã lướt qua
@@ -67,7 +67,7 @@ function feFill(e){
   const x=FE.l[+e.dataset.bx].x;tnBook(x.id,[x],()=>feInkText(e,x));
 }
 function feCut(c){const b=bounds(feInk(c.p)),W=Math.max(320,b[2]-b[0]);return {id:c.n.id,p:c.p.id,b:[b[0],b[1],b[2],Math.min(b[3],b[1]+W*.9)],mh:Math.max(260,$('#feedpage').clientHeight*.5)}} // phần đầu chỗ có nét viết, đủ to để đọc
-function feInkText(e,x){if(!e.isConnected)return;const r=TN.txt.get(tnKey(x))||{};e.innerHTML=r.q?`<q>${esc(paCut(r.q,700))}</q>`:r.img?`<img src="${r.img}" alt="Phần đã tô ở trang ${x.i}">`:`<p class="mut">Máy này chưa mở được file sách nên chưa lấy được chữ.</p>`}
+function feInkText(e,x){if(!e.isConnected)return;const r=TN.txt.get(tnKey(x))||{};e.innerHTML=r.q?`<q data-gk>${esc(paCut(r.q,700))}</q>`:r.img?`<img src="${r.img}" alt="Phần đã tô ở trang ${x.i}">`:`<p class="mut">Máy này chưa mở được file sách nên chưa lấy được chữ.</p>`}
 function feWatch(){
   FE.io?.disconnect();FE.see?.disconnect();const root=$('#feedpage');
   FE.see=new IntersectionObserver(l=>{for(const v of l)if(v.isIntersecting){FE.see.unobserve(v.target);feFill(v.target)}},{root,rootMargin:'900px 0px'});for(const e of root.querySelectorAll('[data-bs],[data-bx]'))FE.see.observe(e);
@@ -93,7 +93,7 @@ function initFeed(){
 function feBook(fe){ // cuốn đang đọc gần nhất mà máy này lấy được chữ
   const d=btBooks().find(d=>btOk(d)?btOf(d.id).x.length:!BT.err.has(btKey(d))&&(RD.have?RD.have.has(d.id):!BT.miss.has(d.id)));if(!d)return [];const n=fe.l.filter(k=>k.startsWith(`b|${d.id}|`)&&fe.d===today()).length;return Array.from({length:FEM.b},(_,i)=>({key:`b|${d.id}|${n+i}`}));
 }
-function feShow(c,i,b){const e=document.querySelector(`#fewrap [data-bi="${i}"] .feb`),x=document.querySelector(`#fewrap [data-bk="${i}"]`);if(!e)return;c.b=b;if(b){e.innerHTML=btHtml(b);bhOn(e)}else e.innerHTML='<p class="mut">Chưa lấy được mẩu kế tiếp của cuốn này. Bạn bấm Mở sách để đọc tiếp nhé.</p>';x.disabled=false;x.hidden=!b||b.z.i>=b.n&&b.z.f>=1}
+function feShow(c,i,b){const e=document.querySelector(`#fewrap [data-bi="${i}"] .feb`),x=document.querySelector(`#fewrap [data-bk="${i}"]`);if(!e)return;c.b=b;if(b){e.innerHTML=btHtml(b);gkTag(e,b);bhOn(e);gkAdd(e,{id:c.d.id})}else e.innerHTML='<p class="mut">Chưa lấy được mẩu kế tiếp của cuốn này. Bạn bấm Mở sách để đọc tiếp nhé.</p>';x.disabled=false;x.hidden=!b||b.z.i>=b.n&&b.z.f>=1}
 async function feNext(i){ // soạn trước thẻ sách gần nhất phía dưới
   const at=FE.l.findIndex((c,k)=>k>=i&&c.k==='b'&&!c.rd),c=FE.l[at];if(!c||c.b!==undefined||c.wait)return;c.wait=1;const b=await btGet(c.d.id);c.wait=0;if(FE.l[at]===c)feShow(c,at,b)}
 function feKeep(c,b){const r=feRec();if(r.fe.d!==today())return;(r.fe.bk||={})[c.key]={x:b.x,z:b.z,n:b.n};save('days',r)}
@@ -101,5 +101,5 @@ function feRead(c){const b=c.b,d=D.docs.get(c.d.id);if(!b||c.rd)return;c.rd=1;if
 async function feLong(i,at){ // Xem tiếp ngay trong thẻ: mẩu này coi như đã đọc, mẩu sau nối vào bên dưới
   const c=FE.l[i],b=c?.b,d=c&&D.docs.get(c.d.id);if(!b||!d||d.del||c.wait)return;c.wait=1;at.disabled=true;const e=at.closest('article').querySelector('.feb');
   if(btSig(d)===b.s)btRead(d,b);const n=await btGet(d.id);c.wait=0;if(FE.l[i]!==c)return;if(!n){at.hidden=true;e.insertAdjacentHTML('beforeend','<p class="mut">Hết chỗ lấy được chữ. Bạn mở sách để xem tiếp nhé.</p>');return}
-  const m=document.createElement('div');m.innerHTML=btHtml(n);bhOn(m);e.append(...m.childNodes);c.b={...n,x:[...b.x,...n.x].slice(-40)};c.rd=0;at.disabled=false;at.hidden=n.z.i>=n.n&&n.z.f>=1;
+  const m=document.createElement('div');m.innerHTML=btHtml(n);gkTag(m,n);bhOn(m);e.append(...m.childNodes);gkSoon();c.b={...n,x:[...b.x,...n.x].slice(-40)};c.rd=0;at.disabled=false;at.hidden=n.z.i>=n.n&&n.z.f>=1;
 }

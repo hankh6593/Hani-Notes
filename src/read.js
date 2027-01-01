@@ -115,7 +115,7 @@ async function openDoc(id,choose,peek){ // peek: mở từ chỗ lấy của tra
   }catch(e){console.error('open',e);if(live2())$('#rscroll').innerHTML=`<p class="rmsg">${esc(e?.message==='offline'?'Chưa tải được sách từ tài khoản. Bạn kiểm tra mạng, đăng nhập rồi mở lại.':openErr(e))}</p>`}
 }
 function closeDoc(quiet){
-  if(!RD.open)return;posF?.();snapEnd(true);wandOff();if(WD.cur?.kind==='book')wandShut();flushShort();RD.board.unsel();flushHl();clearPick();$('#rpanel').hidden=true;RD.gen++;RD.task?.cancel();RD.doc?.loadingTask.destroy();RD.urls.forEach(URL.revokeObjectURL);if(window.CSS?.highlights)CSS.highlights.clear();
+  if(!RD.open)return;posF?.();snapEnd(true);wandOff();if(WD.cur?.kind==='book')wandShut();flushShort();RD.board.unsel();flushHl();clearPick();$('#rpanel').hidden=true;RD.gen++;RD.task?.cancel();RD.doc?.loadingTask.destroy();RD.urls.forEach(URL.revokeObjectURL);if(window.CSS?.highlights)CSS.highlights.clear();gkSoon();
   Object.assign(RD,{open:null,doc:null,ep:null,p:null,tc:null,task:null,urls:[],pw:0,yt:null});$('#rscroll').textContent='';if(!quiet){meta('src','');layoutSplit();$('#notepage').classList.toggle('focus',!!N.note) /* không còn gì bên trái thì ghi chú chiếm hết màn hình */;renderSide();toolbar();fitPage()}
 }
 // Mở sách hoặc clip: chọn ghi chú có sẵn, hoặc tạo ghi chú mới
@@ -203,9 +203,10 @@ function clearPick(){RD.pick=null;$('#rbar').hidden=true;paintHl('doc-s');docume
 const offAt=(m,x,y)=>{const c=caretAt(x,y);return c?.n?.nodeType===3?m.off(c.n,c.o):-1};
 function drawPick(){const k=RD.pick;k.a=Math.min(k.from[0],k.to[0]);k.z=Math.max(k.from[1],k.to[1]);k.g=k.m.range(k.a,k.z);paintHl('doc-s',k.g?[k.g]:[])}
 function markAt(m,a,z){return marks().filter(x=>x.i===RD.i&&x.c!=null).find(x=>{const g=spot(m,x.q,x.at);return g&&g[0]<z&&g[1]>a})}
+const barAna='<button class="pill" data-r="ana">Phân tích câu</button>',barHtml=(old,long,note)=>`${tnPick(HLC,HLC[old?.c],(c,i)=>`data-r="hl" data-v="${i}"`)}${old?`${note?'<button class="pill" data-r="send">Sang trang ghi chú</button>':''}<button class="pill bad" data-r="unhl">Bỏ tô</button>`:''}<button class="pill" data-r="short">Ghi chú ngắn</button><button class="pill" data-r="ai">Dịch</button><button class="pill" data-r="copy">Chép</button><button class="pill" data-r="pin" title="Ghim lên Bảng ghim">Ghim</button>${long?barAna:''}`; // thanh nút của đoạn đang chọn, src/hold.js cũng dùng
 function pickBar(handles){
   const k=RD.pick;if(!k?.g)return;const s=$('#rscroll'),q=s.getBoundingClientRect(),r=[...k.g.getClientRects()].filter(b=>b.width>0);if(!r.length)return;const old=k.mark=markAt(k.m,k.a,k.z),b=$('#rbar');
-  b.innerHTML=`${tnPick(HLC,HLC[old?.c],(c,i)=>`data-r="hl" data-v="${i}"`)}${old?`${N.note?'<button class="pill" data-r="send">Sang trang ghi chú</button>':''}<button class="pill bad" data-r="unhl">Bỏ tô</button>`:''}<button class="pill" data-r="short">Ghi chú ngắn</button><button class="pill" data-r="ai">Dịch</button><button class="pill" data-r="copy">Chép</button><button class="pill" data-r="pin" title="Ghim lên Bảng ghim">Ghim</button>${pickText().trim().split(/\s+/).length>3?'<button class="pill" data-r="ana">Phân tích câu</button>':''}`;
+  b.innerHTML=barHtml(old,pickText().trim().split(/\s+/).length>3,N.note);
   b.hidden=false;RD.barAt=s.scrollTop;const top=r[0].top-q.top,bot=r[r.length-1].bottom-q.top,box=$('#src').getBoundingClientRect(),y=top>b.offsetHeight+16?top-b.offsetHeight-12:Math.min(q.height-b.offsetHeight-8,bot+(handles?34:12));b.style.top=q.top-box.top+Math.max(6,y)+'px';b.style.left=Math.max(6,Math.min(box.width-b.offsetWidth-6,r[0].left-box.left+(r[0].width-b.offsetWidth)/2))+'px';
   document.querySelectorAll('.rh').forEach(x=>x.remove());if(handles)[[r[0].left,r[0].bottom],[r[r.length-1].right,r[r.length-1].bottom]].forEach(([x,y],i)=>{const h=document.createElement('div');h.className='rh';h.dataset.end=i;h.style.left=x-q.left+s.scrollLeft-22+'px';h.style.top=y-q.top+s.scrollTop-6+'px';s.append(h)});
 }

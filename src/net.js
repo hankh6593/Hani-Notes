@@ -1,7 +1,7 @@
 /* ---- Dấu cần mạng: nút nào phải có mạng mới chạy thì có hình sóng wifi nhỏ, nút không có hình là chạy ngay trên máy. Mất mạng thì các nút đó mờ đi.
    Phần mới: thêm thuộc tính data-net vào nút là xong, hoặc ghi thêm vào NETIN (nút có chữ) hay NETCO (nút chỉ có hình) dưới đây. Hỏi lại không mờ vì mất mạng vẫn tìm được đoạn khớp. Cũng nhớ thêm một dòng vào bảng NETL. ---- */
 const NETIN=['.btn[data-net],.pill[data-net],.lk[data-net]','a.btn[target=_blank]','#saygo,#hwread,#grread,#mpread,#mago,#mkmind,#calpen,#planai,#rwin,#sin,#njopen','#hwbtn[title^="Đọc"]','#hqgo,[data-ha=again]','.ts[data-ts]:not(.on),[data-sr],[data-tr]',
-  '#rbar :is([data-r=ai],[data-r=ana]),#rwords :is([data-w=re],[data-w=ai])','#vadd .btn,#vocwrap :is([data-v=fill],[data-v=more],[data-rg=make]),[data-sa=go]','#mailwrap :is([data-m=pull],[data-m=login]),#meetwrap :is([data-m=hear],[data-m=sum]),[data-a=gcal]','#cform .btn.pri',
+  ':is(#rbar,#gkbar) :is([data-r=ai],[data-r=ana]),:is(#rwords,#gkw) :is([data-w=re],[data-w=ai])','#vadd .btn,#vocwrap :is([data-v=fill],[data-v=more],[data-rg=make]),[data-sa=go]','#mailwrap :is([data-m=pull],[data-m=login]),#meetwrap :is([data-m=hear],[data-m=sum]),[data-a=gcal]','#cform .btn.pri',
   ...(ART?['#nclaude,#pcday,#pcweek,#iclaude,[data-x=cl],#clform .btn,#nretry']:[])].join();
 const NETCO=['[data-net]:not(.btn,.pill,.lk)','[data-say],[data-pic]','[data-tool=wand],#rask','nav :is([data-p=mail],[data-p=ask]),#nsheet :is([data-to=mail],[data-to=ask])','#stabs [data-st=clips]'].join();
 const netAI=ART?'Claude':'Gemini',NETL=[

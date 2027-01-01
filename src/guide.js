@@ -85,7 +85,7 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['themsach','Thêm sách PDF, EPUB','Bấm PDF, EPUB rồi chọn file trong máy.','Ghi chú, tab Sách.','tải sách ebook','side:books','#addbook'],
   ['danbai','Dán bài viết để đọc','Chép bài trên web rồi bấm Dán bài, bài hiện như một cuốn sách.','Ghi chú, tab Sách.','báo web article','side:books','#addart'],
   ['docsach','Vừa đọc vừa ghi','Bấm Kèm ghi chú để mở giấy bên cạnh sách.','Trên đầu sách.','chia đôi hai bên split','rd','#addnote'],
-  ['todich','Tô màu và dịch','Bôi một từ hoặc một câu, rồi chọn màu để tô hoặc bấm Dịch.','Bảng nhỏ hiện ra khi bôi chữ.','highlight dạ quang nghĩa','rd',''],
+  ['todich','Tô màu và dịch','Nhấn giữ một từ, kéo để lấy cả câu, rồi chọn màu để tô hoặc bấm Dịch.','Khi đọc sách, lướt thẻ, và ở mẩu sách trong Bảng tin, Đọc 1 phút, Mình có 3 phút.','highlight dạ quang nghĩa','rd',''],
   ['ghichungan','Ghi chú ngắn trong sách','Bôi chữ rồi bấm Ghi chú ngắn để viết vài lời ngay chỗ đó.','Bảng nhỏ hiện ra khi bôi chữ.','comment lề','rd',''],
   ['mucluc2','Mục lục sách','Bấm hình danh sách để nhảy tới chương; cũng ở đây có tóm tắt, dấu trang, ghi chú, từ đã tra.','Trên đầu sách.','chương tóm tắt chapter','rd','#rtoc'],
   ['danhdau','Đánh dấu trang','Bấm hình dải ruy băng để nhớ trang này, xem lại trong mục Dấu trang.','Trên đầu sách.','bookmark dấu trang','rd','#rmark'],

@@ -5,31 +5,37 @@ const allWords=()=>(RD.open?.words||[]).filter(x=>!x.del),pageWords=()=>allWords
 const oneWord=t=>/^\p{L}[\p{L}\p{M}'’-]+$/u.test(t);
 // Người lạ đăng nhập vào trang này bị Firestore từ chối (denied), nên cũng không dùng được lượt Gemini của chủ app
 const canAI=()=>ART?CL.sample!==null:!!(FIREBASE?.recaptcha&&window.FB?.ai&&Y.user&&Y.state!=='denied'),canLocal=()=>'Translator' in self;
-const saveWord=x=>{x.u=Math.max(Date.now(),(x.u||0)+1);save('docs',RD.open)};
+const saveWord=(x,d=RD.open)=>{x.u=Math.max(Date.now(),(x.u||0)+1);save('docs',d)};
 let wordsLate=false;
+function wordLi(x,on,mini){ // một từ đã tra; mini: khung nhỏ ngoài trang sách (src/hold.js)
+  const ic=(a,i,t)=>`<button class="ib" data-w="${a}" title="${t}" aria-label="${t}">${icn(i)}</button>`,st=LOOK.get(x.id),busy=st==='busy',msg=busy?'Đang dịch…':st;return `<li data-id="${esc(x.id)}"${on?' class="on"':''}><div class="rw"><button data-w="go">${esc(x.w)}</button>${on?`${x.p||x.k?`<small>${esc([x.p,x.k].filter(Boolean).join(' · '))}</small>`:''}`:`<button class="wm" data-w="open" aria-expanded="false">${esc(x.m||msg||'Chạm để ghi nghĩa')}</button><button class="ib wx" data-w="del" title="Xoá từ này" aria-label="Xoá ${esc(x.w.slice(0,60))}">×</button>`}</div>${on?`<div class="wd"><textarea rows="1" data-w="${esc(x.id)}" placeholder="Gõ nghĩa vào đây" aria-label="Nghĩa của ${esc(x.w.slice(0,60))}">${esc(x.m||'')}</textarea>${msg?`<p role="status">${esc(msg)}</p>`:''}${x.c?`<p>${esc(x.c)}</p>`:''}<div class="ra">${!x.m&&!busy&&(canAI()||canLocal())?'<button class="pill" data-w="re">Dịch</button>':''}<button class="pill" data-w="ai" title="${ART?'Hỏi Claude':'Mở Google AI Mode'}">${ART?'Hỏi Claude':'Hỏi AI'}</button>${mini?'':ic('note','note','Chép sang ghi chú')}${x.w.length>60?'':vHas(x.w)?'<small>Đã có trong sổ từ</small>':'<button class="pill" data-w="voc">Thêm vào sổ từ</button>'}<button class="pill" data-w="del">Xoá</button><button class="pill" data-w="open" aria-expanded="true">${mini?'Đóng':'Thu lại'}</button></div></div>`:''}</li>`
+}
 function renderWords(){
   const e=$('#rwords'),d=RD.open,l=d&&d.type!=='clip'?pageWords():[];
   if(e.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA'&&l.some(x=>x.id===document.activeElement.dataset.w)){wordsLate=true;return} // đang gõ nghĩa thì đợi gõ xong
   wordsLate=false;e.hidden=!l.length;const m=l.length?textMap():null;lnPaint(m);
   paintHl('doc-w',m?l.filter(x=>oneWord(x.w)).map(x=>spot(m,x.w,x.at)).filter(Boolean).map(f=>m.range(...f)).filter(Boolean):[]);if(!l.length){e.textContent='';return}
   // Khung thấp (điện thoại): chỉ hiện từ vừa tra, bấm số từ để xem hết. Mỗi từ một dòng, chạm vào nghĩa mới mở phần sửa và các nút.
-  const y=e.scrollTop,ic=(a,i,t)=>`<button class="ib" data-w="${a}" title="${t}" aria-label="${t}">${icn(i)}</button>`,low=$('#src').clientHeight<560,all=RD.wall??!low,open=l.find(x=>x.id===RD.wopen),show=all?l:[open||l.find(x=>x.id===RD.wnew)||l.at(-1)];
+  const y=e.scrollTop,low=$('#src').clientHeight<560,all=RD.wall??!low,open=l.find(x=>x.id===RD.wopen),show=all?l:[open||l.find(x=>x.id===RD.wnew)||l.at(-1)];
   e.classList.toggle('low',low);
-  e.innerHTML=`<ol>${show.map(x=>{const st=LOOK.get(x.id),on=x===open,busy=st==='busy',msg=busy?'Đang dịch…':st;return `<li data-id="${esc(x.id)}"${on?' class="on"':''}><div class="rw"><button data-w="go">${esc(x.w)}</button>${on?`${x.p||x.k?`<small>${esc([x.p,x.k].filter(Boolean).join(' · '))}</small>`:''}`:`<button class="wm" data-w="open" aria-expanded="false">${esc(x.m||msg||'Chạm để ghi nghĩa')}</button><button class="ib wx" data-w="del" title="Xoá từ này" aria-label="Xoá ${esc(x.w.slice(0,60))}">×</button>`}</div>${on?`<div class="wd"><textarea rows="1" data-w="${esc(x.id)}" placeholder="Gõ nghĩa vào đây" aria-label="Nghĩa của ${esc(x.w.slice(0,60))}">${esc(x.m||'')}</textarea>${msg?`<p role="status">${esc(msg)}</p>`:''}${x.c?`<p>${esc(x.c)}</p>`:''}<div class="ra">${!x.m&&!busy&&(canAI()||canLocal())?'<button class="pill" data-w="re">Dịch</button>':''}<button class="pill" data-w="ai" title="${ART?'Hỏi Claude':'Mở Google AI Mode'}">${ART?'Hỏi Claude':'Hỏi AI'}</button>${ic('note','note','Chép sang ghi chú')}${x.w.length>60?'':vHas(x.w)?'<small>Đã có trong sổ từ</small>':'<button class="pill" data-w="voc">Thêm vào sổ từ</button>'}<button class="pill" data-w="del">Xoá</button><button class="pill" data-w="open" aria-expanded="true">Thu lại</button></div></div>`:''}</li>`}).join('')}</ol>${l.length>1?`<button id="rwfold" data-w="fold" aria-expanded="${all}" aria-label="${all?'Thu gọn các từ đã tra':`Xem cả ${l.length} từ đã tra ở trang này`}">${l.length} từ</button>`:''}`;e.scrollTop=y;
+  e.innerHTML=`<ol>${show.map(x=>wordLi(x,x===open)).join('')}</ol>${l.length>1?`<button id="rwfold" data-w="fold" aria-expanded="${all}" aria-label="${all?'Thu gọn các từ đã tra':`Xem cả ${l.length} từ đã tra ở trang này`}">${l.length} từ</button>`:''}`;e.scrollTop=y;
 }
 function dropWords(id,ids){ // xoá từ đã tra khỏi sách, hoàn tác được; sổ từ để ôn không đổi
-  const flip=v=>{const d=D.docs.get(id);if(!d)return;let n=0;for(const x of d.words||[])if(ids.includes(x.id)&&!x.del===!!v){if(v)x.del=1;else delete x.del;x.u=Math.max(Date.now(),(x.u||0)+1);n++}if(n)save('docs',d);if(RD.open?.id===id){renderWords();if(!$('#rpanel').hidden)panel()}vocChanged()};
+  const flip=v=>{const d=D.docs.get(id);if(!d)return;let n=0;for(const x of d.words||[])if(ids.includes(x.id)&&!x.del===!!v){if(v)x.del=1;else delete x.del;x.u=Math.max(Date.now(),(x.u||0)+1);n++}if(n)save('docs',d);if(RD.open?.id===id){renderWords();if(!$('#rpanel').hidden)panel()}gkDraw();gkPaint();vocChanged()};
   const one=D.docs.get(id)?.words?.find(x=>x.id===ids[0]);sure(ids.length>1?`${ids.length} từ khỏi sách`:`${cutName(one?.w)} khỏi sách`,'Từ đã có trong sổ để ôn vẫn giữ nguyên.',()=>{flip(1);toast(ids.length>1?`Đã xoá ${ids.length} từ khỏi sách.`:`Đã xoá "${(one?.w||'').slice(0,40)}" khỏi sách.`,()=>flip(0))});
+}
+function wordPut(d,i,t,s,at){ // ghi từ hoặc đoạn t ở phần i vào sách rồi dịch; đã có thì dùng lại
+  let x=(d.words||[]).find(x=>!x.del&&x.i===i&&x.w.toLowerCase()===t.toLowerCase()&&(x.s===s||!oneWord(t)));
+  if(!x){x={id:uid(),i,w:t,s:oneWord(t)||t.length<s.length?s:'',at};d.words=[...(d.words||[]),x];saveWord(x,d);translate(x,d)}else if(!x.m&&LOOK.get(x.id)!=='busy')translate(x,d);return x;
 }
 function addWord(k){
   const d=RD.open,t=tidy(k.m.t.slice(k.a,k.z)).slice(0,1500);if(!d||!t)return;const [a,z]=sentence(k.m,k.a),s=tidy(k.m.t.slice(a,z));
-  let x=pageWords().find(x=>x.w.toLowerCase()===t.toLowerCase()&&(x.s===s||!oneWord(t)));
-  if(!x){x={id:uid(),i:RD.i,w:t,s:oneWord(t)||t.length<s.length?s:'',at:k.a};d.words=[...(d.words||[]),x];saveWord(x);translate(x)}else if(!x.m&&LOOK.get(x.id)!=='busy')translate(x);RD.wnew=x.id;if(RD.wopen!==x.id)RD.wopen=null;
+  const x=wordPut(d,RD.i,t,s,k.a);RD.wnew=x.id;if(RD.wopen!==x.id)RD.wopen=null;
   renderWords();const li=[...document.querySelectorAll('#rwords li')].find(e=>e.dataset.id===x.id);if(li)li.scrollIntoView({block:'nearest'});
   const sc=$('#rscroll'),r=k.g?.getBoundingClientRect(),q=sc.getBoundingClientRect();if(r&&r.bottom>q.bottom-16)sc.scrollTop+=r.bottom-q.bottom+40; // từ ở sát đáy: kéo lên khỏi bảng từ
 }
-async function translate(x){
-  const d=RD.open,done=st=>{if(st)LOOK.set(x.id,st);else LOOK.delete(x.id);if(RD.open?.id===d.id)renderWords()},put=v=>{const y=D.docs.get(d.id)?.words?.find(w=>w.id===x.id);if(!y||y.del)return;for(const k of ['m','p','k','c'])if(typeof v[k]==='string'&&v[k].trim()&&!(k==='m'&&y.m))y[k]=v[k].trim().slice(0,2000);y.u=Math.max(Date.now(),(y.u||0)+1);save('docs',D.docs.get(d.id))};
+async function translate(x,d=RD.open){
+  const done=st=>{if(st)LOOK.set(x.id,st);else LOOK.delete(x.id);if(RD.open?.id===d.id)renderWords();gkDraw()},put=v=>{const y=D.docs.get(d.id)?.words?.find(w=>w.id===x.id);if(!y||y.del)return;for(const k of ['m','p','k','c'])if(typeof v[k]==='string'&&v[k].trim()&&!(k==='m'&&y.m))y[k]=v[k].trim().slice(0,2000);y.u=Math.max(Date.now(),(y.u||0)+1);save('docs',D.docs.get(d.id))};
   if(!canAI()&&!canLocal())return done(ART?claudeErr():Y.state==='denied'?'Tài khoản này chưa có quyền đồng bộ nên chưa dịch được. Bạn gõ nghĩa, hoặc bấm Hỏi AI.':!FIREBASE?.recaptcha||Y.user||!syncOn?'':'Bạn đăng nhập ở nút hình đám mây để app tự dịch.');
   const wait=!canAI()?localTranslate(x,done):null; // gọi ngay trong lúc chạm, vì Chrome chỉ cho tải gói dịch khi đó
   LOOK.set(x.id,'busy');
@@ -43,7 +49,7 @@ async function aiTranslate(x,d){
 let trP=null;
 const localReady=say=>trP||=Translator.create({sourceLanguage:'en',targetLanguage:'vi',monitor(m){m.addEventListener('downloadprogress',e=>{if(e.loaded<1)say?.(`Đang tải gói dịch của Chrome: ${Math.round(e.loaded*100)}%`)})}}).catch(e=>{trP=null;throw e});
 async function localTranslate(x,say){const t=await localReady(say);const m=await t.translate(x.w);return {m,c:x.s&&x.s!==x.w?await t.translate(x.s):''}} // dịch sẵn có của Chrome: không cần mạng, nhưng từ được dịch rời khỏi câu
-function askWord(x){const d=RD.open,src=d.t?` (trích từ "${d.t.slice(0,90)}")`:'',w=x.w;
+function askWord(x,d=RD.open){const src=d.t?` (trích từ "${d.t.slice(0,90)}")`:'',w=x.w;
   askAI(x.s&&w.split(' ').length<=6?`Dịch sang tiếng Việt theo đúng ngữ cảnh: "${w}" trong câu "${x.s}"${src}. Cho mình: nghĩa của "${w}" trong câu này, loại từ, phiên âm, rồi dịch cả câu.`:`Dịch đoạn này sang tiếng Việt tự nhiên, đúng ngữ cảnh${src}: "${w}"`)}
 function initWords(){
   const e=$('#rwords');
