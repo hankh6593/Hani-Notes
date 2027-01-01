@@ -112,7 +112,7 @@ function onField(e){
   const el=e.target,w=viewOf(el),p=w&&dataOf(w);if(!el.dataset.k||!p)return;if(e.inputType||e.isTrusted)richSync(el,e.inputType);if(!el._c)eqRich(el);if(!e.isTrusted||!el._c)richBar();const v=el.value,fs=el.fs;if(v)p.f[el.dataset.k]=v;else delete p.f[el.dataset.k];
   if(fs)(p.fs||={})[el.dataset.k]=fs;else if(p.fs){delete p.fs[el.dataset.k];if(!Object.keys(p.fs).length)delete p.fs}
   if(el._f.kind==='cell')fit(el);else if(usedH(el)>el._f.h+4&&Date.now()-fullWarn>20000){fullWarn=Date.now();toast('Đã hết dòng trên trang. Kéo xuống cuối và bấm "Thêm trang" để viết tiếp.')}
-  save('notes',N.note);if(['title','word','project','customer'].includes(el.dataset.k)){$('#nname').placeholder=plainName(N.note);sideSoon()}
+  save('notes',N.note);tkEdit(el);if(['title','word','project','customer'].includes(el.dataset.k)){$('#nname').placeholder=plainName(N.note);sideSoon()}
 }
 function fieldKey(e){
   const f=e.target._f;if(!f||f.kind!=='cell'||e.isComposing)return;
@@ -143,7 +143,7 @@ function pageAct(a,i,yes){
   if(a==='go'){$('#gdlg').close();N.page=i;N.at=null;return renderPage()}
   N.board.unsel();
   if(a==='left'||a==='right'){const [p]=n.pages.splice(i,1);n.pages.splice(i+(a==='left'?-1:1),0,p)}
-  if(a==='dup'){const p=structuredClone(n.pages[i]),k=D.ink.get(p.id);p.id=uid();n.pages.splice(i+1,0,p);if(k)save('ink',{id:p.id,note:n.id,s:structuredClone(k.s).map(fresh),...(k.hw?{hw:{...k.hw}}:{})})}
+  if(a==='dup'){const p=structuredClone(n.pages[i]),k=D.ink.get(p.id);p.id=uid();tkDup(p);n.pages.splice(i+1,0,p);if(k)save('ink',{id:p.id,note:n.id,s:structuredClone(k.s).map(fresh),...(k.hw?{hw:{...k.hw}}:{})})}
   if(a==='trash'){const [p]=n.pages.splice(i,1);toast(`Đã xoá trang ${i+1}`,()=>{n.pages.splice(Math.min(i,n.pages.length),0,p);save('notes',n);if(N.note===n)renderPage();if($('#gdlg').open)pageGrid()})}
   back();pageGrid();
 }
