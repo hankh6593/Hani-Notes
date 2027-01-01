@@ -61,11 +61,12 @@ function askMeets(){
 function askMore(){
   const out=[],at=s=>day(s).getTime(),add=o=>{for(const x of cutText(o.x))out.push({k:'more',...o,x})};
   for(const t of live('tasks')){if(t.rid)continue;const c=t.c||t.u,p=t.plan&&D.plans.get(t.plan),a=t.date?at(t.date):t.due?at(t.due):c;
-    add({id:t.id,g:'task',t:t.t,w:t.ev?'Sự kiện':'Việc',a:Math.min(a,t.doneAt||a),z:Math.max(a,t.doneAt||a),d:[t.date&&'ngày '+vdate(at(t.date)),t.due&&'hạn '+vdate(at(t.due)),t.ev?'':t.done?'đã xong'+(t.doneAt?' '+vdate(t.doneAt):''):'chưa xong'].filter(Boolean).join(', '),x:[t.t,p&&!p.del?'Dự án: '+p.n:'',t.note||'',...(t.subs||[]).map(s=>'- '+s.t)].filter(Boolean).join('\n')})}
+    add({id:t.id,g:'task',t:t.t,w:t.ev?'Sự kiện':'Việc',a:Math.min(a,t.doneAt||a),z:Math.max(a,t.doneAt||a),d:[t.date&&'ngày '+vdate(at(t.date)),t.due&&'hạn '+vdate(at(t.due)),wtOn(t)&&`đang chờ ${t.wait.w} trả lời từ ngày ${vdate(at(t.wait.d))}`,t.ev?'':t.done?'đã xong'+(t.doneAt?' '+vdate(t.doneAt):''):'chưa xong'].filter(Boolean).join(', '),x:[t.t,p&&!p.del?'Dự án: '+p.n:'',t.note||'',...(t.subs||[]).map(s=>'- '+s.t)].filter(Boolean).join('\n')})}
   for(const r of live('days')){const one=(g,t,w,x,a=r.c)=>x&&x.trim()&&add({id:r.id,g,t,w,x,a,z:a,d:vdate(a)});
     if(r.cap?.x)one('cap',capLine(r.cap).slice(0,80)||'Ghi nhanh','Ghi nhanh',r.cap.x);
     if(r.note&&okDate(r.id))one('day',`Ghi lại ngày ${vdate(at(r.id))}`,'Tổng kết ngày',r.note,at(r.id));
     if(r.imp)one('imp',r.imp.t,'Thành tích',[r.imp.t,...IFS.map(([k,n])=>r.imp[k]?`${n}: ${r.imp[k]}`:'')].filter(Boolean).join('\n'),at(r.imp.date));
+    if(r.cd){const x=cdInfo(r);one('cd',r.cd.t,'Ngày quan trọng',`${r.cd.t}\n${CDK.find(k=>k[0]===r.cd.k)[1]}, ngày ${vdate(at(r.cd.d))}${r.cd.y?`, lặp hằng năm, lần tới ${vdate(at(x.at))}`:''}, ${cdSay(x.n)}`,at(x.at))}
     if(r.lk)one('link',r.lk.t,'Link'+(r.lk.k?`, nhóm ${r.lk.k}`:''),[r.lk.t,r.lk.n,r.lk.u].filter(Boolean).join('\n'));
     if(r.pi?.t&&'tql'.includes(r.pi.k)&&D.days.get(r.pi.b)?.bd&&!D.days.get(r.pi.b).del)one('pin',r.pi.t.trim().split('\n')[0].slice(0,80)||'Giấy ghi',`Bảng ghim "${D.days.get(r.pi.b).bd.n}"`,[r.pi.t,r.pi.s,r.pi.u].filter(Boolean).join('\n'));
     if(r.kn)one('kn',r.kn.t,'Knowledge'+(r.kn.g?`, ${r.kn.g}`:''),[r.kn.t,r.kn.x].filter(Boolean).join('\n'))}
@@ -159,7 +160,7 @@ async function askOpen(c){
   if(c.k==='book'){const d=D.docs.get(c.id);if(!d||d.del)return gone();show('note');if(RD.open!==d)await openDoc(d.id,false,true);if(RD.open===d&&(RD.doc||RD.ep))goTo(c.i,{q:c.q,at:c.at,find:c.find});return}
   if(c.g==='task'){const t=D.tasks.get(c.id);return !t||t.del?gone():editTask(t)}
   const r=D.days.get(c.id);if(!r||r.del)return gone();
-  if(c.g==='pin')return pnGo(r.id);if(c.g==='cap')return openCap({edit:r});if(c.g==='imp')return editImp(r);
+  if(c.g==='pin')return pnGo(r.id);if(c.g==='cap')return openCap({edit:r});if(c.g==='imp')return editImp(r);if(c.g==='cd')return cdEdit(r);
   if(c.g==='kn'){KN.sec='other';KN.q='';KN.g=null;KN.ed=null;KN.open.add(r.id);return show('voc')}
 }
 /* ---- Màn hình ---- */

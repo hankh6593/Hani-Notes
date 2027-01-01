@@ -11,7 +11,7 @@ const areaName=a=>AREAS.find(x=>x[0]===a)?.[1]||'Khác',enName=e=>ENS.find(x=>x[
 const rec=id=>{const r=D.days.get(id);return r&&!r.del?r:{id,foc:[],top:[]}};
 const cfgOf=()=>({ws:480,we:1320,lu:1,...rec('cfg').cfg});
 const nowMin=()=>{const d=new Date;return d.getHours()*60+d.getMinutes()},up15=m=>Math.ceil(m/15)*15;
-const openT=()=>live('tasks').filter(t=>!t.done&&!t.ev),timed=d=>live('tasks').filter(t=>t.date===d&&t.start!=null);
+const openT=()=>live('tasks').filter(t=>!t.done&&!t.ev&&!wtOn(t)),timed=d=>live('tasks').filter(t=>t.date===d&&t.start!=null);
 const wasDelayed=t=>{t.delays=(t.delays||0)+1;t.dl=[...(t.dl||[]),today()].slice(-60)}; // để tổng kết tuần biết việc nào bị trì hoãn
 
 function score(t,T=today()){

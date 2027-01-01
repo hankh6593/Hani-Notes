@@ -1,0 +1,7 @@
+/* Đang chờ người khác (src/wait.js) */
+#dwask{margin-top:16px;border-radius:26px;background:var(--tip);color:var(--tipt);padding:14px 22px}#dwask h2{font-size:18px;margin:0 0 2px}#dwask ul,#dwait ul{list-style:none;margin:0;padding:0}
+#dwask li{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;padding:6px 0}#dwask li+li{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}#dwask li>button{flex:1 1 260px;min-width:0;min-height:48px;text-align:left}#dwask li>div{display:flex;gap:8px;flex-wrap:wrap}#dwask .btn{background:var(--card);color:var(--ink)}
+#dwask strong,#dwait strong{display:block;font-weight:800;line-height:1.3;overflow-wrap:anywhere}#dwask small,#dwait small{display:block;font-size:14px;overflow-wrap:anywhere}#dwait small{color:var(--mute)}
+#dwait li{display:flex;gap:10px;align-items:center;min-height:54px}#dwait li+li{border-top:1px solid var(--line)}#dwait li>button:not(.ck):not(.st){flex:1;min-width:0;text-align:left;padding:7px 0}#dwait .st{background:var(--field)}
+.pill.wtp input{border:0;background:none;outline:0;width:150px;height:34px;padding:0;font-size:14px;color:var(--ink)}
+@media(max-width:760px){#dwask{padding:12px 18px}#dwask li>div{width:100%}#dwask .btn{flex:1}#dwait{order:0}}

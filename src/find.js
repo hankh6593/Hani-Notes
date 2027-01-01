@@ -57,7 +57,7 @@ function fdFind(q){
   const G=(id,name,ic,l)=>{const r=[];for(const x of l){const t=foldS(x.t),b=t+' '+foldS(x.x||'');if(!toks.every(k=>b.includes(k)))continue;x.sc=toks.filter(k=>t.includes(k)).length*4+(t.startsWith(toks[0])?3:0)-(x.low||0);r.push(x)}if(r.length)out.push({id,name,ic,l:r.sort((a,b)=>b.sc-a.sc||(b.u||0)-(a.u||0))})},line=x=>x.x&&x.x.split('\n').find(s=>{const f=foldS(s);return toks.some(k=>f.includes(k))})||'';
   G('page','Trang','grid',navAll().map(b=>({t:navName(b),go:()=>show(b.dataset.p)})).concat({t:'Máy tính',s:'Mở cạnh ghi chú',x:'calculator',go:()=>{show('note');openCalc()}}));
   const near=new Map;for(const t of live('tasks'))if(t.rid&&!t.done&&!(near.get(t.rid)?.rd<=t.rd))near.set(t.rid,t); // việc lặp lại chỉ hiện lượt gần nhất
-  G('task','Việc và lịch','check',live('tasks').filter(t=>!t.rid||near.get(t.rid)===t).map(t=>({t:t.t,x:[t.note,...(t.subs||[]).map(s=>s.t)].filter(Boolean).join('\n'),s:[t.date?rel(t.date)+(t.start!=null?' '+hm(t.start):''):'',t.due?'hạn '+rel(t.due):'',t.done?'đã xong':''].filter(Boolean).join(', '),low:t.done?3:0,u:t.date?day(t.date).getTime():t.c,go:()=>editTask(D.tasks.get(t.id))})));
+  G('task','Việc và lịch','check',live('tasks').filter(t=>!t.rid||near.get(t.rid)===t).map(t=>({t:t.t,x:[t.note,wtOn(t)?'chờ '+t.wait.w:'',...(t.subs||[]).map(s=>s.t)].filter(Boolean).join('\n'),s:[t.date?rel(t.date)+(t.start!=null?' '+hm(t.start):''):'',t.due?'hạn '+rel(t.due):'',wtOn(t)?'chờ '+t.wait.w:'',t.done?'đã xong':''].filter(Boolean).join(', '),low:t.done?3:0,u:t.date?day(t.date).getTime():t.c,go:()=>editTask(D.tasks.get(t.id))})));
   G('plan','Dự án','plan',plans().map(p=>({t:p.n,u:p.c,go:()=>{PL.id=p.id;meta('plan',p.id);show('plan')}})));
   {const r=search(q);if(r?.res.length)out.push({id:'note',name:'Ghi chú','ic':'note',l:r.res.map(({n,hits:[h]})=>({t:plainName(n),x:h.s,s:[D.books.get(n.book)?.n,h.w].filter(Boolean).join(', '),go:()=>{show('note');openNote(n.id,h.p,h.k)}}))})}
   G('tag','Nhãn','tag',tgAll().map(x=>({t:'#'+x.t,s:`${x.c} ghi chú`,u:x.u,go:()=>{show('note');tgOpen(x.t)}})));
@@ -69,6 +69,7 @@ function fdFind(q){
   G('pin','Bảng ghim','pnboard',live('days').filter(r=>r.pi?.t&&!D.days.get(r.pi.b)?.del).map(r=>({t:r.pi.t.replace(/\s+/g,' ').slice(0,160),x:r.pi.t,s:D.days.get(r.pi.b)?.bd?.n||'',u:r.c,go:()=>pnGo(r.id)})));
   G('kn','Knowledge','star',kns().map(r=>({t:r.kn.t,x:r.kn.x||'',s:r.kn.g||'',u:r.c,go:()=>askOpen({g:'kn',id:r.id})})));
   G('cap','Ghi nhanh','bolt',live('days').filter(r=>r.cap?.x).map(r=>({t:capLine(r.cap).slice(0,120),x:r.cap.x,s:vdate(r.c),u:r.c,go:()=>openCap({edit:r})})));
+  G('cd','Ngày quan trọng','cal',cdAll().map(x=>({t:x.m.t,x:CDK.find(k=>k[0]===x.m.k)[1],s:`${cdSay(x.n)}, ${x.sub}`,u:x.r.c,low:x.n<0?3:0,go:()=>cdEdit(x.r)})));
   G('imp','Thành tích','star',live('days').filter(r=>r.imp).map(r=>({t:r.imp.t,x:IFS.map(([k])=>r.imp[k]||'').join('\n'),s:vdate(day(r.imp.date).getTime()),u:r.c,go:()=>editImp(r)})));
   {const l=gdFind(q).slice(0,20);if(l.length)out.push({id:'help',name:'Hướng dẫn',ic:'help',l:l.map(x=>({t:x.t,s:x.at,go:()=>gdOpen(x.id)}))})}
   for(const g of out)for(const x of g.l)if(g.id!=='note'&&g.id!=='page'){const l=line(x);x.h=l&&!toks.every(k=>foldS(x.t).includes(k))&&l!==x.s?l:''}else x.h=g.id==='note'&&x.x!==x.t?x.x:'';
