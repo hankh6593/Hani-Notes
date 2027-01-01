@@ -3,6 +3,7 @@
 //   nét bút {c,w,p,k?,ln?} với k: thiếu = bút máy, 'b' = bút bi, 'c' = thư pháp; ln = các đoạn thẳng (hình khối)
 //   nét viết trong lúc ghi âm có thêm a:[id bản ghi, giây] (audio.js)
 //   kết quả của phép tính viết tay là ô chữ có thêm eq (eq.js)
+//   nét thuộc tiêu đề viết tay có thêm h:[mã, cấp] (fold.js)
 //   biểu đồ {k:'g',id,y,n,u,d,c,w:0,p} (chart.js)
 //   dạ quang {c,w,p,hl:1}; ô chữ {k:'t',t,c,z,f?,w:0,p} với f là mã phông; ảnh {k:'i',src,w:0,p}; băng che {k:'m',id,c,w,p}; giấy lật {k:'l',…} (flap.js); bảng {k:'tb',…} (table.js)
 // Ảnh nằm ở bản ghi ink riêng {id:'img_…',note,s:[],d:'data:image/…'} để không làm nặng trang.
@@ -94,7 +95,7 @@ function Board(o){
   const layer=(s,sel)=>sel&&s.k!=='l'&&B.fl?top:isPic(s)?under:over; // có giấy lật thì thứ đang chọn nằm trên cùng, để kéo lên giấy còn nhìn thấy
   const B={zoom:1,sel:null,w:0,h:0,base,o,
     list:()=>D.ink.get(o.id())?.s||[],
-    put(s){const id=o.id(),r=D.ink.get(id)||{id,note:o.owner()};delete r.del;r.s=s;save('ink',r);if(o.note){handSoon();eqSoon()}},
+    put(s){const id=o.id(),r=D.ink.get(id)||{id,note:o.owner()};delete r.del;r.s=s;save('ink',r);if(o.note){handSoon();eqSoon();foInk()}},
     hist(){const id=o.id();if(!HIST.has(id))HIST.set(id,{u:[],r:[]});return HIST.get(id)},
     commit(add,del,j){if(!add.length&&!del.length)return;const out=new Set(del);const first=o.note&&!B.list().length;B.put([...B.list().filter(s=>!out.has(s)),...add]);if(first)srcInk(o.id(),N.note);{const z=o.fo?.();if(z&&add.some(s=>foOff(z,s)===null))o.foOpen()}const h=B.hist();h.u.push({a:add,d:del,...(j?{j:1}:{})});h.r=[];act=B},
     undo(re){B.unsel();const h=B.hist(),l=re?h.r:h.u;let x=l.pop();if(!x)return;for(;;){const out=new Set(re?x.d:x.a);B.put([...B.list().filter(s=>!out.has(s)),...(re?x.a:x.d)]);{const z=o.fo?.();if(z&&(re?x.a:x.d).some(s=>foOff(z,s)===null))o.foOpen()}(re?h.u:h.r).push(x);if(!(re?l.at(-1)?.j:x.j&&l.length))break;x=l.pop()}B.draw();toolbar()},
@@ -284,7 +285,7 @@ function toolbar(){
   const h=act?.o.id()?act.hist():{u:[],r:[]};$('#undo').disabled=!h.u.length;$('#redo').disabled=!h.r.length;
   const t=T.tool,sel=act?.sel;let x='';
   if(sel?.now.every(s=>s.k==='l'))x=dots(FSW,sel.now[0].c,'selc')+(sel.now.length===1?btn(OPEN.has(sel.now[0].id)?'Đậy lại':'Lật lên','flturn')+btn('Gõ chữ','fltype'):'')+btn('Nhân đôi','dup')+btn('Chép','copy')+btn('Xoá','del','bad');
-  else if(sel)x=(sel.now.every(s=>s.k==='i'||s.k==='g'&&s.y==='p')?'':dots(['#1b2140','#d42f2f','#2f5fd0','#12805c'],'','selc'))+(sel.now.some(isPic)?ico('minus','Thu nhỏ','sz-')+ico('plus','Phóng to','sz+'):'')+(sel.now.length===1&&sel.now[0].k==='tb'?btn('Gõ vào bảng','tbtype')+btn('+ Hàng','tbrow')+btn('+ Cột','tbcol'):sel.now.length===1&&sel.now[0].k==='g'?btn('Sửa số','gredit'):sel.now.some(s=>!s.hl&&(s.k==='t'||!isObj(s)))?btn('Thành biểu đồ','tochart'):'')+(act.o.note&&sel.now.every(flFree)?btn('Giấu dưới giấy lật','flwrap'):'')+btn('Nhân đôi','dup')+btn('Chép','copy')+btn('Xoá','del','bad');
+  else if(sel)x=(sel.now.every(s=>s.k==='i'||s.k==='g'&&s.y==='p')?'':dots(['#1b2140','#d42f2f','#2f5fd0','#12805c'],'','selc'))+(sel.now.some(isPic)?ico('minus','Thu nhỏ','sz-')+ico('plus','Phóng to','sz+'):'')+(sel.now.length===1&&sel.now[0].k==='tb'?btn('Gõ vào bảng','tbtype')+btn('+ Hàng','tbrow')+btn('+ Cột','tbcol'):sel.now.length===1&&sel.now[0].k==='g'?btn('Sửa số','gredit'):sel.now.some(s=>!s.hl&&(s.k==='t'||!isObj(s)))?btn('Thành biểu đồ','tochart'):'')+(act.o.note&&sel.now.every(foMarkable)?'<span class="tip">Tiêu đề</span>'+seg([[1,'1'],[2,'2'],[3,'3']],foLv(sel.now),'hhl'):'')+(act.o.note&&sel.now.every(flFree)?btn('Giấu dưới giấy lật','flwrap'):'')+btn('Nhân đôi','dup')+btn('Chép','copy')+btn('Xoá','del','bad');
   else if(t==='pen'||t==='hl'){const hl=t==='hl',l=hl?T.hls:T.pens,i=hl?T.hi:T.pi;x=`<span class="pens">${l.map((q,j)=>`<button data-o="pen" data-v="${j}" aria-pressed="${i===j}" aria-label="${hl?'Dạ quang':'Bút'} ${j+1}" title="Bấm lần nữa để đổi cỡ nét và kiểu bút">${penSvg(q,hl)}</button>`).join('')}</span>${dots(hl?HSW.slice(0,6):SWQ,l[i].c,'penc')}${ico('plus',hl?'Thêm dạ quang':'Thêm bút','newpen')}${hl?ico('straight','Luôn kẻ thẳng','straight',T.straight):''}`}
   else if(t==='eraser')x=seg([[false,'Cả nét'],[true,'Từng phần']],T.erPart,'erpart')+seg([[6,'Nhỏ'],[11,'Vừa'],[24,'To']],T.erW,'erw')+btn('Xoá hết trang','clear','bad');
   else if(t==='lasso')x=T.clip?btn('Dán','paste'):'<span class="tip">Khoanh quanh nét muốn chọn, hoặc chạm vào nó</span>';
@@ -385,12 +386,12 @@ function doOpt(b){
     case 'tfont':{const k=Object.keys(FN);T.textF=k[(k.indexOf(T.textF)+1)%k.length];B?.style(0,0,T.textF);break}case 'textc':T.textC=v;B?.style(v);break;case 'tz-':case 'tz+':T.textZ=Math.max(12,Math.min(90,T.textZ+(a==='tz+'?4:-4)));B?.style(0,T.textZ);break;
     case 'clear':{const l=B.list();if(l.length)sure('hết nét trên trang này','',()=>{B.commit([],[...l]);B.draw();toast('Đã xoá nét trên trang này',()=>B.undo())});break}
     case 'chartnew':grOpen({b:B});return;case 'gredit':grEdit(B,B.sel.now[0]);return;case 'tochart':grFromSel(B);return;
-    case 'selc':B.recolor(v);return;case 'sz-':case 'sz+':B.scale(a==='sz+'?1.2:1/1.2);return;case 'del':B.erase();return;
+    case 'hhl':foMark(B,+v);return;case 'selc':B.recolor(v);return;case 'sz-':case 'sz+':B.scale(a==='sz+'?1.2:1/1.2);return;case 'del':B.erase();return;
     case 'tbtype':{const t=B.sel.now[0];B.unsel();if(B.o.note)setMode('type');B.table(t.id,0,0);return}case 'tbrow':case 'tbcol':{B.settle();const t=B.sel.now[0],x=B.sel;B.sel=null;const n=(a==='tbrow'?tbAddRow:tbAddCol)(B,t);B.sel=n?null:x;if(n)B.select([n]);return}
     case 'flturn':flTurn(B,B.sel.now[0]);return;case 'fltype':B.flap(B.sel.now[0]);return;case 'flwrap':flWrap(B);return;
     case 'copy':T.clip=structuredClone(B.sel.now);B.unsel();inkOpts=true;toast('Đã chép. Mở trang muốn dán, chọn công cụ khoanh rồi bấm Dán.');break;
-    case 'dup':{const l=B.sel.now.map(s=>fresh(map(s,1,0,0,24,24)));B.unsel();B.add(l);return}
-    case 'paste':{const [x,y]=B.center(),[p,q,r,s]=bounds(T.clip);B.add(T.clip.map(z=>fresh(map(z,1,0,0,x-(p+r)/2,y-(q+s)/2))));return}
+    case 'dup':{const l=foFresh(B.sel.now.map(s=>map(s,1,0,0,24,24)));B.unsel();B.add(l);return}
+    case 'paste':{const [x,y]=B.center(),[p,q,r,s]=bounds(T.clip);B.add(foFresh(T.clip.map(z=>map(z,1,0,0,x-(p+r)/2,y-(q+s)/2))));return}
   }
   saveT();toolbar();
 }

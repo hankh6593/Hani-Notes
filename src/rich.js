@@ -239,7 +239,7 @@ function styPut(ks){ // chỉ lưu phần khác mặc định
   const r=rec('kieu'),o={};ks.forEach((y,h)=>{const x={...y};if(x.f==='be')delete x.f;if(x.c===RCOL[0])delete x.c;if(h&&x.b)delete x.b;for(const k of h?['i']:['b','i'])if(!x[k])delete x[k];if(Object.keys(x).length)o[h]=x});r.ks=o;save('days',r);richStyled();
 }
 function richStyled(){ // vẽ lại các ô đang mở sau khi kiểu đổi, ở máy này hoặc máy khác
-  for(const v of N.views)for(const e of v.fields.children){if(e.tagName!=='RICH-BOX'||e._c)continue;const s=e===document.activeElement&&e.sel();if(s)e.show(e.lines,...s);else e.show(e.lines);if(e.cell)fit(e)}richBar();
+  for(const v of N.views)for(const e of v.fields.children){if(e.tagName!=='RICH-BOX'||e._c)continue;const s=e===document.activeElement&&e.sel();if(s)e.show(e.lines,...s);else e.show(e.lines);if(e.cell)fit(e)}richBar();foFonts();
 }
 function initSty(){
   document.body.insertAdjacentHTML('beforeend','<dialog id="stydlg" aria-labelledby="styh"><h2 id="styh">Sửa kiểu chữ</h2><p class="hint">Chữ đang dùng kiểu này sẽ đổi theo, ở mọi ghi chú.</p><div id="stybox"></div><div class="acts"><button type="button" class="btn" id="styno">Thôi</button><button type="button" class="btn pri" id="styok">Lưu</button></div></dialog>');

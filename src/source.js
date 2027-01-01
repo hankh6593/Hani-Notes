@@ -28,7 +28,7 @@ function srcInk(id,n){const p=n?.pages?.find(p=>p.id===id);if(!p||p.tight)return
 const noteHasSrc=n=>!!n&&!isMind(n)&&n.pages.some(p=>Object.values(p.f).some(v=>typeof v==='string'&&(v.includes(')')||v.includes(':'))&&v.split('\n').some(srcIn)));
 let srcT;const srcSoon=()=>{clearTimeout(srcT);srcT=setTimeout(srcBtn,300)};
 function srcBtn(){const b=$('#srcb'),l=SR.on?'Ẩn nguồn (tên, số trang, thời gian)':'Hiện nguồn (tên, số trang, thời gian)';b.hidden=!noteHasSrc(N.note);b.title=l;b.setAttribute('aria-label',l);b.setAttribute('aria-pressed',SR.on)}
-function srcAll(on){SR.on=on;try{localStorage.setItem('nguon',on?'1':'0')}catch{}srcShut();for(const v of N.views){const p=dataOf(v);if(p)srcPage(v.fields,p)}srcBtn();toast(on?'Đang hiện hết tên, số trang và thời gian.':'Đã thu gọn. Chạm dấu đầu dòng để xem nguồn của dòng đó.')}
+function srcAll(on){SR.on=on;try{localStorage.setItem('nguon',on?'1':'0')}catch{}srcShut();for(const v of N.views){const p=dataOf(v);if(p)srcPage(v.fields,p)}foFonts();srcBtn();toast(on?'Đang hiện hết tên, số trang và thời gian.':'Đã thu gọn. Chạm dấu đầu dòng để xem nguồn của dòng đó.')}
 /* Dấu đầu dòng để chạm. Trang ở chế độ Viết tay có canvas che bên trên, nên tìm theo vị trí thay vì theo phần tử */
 function srcHit(x,y,wide){
   const v=N.views.find(v=>v.built&&v.on&&(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)(v.page.getBoundingClientRect()));if(!v)return null;const w=wide?20:10;let best=null,bd=1e9;

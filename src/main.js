@@ -36,7 +36,7 @@ onRemote=got=>{ // dữ liệu đổi từ tab khác hoặc máy khác
   if(!N.note||got.some(g=>g[1]===N.note.id)){
     renderPage(); // giữ nguyên chỗ cuộn và ô đang gõ
     for(const v of N.views)if(inks.includes(v.id))v.board.draw();
-  }else{const l=N.views.filter(v=>inks.includes(v.id));l.forEach(v=>v.board.draw());if(l.length)toolbar()}
+  }else{const l=N.views.filter(v=>inks.includes(v.id));l.forEach(v=>v.board.draw());if(l.length)toolbar();foInk()}
 };
 async function backupInfo(){const t=await meta('backup');$('#binfo').textContent=t?`Lần sao lưu gần nhất: ${new Date(t).toLocaleString('vi-VN')}.`:'Bạn chưa sao lưu lần nào.';
   $('#bopen').classList.toggle('need',(live('tasks').length+live('notes').length)>3&&(!t||Date.now()-t>7*864e5))}
