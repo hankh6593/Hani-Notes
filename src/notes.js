@@ -18,7 +18,7 @@ function mark(s,toks){
 function search(q){
   const toks=[...new Set(foldS(q).split(/\s+/).filter(Boolean))];if(!toks.length)return null;const res=[];
   for(const n of live('notes')){
-    const src=[{s:plainName(n),w:'Tên ghi chú',p:0,top:3},{s:n.kw||'',w:'Từ khoá',p:0,top:2}];
+    const src=[{s:plainName(n),w:'Tên ghi chú',p:0,top:3},{s:tgText(n),w:'Nhãn',p:0,top:2}];
     n.pages.forEach((p,i)=>{for(const k in p.f)if(typeof p.f[k]==='string')src.push({s:p.f[k],w:k.startsWith('m.')?DK[p.tpl]?.n||'Ý trong mindmap':'Trang '+(i+1),p:i,k,top:0});if(p.tpl==='flow')for(const x of p.mm||[])for(const l of [x.l,...(x.to||[]).map(t=>t[1])])if(l&&!['Có','Không'].includes(l))src.push({s:l,w:'Chữ trên mũi tên',p:i,k:'m.'+x.i,top:0});for(const x of inkTexts(D.ink.get(p.id)?.s))src.push({s:x.t,w:(x.l?'Giấy lật, trang ':x.t.startsWith('Biểu đồ ')?'Biểu đồ, trang ':x.t.startsWith('Bảng: ')?'Bảng, trang ':'Trang ')+(i+1),p:i,top:0});const h=handOf(p);if(h)src.push({s:h,w:`Viết tay, trang ${i+1}`,p:i,top:0})});
     for(const x of src)x.f=foldS(x.s);
     if(!toks.every(t=>src.some(x=>x.f.includes(t))))continue;
@@ -29,12 +29,13 @@ function search(q){
 }
 function renderSide(){
   const el=$('#tree'),tab=RD.tab;document.querySelectorAll('#stabs [data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===tab));$('#newnote').hidden=$('#newbook').hidden=tab!=='notes';$('#addbook').hidden=$('#addart').hidden=tab!=='books';$('#addclip').hidden=tab!=='clips';$('#newmeet').hidden=tab!=='meet';$('#q').placeholder={notes:'Tìm trong mọi sổ',books:'Tìm sách',clips:'Tìm clip',meet:'Tìm trong mọi cuộc họp'}[tab];$('#q').setAttribute('aria-label',$('#q').placeholder);
-  {const on=tab==='meet'&&document.body.dataset.page==='note',e=$('#meetpage'),was=!e.hidden;$('#notepage').classList.toggle('meet',tab==='meet');e.hidden=!on;if(tab==='meet'){shelfSync();mtSide();if(on&&!was){toolbar();renderMeet()}return}if(was)toolbar();delete el.dataset.mh}
-  shelfSync();
-  if(tab!=='notes')return renderDocs(el);const r=search(N.q);
+  {const on=tab==='meet'&&document.body.dataset.page==='note',e=$('#meetpage'),was=!e.hidden;$('#notepage').classList.toggle('meet',tab==='meet');e.hidden=!on;if(tab==='meet'){tgBar();shelfSync();mtSide();if(on&&!was){toolbar();renderMeet()}return}if(was)toolbar();delete el.dataset.mh}
+  tgBar();shelfSync();
+  if(tab!=='notes')return renderDocs(el);const r=tgFilter(search(N.q));
   if(r){
-    el.innerHTML=`<p class="count">${r.res.length?`${r.res.length} ghi chú trong mọi sổ`:'Không tìm thấy trong sổ nào. Trang viết tay cần bấm "Đọc chữ" một lần thì mới tìm được.'}</p>`+r.res.slice(0,80).map(x=>`<div class="hit"><b>${mark(plainName(x.n),r.toks)}</b><small>${esc(D.books.get(x.n.book)?.n||'')}</small>${x.hits.map(h=>`<button data-note="${esc(x.n.id)}" data-p="${h.p}" data-k="${esc(h.k||'')}"><i>${h.w}</i> ${mark(h.s,r.toks)}</button>`).join('')}${x.more>0?`<small>và ${x.more} chỗ khác</small>`:''}</div>`).join('')+`<button class="btn hqn" data-hq>${icn('ask')}Hỏi lại về "${esc(N.q.trim().slice(0,40))}"</button>`;return;
+    el.innerHTML=`<p class="count">${r.res.length?`${r.res.length} ghi chú ${TG.on.size?'có '+esc(tgTitle()):'trong mọi sổ'}`:TG.on.size?`Không tìm thấy trong các ghi chú có ${esc(tgTitle())}. Bấm vào nhãn đang chọn để tìm trong mọi sổ.`:'Không tìm thấy trong sổ nào. Trang viết tay cần bấm "Đọc chữ" một lần thì mới tìm được.'}</p>`+r.res.slice(0,80).map(x=>`<div class="hit"><b>${mark(plainName(x.n),r.toks)}</b><small>${esc(D.books.get(x.n.book)?.n||'')}</small>${x.hits.map(h=>`<button data-note="${esc(x.n.id)}" data-p="${h.p}" data-k="${esc(h.k||'')}"><i>${h.w}</i> ${mark(h.s,r.toks)}</button>`).join('')}${x.more>0?`<small>và ${x.more} chỗ khác</small>`:''}</div>`).join('')+`<button class="btn hqn" data-hq>${icn('ask')}Hỏi lại về "${esc(N.q.trim().slice(0,40))}"</button>`;return;
   }
+  if(TG.on.size){el.innerHTML=tgSide();return}
   el.innerHTML=books().map(b=>{const l=notesOf(b.id);return `<details open data-book="${esc(b.id)}"><summary><i class="cover" style="background:${cvTint(b)}"></i><span>${esc(b.n)}</span><small>${l.length}</small><button data-newin="${esc(b.id)}" aria-label="Thêm ghi chú vào ${esc(b.n)}" title="Thêm ghi chú">+</button><button data-bookmenu="${esc(b.id)}" aria-label="Sửa sổ ${esc(b.n)}" title="Đổi tên hoặc xoá sổ">⋯</button></summary>${l.map(n=>`<button class="nitem" ${n.id===N.note?.id?'aria-current="true"':''} data-note="${esc(n.id)}" data-p="0">${n.lk?icn('lock'):isMind(n)?icn(mindIc(n)):''}<span>${esc(plainName(n))}</span><small>${dm(iso(new Date(n.c)))}</small></button>`).join('')||'<p class="empty">Chưa có ghi chú.</p>'}</details>`}).join('');
 }
 let sideT;const sideSoon=()=>{clearTimeout(sideT);sideT=setTimeout(renderSide,350)};
@@ -67,7 +68,7 @@ function fillView(v,all){ // đưa dữ liệu vào ô, giữ nguyên con trỏ 
   for(const e of v.fields.children){const x=p.f[e.dataset.k];if(e._f.kind==='check'){e.setAttribute('aria-pressed',!!x);continue}
     const t=typeof x==='string'?x:'',fs=toFs(toLines(t,p.fs?.[e.dataset.k],e.cell));if(e.value!==t||JSON.stringify(e.fs)!==JSON.stringify(fs)){const on=e===document.activeElement,a=e.selectionStart,b=e.selectionEnd;e.load(t,fs);e._u=[];e._r=[];if(on)e.setSelectionRange(Math.min(a,t.length),Math.min(b,t.length))}else if(!all)continue;else e.show(e.lines);if(e._f.kind==='cell')fit(e)}
 }
-function noteNames(){const n=N.note;if(document.activeElement!==$('#nname'))$('#nname').value=n.name||'';$('#nname').placeholder=plainName(n);if(document.activeElement!==$('#kw'))$('#kw').value=n.kw||''}
+function noteNames(){const n=N.note;if(document.activeElement!==$('#nname'))$('#nname').value=n.name||'';$('#nname').placeholder=plainName(n);tgHead()}
 function renderMind(){ // ghi chú mindmap có khung riêng, không có trang giấy
   noteNames();for(const v of N.views){if(act===v.board)act=null;v.sheet.remove()}N.views=[];N.page=0;N.shown=N.note.id;N.at=pg().id;mindOpen(N.note);toolbar();wandLeft();gaBar();
 }
@@ -150,7 +151,7 @@ function pageAct(a,i,yes){
 function makeNote(book,kind,quiet){
   const d=new Date,date=`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
   const [,qk]=kind.split(':');kind=kind.split(':')[0];const mk=tpl=>{const p={id:uid(),tpl,f:template(tpl).fields.some(f=>f.k==='date')?{date}:{}};if(tpl in DK)diaStart(p,+(qk??3));return p};
-  const n={id:uid(),book,name:'',kw:'',c:Date.now(),pages:(kind==='req'?REQ:[kind]).map(mk)};save('notes',n);if(quiet)return n;N.zoom=1;N.q=$('#q').value='';openNote(n.id);if(['mind','flow','fish'].includes(kind))mindEdit('r');if(kind==='venn')mindEdit('a');if(kind==='mindv'){setMode('draw');toast('Cầm bút vẽ khung và nét nối ở bất cứ đâu. Nút Hình khối tự làm tròn khung bạn vẽ.')}
+  const n={id:uid(),book,name:'',kw:'',c:Date.now(),pages:(kind==='req'?REQ:[kind]).map(mk)};save('notes',n);if(quiet)return n;tgClear();N.zoom=1;N.q=$('#q').value='';openNote(n.id);if(['mind','flow','fish'].includes(kind))mindEdit('r');if(kind==='venn')mindEdit('a');if(kind==='mindv'){setMode('draw');toast('Cầm bút vẽ khung và nét nối ở bất cứ đâu. Nút Hình khối tự làm tròn khung bạn vẽ.')}
 }
 let pickFor=null,pickCur='';
 // cur: mẫu chọn sẵn (thêm trang). Có cur thì bấm mẫu chỉ là chọn, bấm OK mới làm; không có thì bấm mẫu là làm luôn
@@ -179,7 +180,7 @@ function initNotes(){
   $('#newbook').onclick=newBook;
   $('#newnote').onclick=()=>{const b=N.note?.book||books()[0]?.id;if(!b)return toast('Bạn cần tạo một sổ trước.');pick(`Ghi chú mới trong "${D.books.get(b).n}"`,t=>makeNote(b,t),1)};
   $('#ptpls').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(t&&pickCur)pickSet(t);else if(t){$('#pdlg').close();t==='mindai'?maPick():t==='quad'?diaQuad(pickFor):pickFor(t)}};$('#pok').onclick=()=>{$('#pdlg').close();pickFor(pickCur)};$('#pclose').onclick=()=>$('#pdlg').close();$('#aclose').onclick=()=>$('#adlg').close();
-  $('#nname').oninput=e=>{N.note.name=e.target.value.trim();save('notes',N.note);sideSoon();if(mindOn())mindDraw()};$('#kw').oninput=e=>{N.note.kw=e.target.value;save('notes',N.note)};
+  $('#nname').oninput=e=>{N.note.name=e.target.value.trim();save('notes',N.note);sideSoon();if(mindOn())mindDraw()};
   $('#pmore').onclick=()=>{N.board.unsel();N.page=N.note.pages.length-1;addPage()};
   $('#padd').onclick=()=>{N.board.unsel();pick('Thêm trang sau trang này',t=>{const f={},o=pg().f;for(const k of ['title','date','project','version'])if(o[k]&&template(t).fields.some(x=>x.k===k))f[k]=o[k];N.note.pages.splice(N.page+1,0,{id:uid(),tpl:t,f});N.page++;save('notes',N.note);renderPage()},0,0,pg().tpl)};
   $('#pdel').onclick=()=>sure(`trang ${N.page+1}`,'Chữ và nét viết trên trang này sẽ mất theo.',()=>{N.board.unsel();const n=N.note,i=N.page,[p]=n.pages.splice(i,1);N.page=Math.min(i,n.pages.length-1);save('notes',n);renderPage();toast(`Đã xoá trang ${i+1}`,()=>{n.pages.splice(i,0,p);N.page=i;save('notes',n);if(N.note===n)renderPage()})});

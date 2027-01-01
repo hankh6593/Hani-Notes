@@ -42,28 +42,31 @@ const paintCovers=(root,list)=>root.querySelectorAll('.bk').forEach((e,i)=>{cons
 /* ---- Trang kệ ---- */
 const shelfOn=()=>document.body.dataset.page==='note'&&RD.tab==='notes'&&!(RD.open&&!SH.on)&&(SH.on||!N.note);
 function shelfSync(){ // gọi mỗi lần vẽ lại cột bên: bật, tắt và vẽ kệ
-  const on=shelfOn(),e=$('#shelfpage'),was=!e.hidden,b=$('#shelfbtn');b.hidden=RD.tab!=='notes';b.setAttribute('aria-pressed',on&&!SH.book);e.hidden=!on;$('#notepage').classList.toggle('shelf',on);
+  const on=shelfOn(),e=$('#shelfpage'),was=!e.hidden,b=$('#shelfbtn');b.hidden=RD.tab!=='notes';b.setAttribute('aria-pressed',on&&!SH.book&&!TG.on.size);e.hidden=!on;$('#notepage').classList.toggle('shelf',on);
   if(on)renderShelf();else SH.key='';if(on!==was)toolbar();
 }
-function openShelf(book){N.board.unsel();SH.on=true;SH.book=book||null;SH.key='';if(RD.tab!=='notes')RD.tab='notes';if(innerWidth<900)$('#notepage').classList.add('focus');renderSide();$('#shelfpage').scrollTop=0}
+function openShelf(book){tgClear();N.board.unsel();SH.on=true;SH.book=book||null;SH.key='';if(RD.tab!=='notes')RD.tab='notes';if(innerWidth<900)$('#notepage').classList.add('focus');renderSide();$('#shelfpage').scrollTop=0}
 const shBack=(a,l)=>`<button class="ib ${a==='list'?'mback':''}" data-sh="${a}" aria-label="${l}" title="${l}">${icn(a==='list'?'side':'left')}</button>`;
 function renderShelf(){
   if(SH.drag?.on)return;const box=$('#shelfwrap'),W=box.clientWidth;if(!W)return;
   if(SH.book){const b=D.books.get(SH.book);if(b&&!b.del)return renderBook(b,box);SH.book=null}
+  if(TG.on.size)return tgShelf(box);const row=tgRow();
   const l=books(),gap=W<560?16:28,bw=W<560?Math.floor((W-gap*3)/3):Math.min(168,Math.max(132,Math.floor(W/6)-gap)),cols=Math.max(3,Math.floor((W-gap/2)/(bw+gap))),cnt=new Map;for(const n of liveNotes())cnt.set(n.book,(cnt.get(n.book)||0)+1);
-  const key=W+'|'+l.map(b=>`${b.id},${b.u},${cnt.get(b.id)||0}`).join();if(key===SH.key)return;SH.key=key;
+  const key=W+'|'+row+'|'+l.map(b=>`${b.id},${b.u},${cnt.get(b.id)||0}`).join();if(key===SH.key)return;SH.key=key;
   const cells=l.map(b=>{const v=cvOf(b);return `<div class="shc" data-b="${esc(b.id)}"><button data-sh="open" aria-label="Mở sổ ${esc(b.n)}">${coverHtml(v,b.n,bw)}</button><small>${v.x?`<b>${esc(b.n)}</b>`:''}${cnt.get(b.id)||0} ghi chú</small></div>`});
   cells.push(`<div class="shc"><button data-sh="new" class="shnew" style="--bw:${bw}px">${icn('plus')}Sổ mới</button><small></small></div>`);
   const rows=[];for(let i=0;i<cells.length;i+=cols)rows.push(cells.slice(i,i+cols));const free=cols-rows.at(-1).length;
-  box.innerHTML=`<div class="bar shbar">${shBack('list','Về danh sách')}<h1>Kệ sổ</h1><button class="btn pri" data-sh="new">${icn('plus')}Sổ mới</button></div>${rows.map((r,i)=>`<div class="shrow" style="--gap:${gap}px;--bw:${bw}px">${r.join('')}${i===rows.length-1&&free?'<svg class="bun shbun" aria-hidden="true"><use href="#i-bunny"/></svg>':''}</div>`).join('')}<p class="shtip">Nhấn giữ một sổ rồi kéo để đổi chỗ.</p>`;
+  box.innerHTML=`<div class="bar shbar">${shBack('list','Về danh sách')}<h1>Kệ sổ</h1><button class="btn pri" data-sh="new">${icn('plus')}Sổ mới</button></div>${row?`<div class="tgrow">${row}</div>`:''}${rows.map((r,i)=>`<div class="shrow" style="--gap:${gap}px;--bw:${bw}px">${r.join('')}${i===rows.length-1&&free?'<svg class="bun shbun" aria-hidden="true"><use href="#i-bunny"/></svg>':''}</div>`).join('')}<p class="shtip">Nhấn giữ một sổ rồi kéo để đổi chỗ.</p>`;
   paintCovers(box,l.map(cvOf));
 }
+const shGrid=(l,sub)=>l.length?`<div class="shgrid">${l.map(n=>{const t=template(n.pages[0].tpl);return `<button data-n="${esc(n.id)}"><span class="th">${n.lk?`<span class="shmind">${icn('lock')}</span>`:isMind(n)?`<span class="shmind">${icn(mindIc(n))}</span>`:`<span class="paper" style="width:${t.w}px;height:${t.h}px"></span>`}</span><b>${esc(plainName(n))}</b><small>${sub?sub(n):`${dm(iso(new Date(n.c)))}${n.lk?'':` · ${n.pages.length} trang`}`}</small></button>`}).join('')}</div>`:'<p class="empty">Sổ này chưa có ghi chú nào.</p>';
+function shThumbs(box){SH.io?.disconnect();SH.io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){SH.io.unobserve(x.target);const n=D.notes.get(x.target.dataset.n),p=x.target.querySelector('.paper');if(n&&p){p.innerHTML=template(n.pages[0].tpl).html;drawPaper(p,n.pages[0])}}},{root:$('#shelfpage'),rootMargin:'300px'});
+  box.querySelectorAll('[data-n]').forEach(e=>SH.io.observe(e));}
 function renderBook(b,box){
   const l=notesOf(b.id),key=[box.clientWidth,b.id,b.u,...l.map(n=>n.id+n.u+(D.ink.get(n.pages[0].id)?.u||''))].join();if(key===SH.key)return;SH.key=key;const v=cvOf(b);
   box.innerHTML=`<div class="bar shbar">${shBack('shelf','Về kệ sổ')}<span>Kệ sổ</span></div><div class="shhead"><button data-sh="cover" aria-label="Đổi bìa sổ ${esc(b.n)}" title="Đổi bìa">${coverHtml(v,b.n,box.clientWidth<560?104:138)}</button><div><h1>${esc(b.n)}</h1><p>${l.length} ghi chú</p><div class="shact"><button class="btn pri" data-sh="note">${icn('plus')}Ghi chú mới</button><button class="btn" data-sh="cover">${icn('pen')}Đổi bìa</button><button class="btn" data-sh="name">Đổi tên</button></div></div></div>
-  ${l.length?`<div class="shgrid">${l.map(n=>{const t=template(n.pages[0].tpl);return `<button data-n="${esc(n.id)}"><span class="th">${n.lk?`<span class="shmind">${icn('lock')}</span>`:isMind(n)?`<span class="shmind">${icn(mindIc(n))}</span>`:`<span class="paper" style="width:${t.w}px;height:${t.h}px"></span>`}</span><b>${esc(plainName(n))}</b><small>${dm(iso(new Date(n.c)))}${n.lk?'':` · ${n.pages.length} trang`}</small></button>`}).join('')}</div>`:'<p class="empty">Sổ này chưa có ghi chú nào.</p>'}`;
-  paintCovers(box,[v]);SH.io?.disconnect();SH.io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){SH.io.unobserve(x.target);const n=D.notes.get(x.target.dataset.n),p=x.target.querySelector('.paper');if(n&&p){p.innerHTML=template(n.pages[0].tpl).html;drawPaper(p,n.pages[0])}}},{root:$('#shelfpage'),rootMargin:'300px'});
-  box.querySelectorAll('[data-n]').forEach(e=>SH.io.observe(e));
+  ${shGrid(l)}`;
+  paintCovers(box,[v]);shThumbs(box);
 }
 function newBook(){ask('Sổ mới','',v=>{const b={id:uid(),n:v,c:Date.now()};save('books',b);renderSide();coverDlg(b.id)})}
 function moveBook(id,to,after){ // chỉ sửa bản ghi của sổ được kéo
@@ -110,7 +113,7 @@ function initCoverPad(){
 function initShelf(){
   const box=$('#shelfwrap'),g=$('#cvdlg');initDrag(box);initCoverPad();new ResizeObserver(()=>{if(!$('#shelfpage').hidden)renderShelf()}).observe($('#shelfpage'));
   $('#shelfbtn').onclick=()=>openShelf();
-  box.addEventListener('click',e=>{if(performance.now()-(SH.skip||-999)<350)return;const n=e.target.closest('[data-n]')?.dataset.n;if(n)return openNote(n);const a=e.target.closest('[data-sh]')?.dataset.sh,b=D.books.get(SH.book);
+  box.addEventListener('click',e=>{if(performance.now()-(SH.skip||-999)<350||tgClick(e))return;const n=e.target.closest('[data-n]')?.dataset.n;if(n)return openNote(n);const a=e.target.closest('[data-sh]')?.dataset.sh,b=D.books.get(SH.book);
     if(a==='open')openShelf(e.target.closest('[data-b]').dataset.b);else if(a==='shelf')openShelf();else if(a==='new')newBook();else if(a==='list')$('#notepage').classList.remove('focus');
     else if(b&&a==='cover')coverDlg(b.id);else if(b&&a==='name')bookEdit(b);else if(b&&a==='note')pick(`Ghi chú mới trong "${b.n}"`,t=>makeNote(b.id,t),1)});
   $('#cvcol').onclick=e=>{const c=e.target.closest('[data-cc]')?.dataset.cc;if(c){SH.cv.c=c;cvDraw(true)}};
