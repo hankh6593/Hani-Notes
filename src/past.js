@@ -40,10 +40,11 @@ function pastIndex(){
   for(const d of live('docs')){on(d.c,v=>book(v,d).neu=true);if(d.t2&&dayOf(d.t2)<=first)on(d.t2,v=>book(v,d));
     for(const m of d.marks||[])if(!m.del)on(bornOf(m.id)||m.u,v=>{const o=book(v,d);o.m.push(m);o.p.add(m.i)});
     for(const x of d.words||[])if(!x.del)on(bornOf(x.id)||x.u,v=>{v.look.push({d,x});tick(v)})}
+  const home=new Map;for(const n of live('notes'))for(const p of n.pages)home.set(p.id,n); // trang có thể đã chuyển sang ghi chú khác
   const word=(v,r,k)=>{let o=v.words.get(r.id);if(!o){v.words.set(r.id,o={r});tick(v)}o[k]=true},gram=(v,id)=>{const g=gmById(id.slice(3));if(g&&!v.gram.has(id)){v.gram.set(id,g);tick(v)}};
   for(const r of live('days')){
     if(/^\d{4}-\d\d-\d\d$/.test(r.id)&&ok(r.id)&&(r.note?.trim()||r.foc?.length)){const v=at(r.id);if(r.note?.trim()){v.note=r.note.trim();tick(v)}for(const f of r.foc||[]){v.foc+=f.m;const t=D.tasks.get(f.t);task(v,t&&!t.del?t:{id:f.t,t:f.n||'Việc đã xoá',gone:1}).m+=f.m}}
-    else if(r.lg){if(!ok(r.lg.d))continue;const v=at(r.lg.d),l=r.lg;for(const i in l.n){const n=D.notes.get(i);if(n&&!n.del&&!n.lk){const o=note(v,n);l.n[i].forEach(p=>o.p.add(p))}}for(const i in l.b){const d=D.docs.get(i);if(d&&!d.del){const o=book(v,d);l.b[i].forEach(p=>o.p.add(p))}}for(const i of l.w){const w=D.days.get(i);if(w&&!w.del)w.vo?word(v,w,'rev'):w.gr&&gram(v,i)}}
+    else if(r.lg){if(!ok(r.lg.d))continue;const v=at(r.lg.d),l=r.lg;for(const i in l.n){const n=D.notes.get(i);if(n&&!n.del&&!n.lk&&!l.n[i].every(p=>home.has(p)&&home.get(p)!==n))note(v,n);for(const p of l.n[i]){const h=home.get(p);if(h)note(v,h).p.add(p)}}for(const i in l.b){const d=D.docs.get(i);if(d&&!d.del){const o=book(v,d);l.b[i].forEach(p=>o.p.add(p))}}for(const i of l.w){const w=D.days.get(i);if(w&&!w.del)w.vo?word(v,w,'rev'):w.gr&&gram(v,i)}}
     else if(r.vo){on(r.c,v=>word(v,r,'neu'));for(const p of Object.values(r.vo.pr||{}))if(p&&p.r+(p.x||0)>0)on(p.l,v=>word(v,r,'rev'))}
     else if(r.gr)on(r.gr.t,v=>gram(v,r.id));else if(r.imp){if(ok(r.imp.date)){const v=at(r.imp.date);v.imp.push(r);tick(v)}}
     else for(const [k,l] of [['mt','meet'],['lk','link'],['cap','cap'],['rd','read'],['an','ana'],['kn','kn']])if(r[k])on(r.c,v=>{v[l].push(r);tick(v)});

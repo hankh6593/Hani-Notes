@@ -49,7 +49,7 @@ function pageText(p){ // chữ gõ trên một trang, theo thứ tự đọc; c�
 }
 function askNotes(){
   const out=[];for(const n of live('notes')){const t=plainName(n),b=D.books.get(n.book)?.n||'',base={k:'note',id:n.id,t,a:n.c,z:Math.max(n.c,n.u||0),d:`tạo ${vdate(n.c)}${iso(new Date(n.u||n.c))!==iso(new Date(n.c))?`, sửa ${vdate(n.u)}`:''}`};
-    n.pages.forEach((p,i)=>{const w=`${b?`Sổ ${b}, `:''}${p.tpl==='mind'||p.tpl in DK?mindName(p.tpl).toLowerCase():`trang ${i+1}`}`,x=[n.kw&&!i?'Từ khoá: '+n.kw:'',pageText(p)].filter(Boolean).join('\n');for(const x1 of cutText(x))out.push({...base,w,x:x1,p:i});const h=handOf(p);for(const x1 of cutText(h))out.push({...base,w:w+', viết tay',x:x1,p:i})})}
+    n.pages.forEach((p,i)=>{const w=`${b?`Sổ ${b}, `:''}${p.tpl==='mind'||p.tpl in DK?mindName(p.tpl).toLowerCase():`trang ${i+1}`}`,x=[n.kw&&!i?'Nhãn: '+tgText(n):'',pageText(p)].filter(Boolean).join('\n');for(const x1 of cutText(x))out.push({...base,w,x:x1,p:i});const h=handOf(p);for(const x1 of cutText(h))out.push({...base,w:w+', viết tay',x:x1,p:i})})}
   return out;
 }
 function askMeets(){
