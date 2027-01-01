@@ -97,6 +97,7 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['clip','Xem clip cạnh ghi chú','Dán địa chỉ YouTube; lúc dừng clip, app tự ghi tên và thời gian vào ghi chú.','Ghi chú, tab Clip, rồi Thêm clip.','youtube video thời gian','side:clips','#addclip','n'],
   ['nguon','Ẩn hiện nguồn','Chạm dấu đầu dòng để xem ý đó từ trang sách hay phút nào của clip.','Hình danh sách ở thanh dưới, khi ghi chú có nguồn.','số trang thời gian trích dẫn','type','#srcb']]],
  ['know','Kiến thức','abc',[
+  ['bangtin','Lướt bảng tin của mình','Mỗi ngày app trộn vài mẩu sách đang đọc, từ đang học, đoạn đã tô và ghi chú cũ thành chừng mười thẻ để lướt; hết thì dừng, còn thích thì bấm Xem tiếp.','Trang Bảng tin. Ghi chú có khoá không hiện ở đây.','feed lướt facebook tiktok ôn lại đọc lại thẻ mỗi ngày newsfeed','feed',''],
   ['tuvung','Sổ từ vựng','Từ đã tra được gom lại; gõ từ mới để app soạn nghĩa, ví dụ, cách nhớ.','Trang Knowledge, mục Từ vựng.','từ mới vocabulary học từ','kn:voc',''],
   ['ontu','Ôn từ mỗi ngày','Bấm Ôn ngay, gõ lại từ theo nghĩa; từ nào quên sẽ quay lại sớm hơn.','Trang Knowledge, mục Từ vựng.','flashcard nhớ kiểm tra','kn:voc',''],
   ['nguphap','Học ngữ pháp','Chọn cấp độ rồi chọn bài, học xong làm bài tập ngắn.','Trang Knowledge, mục Ngữ pháp.','grammar thì','kn:gram',''],

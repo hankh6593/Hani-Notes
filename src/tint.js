@@ -52,7 +52,7 @@ function tnSet(x,k){
 }
 /* ---- Hình của chỗ tô bằng bút: dựng đúng phần trang đó, nên chữ gõ, chữ viết tay, ảnh đều có ---- */
 function tnBox(e,x,w,h){ // khung cắt quanh chỗ tô, rộng hơn một chút cho dễ đọc. Trả về {X,Y,W,H,k}
-  let [a,b,c,d]=x.b;a=Math.max(0,a-22);b=Math.max(0,b-12);c=Math.min(w,c+22);d=Math.min(h,d+12);const W=Math.min(w,Math.max(c-a,320)),X=Math.min(a,w-W),H=Math.max(1,d-b),k=Math.min(1,(e.clientWidth||300)/W,260/H);e.style.height=H*k+'px';return {X,Y:b,W,H,k}}
+  let [a,b,c,d]=x.b;a=Math.max(0,a-22);b=Math.max(0,b-12);c=Math.min(w,c+22);d=Math.min(h,d+12);const W=Math.min(w,Math.max(c-a,320)),X=Math.min(a,w-W),H=Math.max(1,d-b),k=Math.min(1,(e.clientWidth||300)/W,(x.mh||260)/H);e.style.height=H*k+'px';return {X,Y:b,W,H,k}}
 function tnShot(e,x){
   const n=noteRd(x.id),p=n?.pages.find(p=>p.id===x.p);if(!p||isLocked(x.id))return;const t=x.fl?{w:flW(x.fl),h:flH(x.fl)}:template(p.tpl),{X,Y,W,H,k}=tnBox(e,x,t.w,t.h),mk=(c,to)=>{const q=document.createElement('div');q.className=c;to.append(q);return q},cut=mk('tnc',e),pa=mk('npage',cut);
   cut.style.cssText=`width:${W*k}px;height:${H*k}px`;pa.style.cssText=`width:${t.w}px;height:${t.h}px;transform:scale(${k}) translate(${-X}px,${-Y}px)`;
@@ -63,16 +63,16 @@ function tnShot(e,x){
 }
 /* ---- Chỗ tô bằng bút trên PDF: lấy chữ nằm dưới nét. Trang là ảnh chụp thì cắt hình ---- */
 const tnKey=x=>x.ink+'|'+x.b.map(Math.round).join();
-async function tnBook(id){ // mở file sách một lần, đọc mọi chỗ tô đang hiện của cuốn đó
-  if(TN.busy.has(id))return;TN.busy.add(id);const run=TN.run,l=TN.l.filter(x=>x.pdf&&x.id===id&&!TN.txt.has(tnKey(x)));let doc=null;
+async function tnBook(id,only,fill=tnFill){ // mở file sách một lần, đọc mọi chỗ tô đang hiện của cuốn đó. only, fill: trang Bảng tin (feed.js) chỉ cần đọc một chỗ rồi tự điền
+  if(only){if(TN.txt.has(tnKey(only[0])))return fill(only[0])}else{if(TN.busy.has(id))return;TN.busy.add(id)}const run=TN.run,l=only||TN.l.filter(x=>x.pdf&&x.id===id&&!TN.txt.has(tnKey(x)));let doc=null;
   try{const f=await fileDb('readonly',o=>o.get(id));if(!f)throw Error('nofile');doc=await openPdf(f);const pages=new Map;
-    for(const x of l){if(TN.run!==run)break;let g=pages.get(x.i);if(!g){const p=await doc.getPage(x.i),v=p.getViewport({scale:1});pages.set(x.i,g={p,k:1000/v.width,h:1000*v.height/v.width,tc:await p.getTextContent()})}
-      const q=hlText(x.v.flatMap(s=>wordsUnder(s,g.tc,g.h,g.k)));if(q){TN.txt.set(tnKey(x),{q});tnFill(x);continue}
+    for(const x of l){if(!only&&TN.run!==run)break;let g=pages.get(x.i);if(!g){const p=await doc.getPage(x.i),v=p.getViewport({scale:1});pages.set(x.i,g={p,k:1000/v.width,h:1000*v.height/v.width,tc:await p.getTextContent()})}
+      const q=hlText(x.v.flatMap(s=>wordsUnder(s,g.tc,g.h,g.k)));if(q){TN.txt.set(tnKey(x),{q});fill(x);continue}
       const [a,b,c,d]=x.b,X=Math.max(0,a-22),Y=Math.max(0,b-12),W=Math.min(1000,c+22)-X,H=Math.min(g.h,d+12)-Y,R=Math.min(1.5,900/W),o=document.createElement('canvas');o.width=Math.ceil(W*R);o.height=Math.ceil(H*R);
-      await g.p.render({canvas:o,viewport:g.p.getViewport({scale:g.k*R,offsetX:-X*R,offsetY:-Y*R})}).promise;const t=document.createElement('canvas');t.width=o.width;t.height=o.height;paint(t.getContext('2d'),x.v.map(s=>map(s,1,0,0,-X,-Y)),R);const u=o.getContext('2d');u.setTransform(1,0,0,1,0,0);u.globalCompositeOperation='multiply';u.drawImage(t,0,0);TN.txt.set(tnKey(x),{img:o.toDataURL('image/jpeg',.8)});tnFill(x)}
-  }catch(e){if(e?.message!=='nofile')console.warn('đoạn tô',e);for(const x of l)if(!TN.txt.has(tnKey(x))){TN.txt.set(tnKey(x),{no:1});tnFill(x)}}
-  finally{doc?.loadingTask.destroy();TN.busy.delete(id)}
-  if(TN.run!==run&&!$('#tintpage').hidden)tnWatch();
+      await g.p.render({canvas:o,viewport:g.p.getViewport({scale:g.k*R,offsetX:-X*R,offsetY:-Y*R})}).promise;const t=document.createElement('canvas');t.width=o.width;t.height=o.height;paint(t.getContext('2d'),x.v.map(s=>map(s,1,0,0,-X,-Y)),R);const u=o.getContext('2d');u.setTransform(1,0,0,1,0,0);u.globalCompositeOperation='multiply';u.drawImage(t,0,0);TN.txt.set(tnKey(x),{img:o.toDataURL('image/jpeg',.8)});fill(x)}
+  }catch(e){if(e?.message!=='nofile')console.warn('đoạn tô',e);for(const x of l)if(!TN.txt.has(tnKey(x))){TN.txt.set(tnKey(x),{no:1});fill(x)}}
+  finally{doc?.loadingTask.destroy();if(!only)TN.busy.delete(id)}
+  if(!only&&TN.run!==run&&!$('#tintpage').hidden)tnWatch();
 }
 const tnQuote=q=>`<q>${esc(paCut(q,420))}</q>`;
 function tnFill(x){ // điền vào chỗ đang chờ
