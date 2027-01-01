@@ -1,0 +1,38 @@
+/* Menu chính: danh sách tên cạnh hình, nhóm gập được (pages.js). Máy tính, tablet: cột trái, thu nhỏ còn hình bằng html[data-nho]. Điện thoại: bốn trang ở đáy và tấm Thêm */
+nav{flex:none;display:flex;background:var(--side)}nav button,#nsheet button{color:var(--mute);font-weight:800;position:relative}nav button:hover{background:var(--hover)}nav .ic{flex:none}
+#vbadge{flex:none}#status{font-size:12px;font-weight:500;line-height:1.2}#status.bad{color:var(--red);font-weight:700}#nmore,#nsheet{display:none}
+:is(.nh,#nsheet .nh) .ic{width:16px!important;height:16px!important;transition:transform .15s}.nh[aria-expanded=true] .ic{transform:rotate(90deg)}
+@media(min-width:761px){
+nav{--nh:40px;width:192px;flex-direction:column;gap:2px;padding:12px 10px}
+nav button{width:100%;min-height:var(--nh);flex:none;display:flex;align-items:center;gap:11px;padding:0 12px;border-radius:14px;font-size:15px;text-align:left;white-space:nowrap}nav button .ic{width:22px;height:22px}
+nav button>span:not(#status){overflow:hidden;text-overflow:ellipsis}
+#fdbtn{width:calc(100% - 42px)!important}#nmini{position:absolute;width:40px!important;justify-content:center;padding:0!important;left:142px;top:12px}
+#navl{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;margin-bottom:4px}
+.ng{display:flex;flex-direction:column;gap:1px;flex:none}.ng.shut [data-p]:not([aria-pressed=true]){display:none}
+nav .nh{min-height:32px;margin-top:5px;font-size:13px;justify-content:space-between}#vbadge{margin-left:auto}
+#helpb::before{content:"";position:absolute;left:4px;right:4px;top:-2px;border-top:1.5px solid var(--line)}
+#bopen{flex-wrap:wrap;column-gap:11px;row-gap:0;align-content:center;min-height:calc(var(--nh) + 6px)!important}#bopen .ic{grid-row:1/3}#bopen{display:grid;grid-template-columns:22px minmax(0,1fr)}#status{grid-column:2;overflow:hidden;text-overflow:ellipsis}
+nav :is([data-p=mail],[data-p=ask])::after{position:static!important;margin-left:-3px;flex:none}
+}
+@media(min-width:761px) and (max-width:1000px){nav{width:172px}#nmini{left:122px}}
+@media(min-width:761px) and (max-height:820px){nav{--nh:36px;padding-block:8px}#nmini{top:8px}nav .nh{min-height:28px;margin-top:3px}nav button .ic{width:20px;height:20px}#bopen{grid-template-columns:20px minmax(0,1fr)}}
+@media(min-width:761px){
+[data-nho] nav{width:62px;padding-inline:8px}[data-nho] nav button{justify-content:center;padding:0}[data-nho] #nmini{position:static;width:100%!important}[data-nho] #fdbtn{width:100%!important}
+[data-nho] nav button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[data-nho] #bopen{display:flex}
+[data-nho] nav .nh{min-height:26px;border-radius:10px}[data-nho] #vbadge{position:absolute;top:0;right:0;min-width:17px;height:17px;font-size:10.5px;line-height:17px;padding:0 4px}
+[data-nho] nav :is([data-p=mail],[data-p=ask])::after{position:absolute!important;margin:0}[data-nho] #bopen:has(.bad)::after{content:"";position:absolute;top:6px;right:9px;width:9px;height:9px;border-radius:5px;background:var(--red)}
+}
+@media(max-width:760px){
+nav{justify-content:space-around;gap:4px;padding:6px 10px max(6px,env(safe-area-inset-bottom))}#navl,.ng{display:contents}
+nav :is(#fdbtn,#nmini,.nh,#bopen,[data-p]:not(.inbar)){display:none}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:1 1 0;min-width:0;min-height:54px;padding:4px 2px;border-radius:18px;font-size:12px;white-space:nowrap}nav button .ic{width:24px;height:24px}
+#nmore{display:flex}#nmore.on{background:var(--acc);color:var(--on)}#nmore[aria-expanded=true]:not(.on){background:var(--hover)}#nmore.need::after{content:"";position:absolute;top:7px;right:calc(50% - 18px);width:9px;height:9px;border-radius:5px;background:var(--red)}
+#vbadge{position:absolute;top:2px;right:calc(50% - 24px);min-width:17px;height:17px;font-size:10.5px;line-height:17px;padding:0 4px}
+#nsheet:not([hidden]){display:flex;flex-direction:column;position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:58;max-height:calc(100dvh - 92px - env(safe-area-inset-bottom));padding:10px;border-radius:26px;background:var(--bg);box-shadow:0 12px 40px #0f3d2e4d,0 0 0 1px var(--line)}
+#nsheet button{display:flex;align-items:center;gap:13px;flex:none;width:100%;min-height:42px;padding:0 14px;border-radius:14px;font-size:16px;color:var(--ink);text-align:left}#nsheet button .ic{width:23px;height:23px;flex:none}#nsheet .ic{color:var(--mute)}
+#nsheet [aria-current]{background:var(--acc);color:var(--on)}#nsheet [aria-current] .ic{color:inherit}#nsheet .nh{min-height:34px;margin-top:3px;font-size:14px;justify-content:space-between;color:var(--mute)}
+#nsheet>.ntop{display:flex;gap:8px;flex:none;margin-bottom:6px}#nsheet>.ntop [data-find]{flex:1;width:auto;background:var(--field);min-height:44px}#nsheet>.ntop .dx{position:static;float:none;margin:0;flex:none;width:44px;min-height:44px;height:44px;padding:0;justify-content:center;border-radius:22px}
+#nsheet>.nlst{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}#nsheet .shut [data-to]:not([aria-current]){display:none}
+#nsheet :is([data-to=mail],[data-to=ask])::after{position:static!important;margin-left:-6px}
+#nsheet>.nft{display:flex;gap:4px;flex:none;margin-top:6px;padding-top:6px;border-top:1.5px solid var(--line)}#nsheet>.nft button{flex:1 1 auto;width:auto;min-height:44px;justify-content:center;gap:6px;padding:0 4px;font-size:13.5px;color:var(--mute);white-space:nowrap}#nsheet>.nft .ic{width:19px;height:19px}#nsheet>.nft .bad,#nsheet>.nft .bad .ic{color:var(--red)}
+}

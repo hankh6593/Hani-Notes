@@ -5,15 +5,15 @@ async function saveFile(name,data,type){
     try{await d.save({filename:name,data:new Blob([data],{type})});return true}catch(e){if(e?.code!=='declined')toast(e?.code==='rate_limited'?'Đang có một file chờ lưu. Bạn thử lại sau một chút nhé.':'Chưa lưu được file. Bạn thử lại nhé.');return false}}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return true;
 }
-// Menu trên điện thoại: bốn trang chính nằm dưới đáy; tấm "Thêm" có đủ mọi trang, chia nhóm như menu trên máy tính (.ng trong index.html)
+// Menu trên điện thoại: bốn trang chính nằm dưới đáy; tấm "Thêm" có đủ mọi trang, chia nhóm gập được như menu trên máy tính (.ng trong index.html)
 function moreShut(){$('#nsheet').hidden=true;const b=$('#nmore');b.setAttribute('aria-expanded',false);navDraw()}
 function initMore(){
   const e=$('#nsheet'),b=$('#nmore'),src=k=>k==='sync'?$('#bopen'):document.querySelector(`nav [data-p=${k}]`);
   b.onclick=()=>{if(!e.hidden)return moreShut();closePop();
-const it=k=>`<button data-to="${k}"${document.body.dataset.page===k?' aria-current="page"':''}>${src(k).querySelector('svg').outerHTML}<span>${k==='sync'?'Tài khoản và đồng bộ':esc((src(k).querySelector('span')||src(k)).textContent.trim())}</span>${k==='sync'?`<small>${esc($('#status').textContent)}</small>`:''}</button>`;
-    e.innerHTML=`<button class="ib dx" data-shut title="Đóng" aria-label="Đóng">${icn('x')}</button><button data-find>${icn('search')}<span>Tìm hoặc thêm việc</span></button>`+[...document.querySelectorAll('nav .ng:not(.off)')].map(g=>`<b>${esc(g.getAttribute('aria-label'))}</b><div>${[...g.querySelectorAll('[data-p]')].filter(b=>!b.hidden&&!b.classList.contains('off')).map(b=>it(b.dataset.p)).join('')}</div>`).join('')+it('help')+it('sync')+`<button data-pick>${icn('grid')}<span>Chọn trang trên menu</span></button>`;
+    const it=(k,t)=>`<button data-to="${k}"${document.body.dataset.page===k?' aria-current="page"':''}${k==='sync'&&$('#status').classList.contains('bad')?' class="bad"':''}>${src(k).querySelector('svg').outerHTML}<span>${t||esc(src(k).querySelector('span').textContent.trim())}</span></button>`;
+    e.innerHTML=`<div class="ntop"><button data-find>${icn('search')}<span>Tìm hoặc thêm việc</span></button><button class="ib dx" data-shut title="Đóng" aria-label="Đóng">${icn('x')}</button></div><div class="nlst">`+[...document.querySelectorAll('nav .ng:not(.off)')].map(g=>{const k=g.dataset.ng,n=esc(g.getAttribute('aria-label'));return `<div role="group" aria-label="${n}"${k?` data-ng="${k}"`:''}>${k?`<button class="nh" data-gf="${k}"><span>${n}</span>${icn('right')}</button>`:''}${[...g.querySelectorAll('[data-p]')].filter(b=>!b.hidden&&!b.classList.contains('off')).map(b=>it(b.dataset.p)).join('')}</div>`}).join('')+`</div><div class="nft">${it('help')}${it('sync','Tài khoản')}<button data-pick>${icn('tune')}<span>Sửa menu</span></button></div>`;ngDraw();
     e.hidden=false;b.setAttribute('aria-expanded',true);e.querySelector('[data-find]').focus({preventScroll:true})};
-  e.onclick=v=>{if(v.target.closest('[data-shut]')){moreShut();return b.focus()}if(v.target.closest('[data-pick]'))return navOpen();if(v.target.closest('[data-find]'))return fdOpen();const t=v.target.closest('[data-to]');if(t){moreShut();src(t.dataset.to).click()}};
+  e.onclick=v=>{const gf=v.target.closest('[data-gf]');if(gf)return ngFlip(gf.dataset.gf);if(v.target.closest('[data-shut]')){moreShut();return b.focus()}if(v.target.closest('[data-pick]'))return navOpen();if(v.target.closest('[data-find]'))return fdOpen();const t=v.target.closest('[data-to]');if(t){moreShut();src(t.dataset.to).click()}};
   addEventListener('pointerdown',v=>{if(!e.hidden&&!v.target.closest('#nsheet,#nmore'))moreShut()},true);
   addEventListener('keydown',v=>{if(v.key==='Escape'&&!e.hidden){moreShut();b.focus()}});
 }

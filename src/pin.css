@@ -17,4 +17,4 @@
 /* Bản tối: nét viết thẳng lên mặt bàn hoặc lên thẻ tối thì đảo sáng tối cho đọc được, vẫn giữ sắc màu */
 [data-th=toi] :is(.pn-h.bare canvas,#pnlive.bare){filter:invert(1) hue-rotate(180deg)}[data-th=toi] .pn:not(.pn-h){box-shadow:0 0 0 1px var(--line),0 6px 16px #0006}[data-th=toi] .pn.lift:not(.pn-h){box-shadow:0 14px 34px #000a}[data-th=toi] .pn-i{background:var(--card)}
 [data-kieu=pro] .pn:not(.pn-h)::before{width:10px;height:10px;margin-left:-5px;top:-5px;background:var(--acc)}[data-kieu=pro] #pnname{font-size:19px}@media(max-width:760px){[data-kieu=pro] #pnname{font-size:17px}}
-[data-kieu=pro] nav .ng [data-p=pin]{white-space:nowrap;letter-spacing:-.02em;font-size:12px}
+
