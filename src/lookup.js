@@ -73,7 +73,7 @@ function twPut(){ // chưa kéo thì nằm ngay trên nút ghi nhanh và tự tr
   const b=$('#twbtn');if(!b||b.hidden)return;const S=b.offsetWidth,W=innerWidth,H=innerHeight,m=6;let x,y;
   if(TW.pos){x=TW.pos[0]*W;y=TW.pos[1]*H}
   else{const q=twRect('#qbtn'),mb=W<=760,z=twRect('nav');x=q?(q.left+q.right-S)/2:W-S-(mb?18:26);y=q?q.top-S-10:(mb&&z?z.top:H)-S-(mb?14:26);
-    const no=['#qbtn','#inkbar','#opts','#pntools','#skinfo','#skz','#gabar','#rfoot','#editor .foot'].map(twRect).filter(Boolean);
+    const no=['#qbtn','#inkbar','#opts','#pntools','#skinfo','#skz','#gabar','#rfoot','#editor .foot','#cards footer'].map(twRect).filter(Boolean);
     for(let i=0,k=1;k&&i<9;i++){k=0;for(const r of no)if(x<r.right&&x+S>r.left&&y<r.bottom&&y+S>r.top&&r.top-S-8>m){y=r.top-S-8;k=1}}}
   b.style.left=Math.max(m,Math.min(W-S-m,x))+'px';b.style.top=Math.max(m,Math.min(H-S-m,y))+'px';
 }
