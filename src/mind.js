@@ -41,7 +41,7 @@ function mindDel(yes){
   mindDone();const n=MI.p,note=MI.n,x=mindTree(n).get(MI.sel);if(!x?.up||diaFx(n,x.i))return;if(n.tpl==='flow'&&!x.x.e&&diaNext(x).length===1){const no=new Set(x.kids.filter(c=>c.x.e).flatMap(c=>[c,...mindUnder(c)]).map(c=>c.i));mindDo(()=>{n.mm=diaOut(n.mm.filter(y=>!no.has(y.i)),n.mm.find(y=>y.i===x.i));for(const i of [x.i,...no])delete n.f['m.'+i];MI.sel=diaNext(x)[0].i});return toast('Đã xoá bước này, bước sau nối lên trên',()=>{if(MI.p===n&&mindOn())mindUndo()})}if(!yes){const k=mindUnder(x).length;return sure('ý này',k?`${k} ý bên trong cũng bị xoá.`:'',()=>{mindDel(1);$('#mind').focus({preventScroll:true})})}const out=[x,...mindUnder(x)],ids=new Set(out.map(c=>c.i)),rows=(n.mm||[]).filter(y=>ids.has(y.i)),txt=out.map(c=>['m.'+c.i,n.f['m.'+c.i]]).filter(v=>v[1]!=null),l=x.up.kids,k=l.indexOf(x),at=(n.mm||[]).findIndex(y=>y.i===x.i);
   mindDo(()=>{n.mm=n.mm.filter(y=>!ids.has(y.i));for(const i of ids)delete n.f['m.'+i];MI.sel=(l[k+1]||l[k-1]||x.up).i});
   toast(out.length>1?`Đã xoá ý này và ${out.length-1} ý bên trong`:'Đã xoá ý này',()=>{
-    const m=D.notes.get(note.id),p=m?.pages.find(q=>q.id===n.id);if(!p)return;const has=new Set((p.mm||[]).map(y=>y.i)),back=rows.filter(y=>!has.has(y.i));if(!back.length)return;const put=()=>{const mm=[...(p.mm||[])];mm.splice(at,0,...back);p.mm=mm;for(const [i,t] of txt)p.f[i]??=t};
+    const m=noteRd(note.id),p=m?.pages.find(q=>q.id===n.id);if(!p)return;const has=new Set((p.mm||[]).map(y=>y.i)),back=rows.filter(y=>!has.has(y.i));if(!back.length)return;const put=()=>{const mm=[...(p.mm||[])];mm.splice(at,0,...back);p.mm=mm;for(const [i,t] of txt)p.f[i]??=t};
     if(MI.p===p&&mindOn())mindDo(()=>{put();MI.sel=x.i});else{put();save('notes',m)}});
 }
 function mindMove(id,to,where,side){ // where: in = thành nhánh con, up/dn = đứng trước/sau
@@ -181,6 +181,7 @@ function maPick(){ // chọn ghi chú để vẽ
   g.onclose=()=>{$('#nnew').hidden=false};$('#nlist').onclick=e=>{const id=e.target.closest('[data-n]')?.dataset.n;if(id){g.close();maOpen(D.notes.get(id))}};g.showModal();
 }
 function maOpen(n){
+  if(isLocked(n))return toast('Ghi chú này có khoá, mà mindmap mới thì không. Bạn bỏ khoá trước rồi vẽ nhé.');
   if(!n||n.del)return;const t=maText(n),k=maLeft(n);MA.n=n;MA.run++;MA.busy=false;$('#mah').textContent=`Vẽ mindmap từ "${plainName(n)}"`;
   $('#mamsg').textContent=t?k?`Có ${k} trang viết tay chưa đọc chữ nên chưa được đưa vào. Bạn mở trang đó, bấm Đọc chữ rồi quay lại nếu cần.`:'':k?'Ghi chú này chỉ có chữ viết tay chưa đọc. Bạn mở ghi chú, bấm Đọc chữ trước nhé.':'Ghi chú này còn trống.';
   $('#mago').disabled=!t;$('#mago').textContent='Vẽ mindmap';if(!$('#madlg').open)$('#madlg').showModal();

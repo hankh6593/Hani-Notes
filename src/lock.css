@@ -1,0 +1,10 @@
+/* Khoá ghi chú (lock.js) */
+#khbtn.on{background:var(--acc-soft,var(--field));color:var(--ink)}
+#khdlg .khpin{-webkit-text-security:disc;letter-spacing:.18em;font-size:18px}
+#khdlg p{margin:0}#khdlg .lk{justify-self:start}
+.khcode{font:700 clamp(15px,4.4vw,21px)/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;text-align:center;padding:14px 8px;border-radius:12px;background:var(--field);user-select:all;overflow-wrap:anywhere}
+.khtwo{display:flex;flex-wrap:wrap;gap:8px}.khtwo .btn{flex:1}
+dialog label.khck{display:flex;align-items:center;gap:10px;min-height:44px}.khck input{width:22px;height:22px;flex:none}
+.khwarn{margin:0;padding-left:20px;font-size:14px;color:var(--mute);display:grid;gap:4px}
+#khdlg .khlost{margin-right:auto}
+.nitem>.ic{flex:none}

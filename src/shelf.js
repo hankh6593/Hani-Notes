@@ -50,7 +50,7 @@ const shBack=(a,l)=>`<button class="ib ${a==='list'?'mback':''}" data-sh="${a}" 
 function renderShelf(){
   if(SH.drag?.on)return;const box=$('#shelfwrap'),W=box.clientWidth;if(!W)return;
   if(SH.book){const b=D.books.get(SH.book);if(b&&!b.del)return renderBook(b,box);SH.book=null}
-  const l=books(),gap=W<560?16:28,bw=W<560?Math.floor((W-gap*3)/3):Math.min(168,Math.max(132,Math.floor(W/6)-gap)),cols=Math.max(3,Math.floor((W-gap/2)/(bw+gap))),cnt=new Map;for(const n of live('notes'))cnt.set(n.book,(cnt.get(n.book)||0)+1);
+  const l=books(),gap=W<560?16:28,bw=W<560?Math.floor((W-gap*3)/3):Math.min(168,Math.max(132,Math.floor(W/6)-gap)),cols=Math.max(3,Math.floor((W-gap/2)/(bw+gap))),cnt=new Map;for(const n of liveNotes())cnt.set(n.book,(cnt.get(n.book)||0)+1);
   const key=W+'|'+l.map(b=>`${b.id},${b.u},${cnt.get(b.id)||0}`).join();if(key===SH.key)return;SH.key=key;
   const cells=l.map(b=>{const v=cvOf(b);return `<div class="shc" data-b="${esc(b.id)}"><button data-sh="open" aria-label="Mở sổ ${esc(b.n)}">${coverHtml(v,b.n,bw)}</button><small>${v.x?`<b>${esc(b.n)}</b>`:''}${cnt.get(b.id)||0} ghi chú</small></div>`});
   cells.push(`<div class="shc"><button data-sh="new" class="shnew" style="--bw:${bw}px">${icn('plus')}Sổ mới</button><small></small></div>`);
@@ -61,7 +61,7 @@ function renderShelf(){
 function renderBook(b,box){
   const l=notesOf(b.id),key=[box.clientWidth,b.id,b.u,...l.map(n=>n.id+n.u+(D.ink.get(n.pages[0].id)?.u||''))].join();if(key===SH.key)return;SH.key=key;const v=cvOf(b);
   box.innerHTML=`<div class="bar shbar">${shBack('shelf','Về kệ sổ')}<span>Kệ sổ</span></div><div class="shhead"><button data-sh="cover" aria-label="Đổi bìa sổ ${esc(b.n)}" title="Đổi bìa">${coverHtml(v,b.n,box.clientWidth<560?104:138)}</button><div><h1>${esc(b.n)}</h1><p>${l.length} ghi chú</p><div class="shact"><button class="btn pri" data-sh="note">${icn('plus')}Ghi chú mới</button><button class="btn" data-sh="cover">${icn('pen')}Đổi bìa</button><button class="btn" data-sh="name">Đổi tên</button></div></div></div>
-  ${l.length?`<div class="shgrid">${l.map(n=>{const t=template(n.pages[0].tpl);return `<button data-n="${esc(n.id)}"><span class="th">${isMind(n)?`<span class="shmind">${icn(mindIc(n))}</span>`:`<span class="paper" style="width:${t.w}px;height:${t.h}px"></span>`}</span><b>${esc(plainName(n))}</b><small>${dm(iso(new Date(n.c)))} · ${n.pages.length} trang</small></button>`}).join('')}</div>`:'<p class="empty">Sổ này chưa có ghi chú nào.</p>'}`;
+  ${l.length?`<div class="shgrid">${l.map(n=>{const t=template(n.pages[0].tpl);return `<button data-n="${esc(n.id)}"><span class="th">${n.lk?`<span class="shmind">${icn('lock')}</span>`:isMind(n)?`<span class="shmind">${icn(mindIc(n))}</span>`:`<span class="paper" style="width:${t.w}px;height:${t.h}px"></span>`}</span><b>${esc(plainName(n))}</b><small>${dm(iso(new Date(n.c)))}${n.lk?'':` · ${n.pages.length} trang`}</small></button>`}).join('')}</div>`:'<p class="empty">Sổ này chưa có ghi chú nào.</p>'}`;
   paintCovers(box,[v]);SH.io?.disconnect();SH.io=new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){SH.io.unobserve(x.target);const n=D.notes.get(x.target.dataset.n),p=x.target.querySelector('.paper');if(n&&p){p.innerHTML=template(n.pages[0].tpl).html;drawPaper(p,n.pages[0])}}},{root:$('#shelfpage'),rootMargin:'300px'});
   box.querySelectorAll('[data-n]').forEach(e=>SH.io.observe(e));
 }

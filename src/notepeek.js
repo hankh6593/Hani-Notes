@@ -2,10 +2,10 @@
    Khung trái chỉ xem: không sửa, không lưu gì vào ghi chú đó. Bấm Đổi bên để viết vào nó.
    Trang giấy dựng lại từ mẫu và dữ liệu của trang; mindmap mượn phần xếp của mind.js trên một bản chép (pkMindDo). */
 const PK={id:null,v:[],zoom:1,w:0,m:null,at:new Map,io:null,t:0,i:0};
-const peekNote=()=>{const n=PK.id&&D.notes.get(PK.id);return n&&!n.del?n:null};
+const peekNote=()=>{const n=PK.id&&noteRd(PK.id);return n&&!n.del?n:null};
 const pkBody=()=>$('#pkbody');
 function peekOpen(id){
-  const n=D.notes.get(id);if(!n||n.del)return;if(RD.open){closeDoc(true);meta('src','')}if(CT.on){CT.on=false;ctSave();ctFold(false)}if(RD.tab==='meet')RD.tab='notes';SH.on=false;pkKeep();if(PK.id!==id)PK.zoom=1;PK.id=id;meta('peek',id);
+  const n=noteRd(id);if(!n&&isLocked(id))return void khAsk(id).then(ok=>ok&&peekOpen(id));if(!n||n.del)return;if(RD.open){closeDoc(true);meta('src','')}if(CT.on){CT.on=false;ctSave();ctFold(false)}if(RD.tab==='meet')RD.tab='notes';SH.on=false;pkKeep();if(PK.id!==id)PK.zoom=1;PK.id=id;meta('peek',id);
   $('#notepage').classList.add('focus');renderSide();layoutSplit();peekDraw(true);toolbar();fitPage();
 }
 function peekClose(quiet){ // quiet: khung trái sắp mở thứ khác
@@ -81,7 +81,7 @@ function peekSend(){ // đưa đoạn đang chọn sang ghi chú bên phải, ng
   noteLine(t);
   toast('Đã chép sang ghi chú đang viết.');
 }
-function peekSeen(id){if(!PK.id)return;const n=D.notes.get(PK.id);if(id!==PK.id&&!n?.pages.some(p=>p.id===id||p.mm?.some(x=>x.g===id)))return;clearTimeout(PK.t);PK.t=setTimeout(()=>PK.id&&peekDraw(),350)} // ghi chú đang xem vừa đổi, ở bên phải hoặc ở máy khác
+function peekSeen(id){if(!PK.id)return;const n=noteRd(PK.id);if(id!==PK.id&&!n?.pages.some(p=>p.id===id||p.mm?.some(x=>x.g===id)))return;clearTimeout(PK.t);PK.t=setTimeout(()=>PK.id&&peekDraw(),350)} // ghi chú đang xem vừa đổi, ở bên phải hoặc ở máy khác
 function initPeek(){
   const b=(i,k,l)=>`<button class="ib" id="${i}" title="${l}" aria-label="${l}">${icn(k)}</button>`;
   $('#bar2').insertAdjacentHTML('beforebegin',`<section id="peek" aria-label="Ghi chú để xem" hidden><div class="ebar pkhead">${b('pkx','x','Đóng, chỉ giữ ghi chú đang viết')}<button id="pkname" title="Chọn ghi chú khác"><b></b>${icn('right')}</button><button class="pill" id="pkswap" title="Đổi bên: viết vào ghi chú này">${icn('swap')}<span>Đổi bên</span></button>${b('pkflip','split','Xếp trên dưới hoặc trái phải')}</div><div id="pkbody" tabindex="0"></div><button class="btn pri" id="pkcopy" hidden>Chép sang ghi chú</button><div class="ebar foot"><span id="pkpages"></span><div class="zoom">${b('pkzo','minus','Thu nhỏ')}<span id="pkz"></span>${b('pkzi','plus','Phóng to')}</div></div></section>`);

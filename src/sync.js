@@ -40,14 +40,14 @@ async function receive(u,l,live){
   for(const r of l){
     cur=Math.max(cur,r.s);const i=r.key.indexOf('_'),s=r.key.slice(0,i),id=r.key.slice(i+1);if(!STORES.includes(s))continue;
     let x;try{x=r.x||await unzip(r.get?await r.get():r.d)}catch{continue}if(x?.id!==id||x.u!==r.u||!OK[s](x))continue;
-    if(Y.user!==u)return;Y.wait.delete(r.key);PA.hush=1;try{if(merge(s,x,r))got.push([s,id])}finally{PA.hush=0}
+    if(Y.user!==u)return;Y.wait.delete(r.key);PA.hush=KH.raw=1;try{if(merge(s,x,r))got.push([s,id])}finally{PA.hush=KH.raw=0}
   }
   await flush();if(Y.user!==u)return;if(got.length)onRemote(got);
   if(!queue.size){Y.cur=cur;await saveSeen()}
   if(live){if(!Y.ready)rpSoon();Y.ready=true;upSoon();gaUpSoon(3000);if(ART){$('#nretry').hidden=true;$('#suser').textContent='Dữ liệu tự lưu vào Neon của bạn. Mở trang này trên máy nào cũng thấy.';guests();kbShare()}else if(Y.neon)$('#suser').textContent=neonText()}pushSoon(0);
 }
 function merge(s,x,r){ // trả true nếu dữ liệu trên máy này thay đổi
-  const k=r.key,l=D[s].get(x.id),base=Y.seen[k];Y.seen[k]=x.u;
+  const k=r.key,l=raw(s,x.id),base=Y.seen[k];Y.seen[k]=x.u;
   if(!l){save(s,x,true);return true}
   if(l.u===x.u)return false;
   if(r.by===Y.me&&l.u>x.u)return false;
@@ -55,6 +55,9 @@ function merge(s,x,r){ // trả true nếu dữ liệu trên máy này thay đ�
   if(both){
     if(s==='docs'&&!l.del&&!x.del){const w=l.u>x.u?l:x;w.marks=mergeMarks(l.marks,x.marks);w.words=mergeMarks(l.words,x.words);if(l.sum||x.sum)w.sum=mergeSum(l.sum,x.sum);{const o=(l.tocAt||0)>(x.tocAt||0)?l:x;if(o.tocAt){w.toc=o.toc;w.tocAt=o.tocAt;w.off=o.off}}for(const k of ['cloud','asset','fb']){const v=l[k]||x[k];if(v)w[k]=v}w.note=w.note||l.note||x.note;w.u=Math.max(l.u,x.u);save(s,w);return true}
     if(s==='days'&&!l.del&&!x.del){const w=l.u>x.u?l:x,o=w===l?x:l;w.foc=[...new Map([...(o.foc||[]),...(w.foc||[])].map(f=>[f.id,f])).values()].sort((a,b)=>a.s-b.s);if(o.note&&w.note!==o.note&&!(w.note||'').includes(o.note))w.note=[w.note,o.note].filter(Boolean).join('\n');if(o.goals){const g=new Set((w.goals||[]).map(a=>a.t));w.goals=[...(w.goals||[]),...o.goals.filter(a=>!g.has(a.t))]}if(l.vo&&x.vo)w.vo.pr=mergePr(l.vo.pr,x.vo.pr);if(l.gr&&x.gr)w.gr=mergeGr(l.gr,x.gr);w.u=Math.max(l.u,x.u);save(s,w);return true}
+    if((l.lk||x.lk)&&(s==='ink'||s==='notes'&&!l.del===!x.del)){const w=l.lk&&!x.lk?l:x.lk&&!l.lk?x:l.u>x.u?l:x,o=w===l?x:l; // có khoá: không đọc được để gộp, nên giữ cả hai, lúc mở khoá mới gộp
+      if(s==='ink'){const a=[...(l.lk?.o||[]),...(x.lk?.o||[]),...(o.lk&&o.lk.d!==w.lk.d?[{k:o.lk.k,d:o.lk.d}]:[])];if(a.length)w.lk.o=a;if(!o.lk||o.s.length)w.s=[...w.s,...o.s]}else if(!l.del&&(o.lk?o.lk.d!==w.lk.d:true))khCopy(o,w);
+      w.u=Math.max(l.u,x.u);save(s,w);return true}
     if(s==='ink'){const has=new Set(l.s.map(a=>JSON.stringify(a)));l.s=[...l.s,...x.s.filter(a=>!has.has(JSON.stringify(a)))];if(!l.hw&&x.hw)l.hw=x.hw;l.u=Math.max(l.u,x.u);save(s,l);return true}
     if(!l.del!==!x.del){const keep=l.del?x:l;keep.u=Math.max(l.u,x.u);save(s,keep);return true} // sửa thắng xoá
     if(s==='notes'&&!l.del)keepCopy(l.u>x.u?x:l,l.u>x.u?l:x);
@@ -65,8 +68,11 @@ function keepCopy(lose,win){ // giữ lại bản thua nếu có chữ khác, đ
   const w=new Map(win.pages.map(p=>[p.id,p.f])),art=n=>n.pages.flatMap(p=>p.mm||[]).flatMap(x=>[x.k&&JSON.stringify(x.k),x.g,x.l&&x.i+x.l,x.to&&x.i+JSON.stringify(x.to)].filter(Boolean)),has=new Set(art(win));
   if(art(lose).every(a=>has.has(a))&&lose.pages.every(p=>Object.entries(p.f).every(([k,v])=>!v||w.get(p.id)?.[k]===v)))return;
   const c=structuredClone(lose);c.id=uid();c.name=plainName(lose)+' (bản trùng)';
-  for(const p of c.pages){const old=p.id;p.id=uid();const ink=D.ink.get(old);if(ink)save('ink',{id:p.id,note:c.id,s:structuredClone(ink.s),...(ink.hw?{hw:{...ink.hw}}:{})})}
+  for(const p of c.pages){const old=p.id;p.id=uid();const ink=raw('ink',old);if(ink&&!ink.lk)save('ink',{id:p.id,note:c.id,s:structuredClone(ink.s),...(ink.hw?{hw:{...ink.hw}}:{})})}
   save('notes',c);toast(`"${plainName(lose)}" được sửa ở cả hai máy. Bản còn lại nằm trong "${c.name}".`);
+}
+function khCopy(o,w){ // ghi chú có khoá bị sửa ở cả hai máy
+  if(!o.lk)return keepCopy(o,w);const id=uid();save('notes',{...o,id,name:((o.name||'Ghi chú đã khoá')+' (bản trùng)').slice(0,90),lk:{...o.lk,of:o.lk.of||o.id}});toast('Một ghi chú khoá được sửa ở cả hai máy. Bản còn lại nằm trong "bản trùng", mở bằng cùng mã số.');
 }
 function pushSoon(ms=2500){if(Y.ready){clearTimeout(Y.timer);Y.timer=setTimeout(pushAll,ms)}}
 async function pushAll(){

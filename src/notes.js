@@ -1,9 +1,9 @@
 // Các trang của ghi chú xếp thành một cột cuộn từ trên xuống. Mỗi trang là một "view" có bảng vẽ riêng; N.page là trang đang dùng.
 const NOB={unsel(){},fit(){},draw(){},list:()=>[],S:1,w:0,h:0,o:{id(){}}};
 const N={note:null,page:0,mode:'type',q:'',zoom:1,views:[],at:null,shown:null,hold:false,width:0,get board(){return curView()?.board||NOB}};
-const plainName=n=>n.name||['title','word','project','customer','m.r'].map(k=>n.pages.map(p=>p.f[k]).find(Boolean)).find(Boolean)||(n.pages[0]?.tpl==='venn'&&['a','b'].map(k=>n.pages[0].f['m.'+k]).filter(Boolean).join(' và '))||'Chưa đặt tên';
+const plainName=n=>n.name||(n.lk?'Ghi chú đã khoá':'')||['title','word','project','customer','m.r'].map(k=>n.pages.map(p=>p.f[k]).find(Boolean)).find(Boolean)||(n.pages[0]?.tpl==='venn'&&['a','b'].map(k=>n.pages[0].f['m.'+k]).filter(Boolean).join(' và '))||'Chưa đặt tên';
 const books=()=>live('books').sort((a,b)=>(a.o??a.c)-(b.o??b.c));
-const notesOf=b=>live('notes').filter(n=>n.book===b).sort((a,b)=>b.c-a.c);
+const notesOf=b=>liveNotes().filter(n=>n.book===b).sort((a,b)=>b.c-a.c);
 // Bỏ dấu, giữ nguyên số ký tự để tô đậm đúng chỗ
 const chars=s=>[...String(s).normalize('NFC')];
 const fold=a=>a.map(c=>{const x=c.normalize('NFD')[0].toLowerCase();return x==='đ'?'d':x[0]}).join('');
@@ -35,14 +35,14 @@ function renderSide(){
   if(r){
     el.innerHTML=`<p class="count">${r.res.length?`${r.res.length} ghi chú trong mọi sổ`:'Không tìm thấy trong sổ nào. Trang viết tay cần bấm "Đọc chữ" một lần thì mới tìm được.'}</p>`+r.res.slice(0,80).map(x=>`<div class="hit"><b>${mark(plainName(x.n),r.toks)}</b><small>${esc(D.books.get(x.n.book)?.n||'')}</small>${x.hits.map(h=>`<button data-note="${esc(x.n.id)}" data-p="${h.p}" data-k="${esc(h.k||'')}"><i>${h.w}</i> ${mark(h.s,r.toks)}</button>`).join('')}${x.more>0?`<small>và ${x.more} chỗ khác</small>`:''}</div>`).join('')+`<button class="btn hqn" data-hq>${icn('ask')}Hỏi lại về "${esc(N.q.trim().slice(0,40))}"</button>`;return;
   }
-  el.innerHTML=books().map(b=>{const l=notesOf(b.id);return `<details open data-book="${esc(b.id)}"><summary><i class="cover" style="background:${cvTint(b)}"></i><span>${esc(b.n)}</span><small>${l.length}</small><button data-newin="${esc(b.id)}" aria-label="Thêm ghi chú vào ${esc(b.n)}" title="Thêm ghi chú">+</button><button data-bookmenu="${esc(b.id)}" aria-label="Sửa sổ ${esc(b.n)}" title="Đổi tên hoặc xoá sổ">⋯</button></summary>${l.map(n=>`<button class="nitem" ${n===N.note?'aria-current="true"':''} data-note="${esc(n.id)}" data-p="0">${isMind(n)?icn(mindIc(n)):''}<span>${esc(plainName(n))}</span><small>${dm(iso(new Date(n.c)))}</small></button>`).join('')||'<p class="empty">Chưa có ghi chú.</p>'}</details>`}).join('');
+  el.innerHTML=books().map(b=>{const l=notesOf(b.id);return `<details open data-book="${esc(b.id)}"><summary><i class="cover" style="background:${cvTint(b)}"></i><span>${esc(b.n)}</span><small>${l.length}</small><button data-newin="${esc(b.id)}" aria-label="Thêm ghi chú vào ${esc(b.n)}" title="Thêm ghi chú">+</button><button data-bookmenu="${esc(b.id)}" aria-label="Sửa sổ ${esc(b.n)}" title="Đổi tên hoặc xoá sổ">⋯</button></summary>${l.map(n=>`<button class="nitem" ${n.id===N.note?.id?'aria-current="true"':''} data-note="${esc(n.id)}" data-p="0">${n.lk?icn('lock'):isMind(n)?icn(mindIc(n)):''}<span>${esc(plainName(n))}</span><small>${dm(iso(new Date(n.c)))}</small></button>`).join('')||'<p class="empty">Chưa có ghi chú.</p>'}</details>`}).join('');
 }
 let sideT;const sideSoon=()=>{clearTimeout(sideT);sideT=setTimeout(renderSide,350)};
 const pg=()=>N.note?.pages[N.page];
 const curView=()=>{const p=pg();return p&&N.views.find(v=>v.id===p.id)};
 const viewOf=e=>N.views.find(v=>v.sheet.contains(e));
 function openNote(id,p=0,key){
-  const n=D.notes.get(id);if(!n||n.del)return;if(RD.tab==='meet')RD.tab='notes';SH.on=false;N.board.unsel();if(RD.open&&RD.open.note!==id)closeDoc(true);if(N.note!==n)N.shown=null;N.at=null;N.note=n;N.page=Math.min(p,n.pages.length-1);renderSide();renderPage();meta('lastNote',id);
+  const n=noteRd(id);if(!n&&isLocked(id))return void khAsk(id).then(ok=>ok&&openNote(id,p,key));if(!n||n.del)return;if(RD.tab==='meet')RD.tab='notes';SH.on=false;N.board.unsel();if(RD.open&&RD.open.note!==id)closeDoc(true);if(N.note!==n)N.shown=null;N.at=null;N.note=n;N.page=Math.min(p,n.pages.length-1);renderSide();renderPage();meta('lastNote',id);
   if(innerWidth<900)$('#notepage').classList.add('focus');
   if(isMind(n)){if(key?.startsWith('m.'))mindGo(key.slice(2));return}
   if(key){const f=curView().fields.querySelector(`[data-k="${CSS.escape(key)}"]`);if(f){f.scrollIntoView({block:'center',inline:'center'});f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),2400)}}
@@ -72,7 +72,7 @@ function renderMind(){ // ghi chú mindmap có khung riêng, không có trang gi
   noteNames();for(const v of N.views){if(act===v.board)act=null;v.sheet.remove()}N.views=[];N.page=0;N.shown=N.note.id;N.at=pg().id;mindOpen(N.note);toolbar();wandLeft();gaBar();
 }
 function renderPage(){
-  N.board.unsel();const has=!!N.note;layoutSplit();if(isMind(N.note))return renderMind();mindOpen(null);if(!has){N.shown=N.at=null;if(WD.cur?.kind==='note')wandShut();gaBar();return toolbar()}
+  N.board.unsel();khBtn();const has=!!N.note;layoutSplit();if(isMind(N.note))return renderMind();mindOpen(null);if(!has){N.shown=N.at=null;if(WD.cur?.kind==='note')wandShut();gaBar();return toolbar()}
   const n=N.note,box=$('#sheets'),old=new Map(N.shown===n.id?N.views.map(v=>[v.id,v]):[]),was=N.views;
   noteNames();
   N.views=n.pages.map(p=>{const v=old.get(p.id);return v?.tpl===p.tpl?v:makeView(p)});
@@ -161,8 +161,8 @@ function pick(title,cb,withReq,half,cur){pickFor=cb;pickCur=cur||'';$('#ptitle')
 function ask(title,value,ok,del){const f=$('#aform');$('#atitle').textContent=title;f.v.value=value;$('#adel').hidden=!del;$('#acov').hidden=true;f.onsubmit=e=>{e.preventDefault();const v=f.v.value.trim();if(v){$('#adlg').close();ok(v)}};$('#adel').onclick=()=>{$('#adlg').close();del()};$('#adlg').showModal();f.v.select()}
 function bookEdit(k){ask('Tên sổ',k.n,v=>{k.n=v;save('books',k);renderSide()},()=>{const l=notesOf(k.id);sure(`sổ ${cutName(k.n)}`,l.length?`${l.length} ghi chú trong sổ này cũng bị xoá.`:'Sổ này đang trống.',()=>removeNotes(l,k,`Đã xoá sổ "${k.n}" và ${l.length} ghi chú`))});$('#acov').hidden=false;$('#acov').onclick=()=>{$('#adlg').close();coverDlg(k.id)}}
 function removeNotes(ns,book,msg){
-  const gone=[...ns.map(n=>['notes',n]),...(book?[['books',book]]:[])];gone.forEach(([s,x])=>{x.del=1;save(s,x)});if(N.note?.del)N.note=null;renderSide();renderPage();
-  toast(msg,()=>{gone.forEach(([s,x])=>{const y=D[s].get(x.id);delete y.del;save(s,y)});renderSide();if(ns[0])openNote(ns[0].id)});
+  const gone=[...ns.map(n=>['notes',n]),...(book?[['books',book]]:[])];gone.forEach(([s,x])=>{if(s==='notes'&&x.lk&&KH.open.has(x.id))x=noteOf(x.id);x.del=1;save(s,x)});if(N.note?.del)N.note=null;renderSide();renderPage();
+  toast(msg,()=>{gone.forEach(([s,x])=>{const y=raw(s,x.id);delete y.del;save(s,y)});renderSide();if(ns[0])openNote(ns[0].id)});
 }
 function initNotes(){
   const sc=$('#scroller'),box=$('#sheets');let tick=0;sc.addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;onScroll()})},{passive:true});
