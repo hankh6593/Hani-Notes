@@ -61,10 +61,10 @@ const foHas=n=>n.pages.some(p=>p.hg&&foHands(p).some(h=>p.hg[h.hid]))||n.pages.s
 function foLater(){if(!FO.raf)FO.raf=requestAnimationFrame(()=>{FO.raf=0;if(N.views.some(v=>v.board.busy())){clearTimeout(FO.wt);FO.wt=setTimeout(foLater,250)}else foApply()})} // đang viết dở thì đợi nhấc bút
 const foFonts=()=>{FO.tp=new WeakMap;foLater()}; // chiều cao dòng có thể đã đổi
 function foInk(){if(N.note&&!isMind(N.note)&&(!$('#toc').hidden||N.views.some(v=>v.fo||v.fob?.some(b=>b.hid))||N.note.pages.some(p=>foHands(p).length)))foLater()} // nét trên trang vừa đổi
-const foShown=e=>{if(FO.busy||!N.note||!e.isConnected||e.cell||!$('#sheets').contains(e))return;if(foHas(N.note))foApply();else foLater()}; // gọi sau mỗi lần ô chữ vẽ lại
-function foApply(){
+const foShown=e=>{if(FO.busy||!N.note||!e.isConnected||e.cell||!$('#sheets').contains(e))return;if(foHas(N.note))foApply(e===document.activeElement);else foLater()}; // gọi sau mỗi lần ô chữ vẽ lại
+function foApply(typing){
   if(FO.busy||!N.note||isMind(N.note)||!$('#scroller').clientWidth||N.shown!==N.note.id)return;FO.busy=true;
-  try{const R=foScan(N.note);N.views.forEach((v,i)=>{if(R[i]?.p.id===v.id)foView(v,R[i])})}finally{FO.busy=false}nearViews();foToc();
+  try{const R=foScan(N.note);N.views.forEach((v,i)=>{if(R[i]?.p.id===v.id)foView(v,R[i])})}finally{FO.busy=false}nearViews();if(typing&&!$('#toc').hidden){clearTimeout(FO.tt);FO.tt=setTimeout(foToc,200)}else foToc();
 }
 function foView(v,r){
   const any=r.all||Object.values(r.h).some(l=>l.some(Boolean))||Object.values(r.bd).some(b=>b.length);if(any&&!r.all&&!v.built)buildView(v);let z=null;

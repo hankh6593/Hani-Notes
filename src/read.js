@@ -115,7 +115,7 @@ async function openDoc(id,choose,peek){ // peek: mở từ chỗ lấy của tra
   }catch(e){console.error('open',e);if(live2())$('#rscroll').innerHTML=`<p class="rmsg">${esc(e?.message==='offline'?'Chưa tải được sách từ tài khoản. Bạn kiểm tra mạng, đăng nhập rồi mở lại.':openErr(e))}</p>`}
 }
 function closeDoc(quiet){
-  if(!RD.open)return;snapEnd(true);wandOff();if(WD.cur?.kind==='book')wandShut();flushShort();RD.board.unsel();flushHl();clearPick();$('#rpanel').hidden=true;RD.gen++;RD.task?.cancel();RD.doc?.loadingTask.destroy();RD.urls.forEach(URL.revokeObjectURL);if(window.CSS?.highlights)CSS.highlights.clear();
+  if(!RD.open)return;posF?.();snapEnd(true);wandOff();if(WD.cur?.kind==='book')wandShut();flushShort();RD.board.unsel();flushHl();clearPick();$('#rpanel').hidden=true;RD.gen++;RD.task?.cancel();RD.doc?.loadingTask.destroy();RD.urls.forEach(URL.revokeObjectURL);if(window.CSS?.highlights)CSS.highlights.clear();
   Object.assign(RD,{open:null,doc:null,ep:null,p:null,tc:null,task:null,urls:[],pw:0,yt:null});$('#rscroll').textContent='';if(!quiet){meta('src','');layoutSplit();$('#notepage').classList.toggle('focus',!!N.note) /* không còn gì bên trái thì ghi chú chiếm hết màn hình */;renderSide();toolbar();fitPage()}
 }
 // Mở sách hoặc clip: chọn ghi chú có sẵn, hoặc tạo ghi chú mới
@@ -144,7 +144,8 @@ async function goTo(i,o={}){
   else if(o.find&&RD.doc){const e=[...s.querySelectorAll('.rdx h1,.rdx h2,.rdx h3,.rdx p')].find(x=>sameTitle(x.textContent,o.find));if(e)top(e)}else if(o.frac)s.scrollTop=o.frac*(s.scrollHeight-s.clientHeight);
   requestAnimationFrame(()=>{if(ok()){RD.lock=false;keepPos()}});
 }
-let posT;function keepPos(){const d=RD.open;if(!d||d.type==='clip'||RD.lock)return;const i=RD.i,f=Math.round(frac()*1000)/1000;$('#rmark').classList.toggle('on',!!pageMark());if(d.pos?.i===i&&Math.abs((d.pos.f||0)-f)<.02)return;clearTimeout(posT);posT=setTimeout(()=>{if(d.del)return;d.pos={i,f};d.pct=RD.n>1?(i-1+(RD.ep?f:0))/(RD.ep?RD.n:RD.n-1):1;save('docs',d)},1200)}
+let posT,posF=null;function keepPos(){const d=RD.open;if(!d||d.type==='clip'||RD.lock)return;const i=RD.i,f=Math.round(frac()*1000)/1000;$('#rmark').classList.toggle('on',!!pageMark());clearTimeout(posT);posF=null;if(d.pos?.i===i&&Math.abs((d.pos.f||0)-f)<.02)return;const pct=RD.n>1?(i-1+(RD.ep?f:0))/(RD.ep?RD.n:RD.n-1):1;posF=()=>{clearTimeout(posT);posF=null;const x=D.docs.get(d.id);if(!x||x.del)return;x.pos={i,f};x.pct=pct;save('docs',x)};posT=setTimeout(()=>posF?.(),1200)}
+addEventListener('pagehide',()=>{if(posF){posF();flush()}}); // đóng sách hoặc đóng app ngay sau khi lật trang vẫn nhớ đúng chỗ
 async function drawPdf(ok){
   const p=await RD.doc.getPage(RD.i);if(!ok())return;RD.task?.cancel();const v1=p.getViewport({scale:1}),s=$('#rscroll');RD.p=p;RD.pw=1000;RD.ph=Math.round(1000*v1.height/v1.width);RD.k=1000/v1.width;
   if(RD.sheet.parentElement!==s)s.replaceChildren(RD.sheet);RD.page.querySelector('.textLayer')?.remove();RD.tc=null;RD.canvas.width=1;RD.quiet=true;RD.board.fit();RD.quiet=false;await paintPdf();if(!ok())return;

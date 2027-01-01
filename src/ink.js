@@ -145,14 +145,15 @@ function Board(o){
     if(st.t!=='lasso'&&(!st.at||Math.hypot(e.clientX-st.at[0],e.clientY-st.at[1])>5)){st.at=[e.clientX,e.clientY];clearTimeout(st.hold);const me=st;st.hold=setTimeout(()=>{if(st!==me||me.p.length<9)return; // giữ yên cuối nét: nắn thành hình
       const P=me.p,q=me.hl?flat(line([P[0],P[1]],[P[P.length-3],P[P.length-2]])):toShape(P);if(q){me.p=q;me.ln=me.hl?undefined:1;me.snap=true;live()}},550)}
   }
+  let rubF=0;const rubDraw=()=>{rubF||=requestAnimationFrame(()=>{rubF=0;B.draw()})}; // tẩy nhanh thì mỗi khung hình chỉ vẽ lại một lần
   function rub(e){
     const [x,y]=pt(e),l=B.list(),keep=[],f=flAt(l,x,y),z=o.fo?.();let ch=false;if(f)return rubFlap(f,x-f.p[0],y-f.p[1]);
     for(const s of l){if(s.k==='tb'){const n=z&&foOff(z,s)===null?null:tbRub(s,x,y);if(!n){keep.push(s);continue}ch=true;if(st.add.has(s))st.add.delete(s);else st.gone.push(s);st.add.add(n);keep.push(n);continue}if(s.k==='t'&&!s.eq||isPic(s)||!hits(s,x,y,T.erW)||z&&foOff(z,s)===null){keep.push(s);continue}ch=true;const parts=T.erPart&&!isObj(s)?cut(s,x,y,T.erW):[];if(st.add.has(s))st.add.delete(s);else st.gone.push(s);for(const q of parts){keep.push(q);st.add.add(q)}}
-    if(ch){B.put(keep);B.draw()}
+    if(ch){B.put(keep);rubDraw()}
   }
   function rubFlap(f,x,y){ // tẩy trên giấy lật chỉ tẩy mặt đang thấy của tờ đó
     const k=flSide(f),keep=[];let ch=false;for(const s of f[k]||[]){if(isObj(s)||!hits(s,x,y,T.erW)){keep.push(s);continue}ch=true;if(T.erPart)keep.push(...cut(s,x,y,T.erW))}if(!ch)return;
-    const n=flWith(f,k,keep);if(st.add.has(f))st.add.delete(f);else st.gone.push(f);st.add.add(n);B.put([...B.list().filter(s=>s!==f),n]);B.draw();
+    const n=flWith(f,k,keep);if(st.add.has(f))st.add.delete(f);else st.gone.push(f);st.add.add(n);B.put([...B.list().filter(s=>s!==f),n]);rubDraw();
   }
   // Nút bên thân bút (S Pen): giữ nút là tẩy. Trình duyệt báo mỗi kiểu một khác: buttons 2 hoặc 32 khi chạm, hoặc buttons 1 với lực 0 khi bút còn ở trên không,
   // hoặc chỉ có contextmenu. Vì vậy theo dõi cả lúc bút lơ lửng.
@@ -222,7 +223,7 @@ function Board(o){
       B.select(B.list().filter(q=>flPicked(q,poly)));return}
     if(s.t==='tape'){if(tap){const h=B.list().findLast(q=>q.k==='m'&&hits(q,s.x,s.y,0));if(h)flip(h)}else if(s.p.length>3)B.commit([{k:'m',id:uid(),c:s.c,w:s.w,p:s.p}].map(k=>s.g!=null&&o.fo?.()?foFix(o.fo(),k,s.g):k),[]);B.draw();toolbar();return}
     if(s.p.length){let p=s.p;if(!s.snap&&s.t==='pen'&&!(s.hl&&T.straight)&&s.end&&!tap)p.push(r1(s.end[0]),r1(s.end[1]),p[p.length-1]);if(s.auto&&!s.snap){const q=toShape(p);if(q){p=q;s.ln=1}}
-      const k={c:s.c,w:s.w,p,...s.au};if(s.hl)k.hl=1;else if(s.ln)k.ln=1;else if(s.k)k.k=s.k;if(s.t!=='fig'||!tap){const f=s.fl&&B.list().find(q=>q.id===s.fl.id);if(f){const d=flSide(f);B.commit([flWith(f,d,[...(f[d]||[]),map(k,1,0,0,-f.p[0],-f.p[1])])],[f])}else{const z=s.g!=null&&o.fo?.(),q=z?foFix(z,k,s.g):k,t=s.t==='pen'&&tbTake(B.list(),q);if(t){B.commit([t[0]],[t[1]]);tbSoon(B,t[0].id)}else{B.commit([q],[]);o.drew?.(q)}}}}
+      const k={c:s.c,w:s.w,p,...s.au};if(s.hl)k.hl=1;else if(s.ln)k.ln=1;else if(s.k)k.k=s.k;if(s.t!=='fig'||!tap){const f=s.fl&&B.list().find(q=>q.id===s.fl.id);if(f){const d=flSide(f);B.commit([flWith(f,d,[...(f[d]||[]),map(k,1,0,0,-f.p[0],-f.p[1])])],[f])}else{const z=s.g!=null&&o.fo?.(),q=z?foFix(z,k,s.g):k,t=s.t==='pen'&&tbTake(B.list(),q);if(t){B.commit([t[0]],[t[1]]);tbSoon(B,t[0].id)}else{B.commit([q],[]);o.drew?.(q);if(!q.hl&&!z&&!B.sel&&!ed&&!rubF&&base.width&&seen()&&!o.fo?.()&&!gaLate()){drawStroke(base.getContext('2d'),q,R);B.drawSel();return toolbar()}}}}} // trang nhiều nét: chỉ vẽ thêm nét mới, không vẽ lại cả trang
     B.draw();toolbar();
   }
   function coast(){let {x,y}=v,t=performance.now();const step=n=>{const d=Math.min(40,n-t);t=n;sc.scrollLeft-=x*d;sc.scrollTop-=y*d;const k=Math.exp(-d/320);x*=k;y*=k;if(Math.hypot(x,y)>.03)glide=requestAnimationFrame(step)};glide=requestAnimationFrame(step)} // nhấc tay thì trang trôi thêm một chút
@@ -390,11 +391,15 @@ function doOpt(b){
     case 'hhl':foMark(B,+v);return;case 'selc':B.recolor(v);return;case 'sz-':case 'sz+':B.scale(a==='sz+'?1.2:1/1.2);return;case 'del':B.erase();return;
     case 'tbtype':{const t=B.sel.now[0];B.unsel();if(B.o.note)setMode('type');B.table(t.id,0,0);return}case 'tbrow':case 'tbcol':{B.settle();const t=B.sel.now[0],x=B.sel;B.sel=null;const n=(a==='tbrow'?tbAddRow:tbAddCol)(B,t);B.sel=n?null:x;if(n)B.select([n]);return}
     case 'flturn':flTurn(B,B.sel.now[0]);return;case 'fltype':B.flap(B.sel.now[0]);return;case 'flwrap':flWrap(B);return;
-    case 'copy':T.clip=structuredClone(B.sel.now);B.unsel();inkOpts=true;toast('Đã chép. Mở trang muốn dán, chọn công cụ khoanh rồi bấm Dán.');break;
+    case 'copy':T.clip=structuredClone(B.sel.now);clipImg.clear();for(const i of mvRefs(T.clip).img){const d=D.ink.get(i)?.d;if(d)clipImg.set(i,d)}B.unsel();inkOpts=true;toast('Đã chép. Mở trang muốn dán, chọn công cụ khoanh rồi bấm Dán.');break;
     case 'dup':{const l=foFresh(B.sel.now.map(s=>map(s,1,0,0,24,24)));B.unsel();B.add(l);return}
-    case 'paste':{const [x,y]=B.center(),[p,q,r,s]=bounds(T.clip);B.add(foFresh(T.clip.map(z=>map(z,1,0,0,x-(p+r)/2,y-(q+s)/2))));return}
+    case 'paste':{const [x,y]=B.center(),[p,q,r,s]=bounds(T.clip);B.add(imgOwn(foFresh(T.clip.map(z=>map(z,1,0,0,x-(p+r)/2,y-(q+s)/2))),B.o.owner()));return}
   }
   saveT();toolbar();
+}
+const clipImg=new Map; // ảnh của phần đang chép, giữ sẵn vì ghi chú gốc có thể bị khoá trước khi dán
+function imgOwn(l,note){ // dán sang ghi chú khác thì ảnh có bản riêng, để khoá ghi chú gốc không làm mất ảnh ở đây
+  let t=null;for(const i of mvRefs(l).img){const r=D.ink.get(i),d=r?.d||clipImg.get(i);if(!d||r?.note===note&&r.d&&!r.del)continue;const k='img_'+uid();save('ink',{id:k,note,s:[],d});t=(t||JSON.stringify(l)).replaceAll(JSON.stringify(i),JSON.stringify(k))}return t?JSON.parse(t):l;
 }
 const fresh=s=>s.id?{...s,id:uid()}:s;
 function initInk(){

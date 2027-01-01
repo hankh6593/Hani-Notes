@@ -6,7 +6,7 @@ const books=()=>live('books').sort((a,b)=>(a.o??a.c)-(b.o??b.c));
 const notesOf=b=>liveNotes().filter(n=>n.book===b).sort((a,b)=>b.c-a.c);
 // Bỏ dấu, giữ nguyên số ký tự để tô đậm đúng chỗ
 const chars=s=>[...String(s).normalize('NFC')];
-const fold=a=>a.map(c=>{const x=c.normalize('NFD')[0].toLowerCase();return x==='đ'?'d':x[0]}).join('');
+const FOLD=new Map,fold=a=>a.map(c=>{let r=FOLD.get(c);if(r===undefined){const x=c.normalize('NFD')[0].toLowerCase();FOLD.set(c,r=x==='đ'?'d':x[0])}return r}).join('');
 const foldS=s=>fold(chars(s));
 function mark(s,toks){
   const a=chars(s),f=fold(a);let first=-1;const on=new Set;
@@ -128,7 +128,10 @@ function setMode(m){if(m!=='draw')N.board.unsel();N.mode=m;$('#sheets').classLis
 function pageGrid(){
   const n=N.note,g=$('#gpages');g.innerHTML=n.pages.map((p,i)=>{const t=template(p.tpl);return `<div class="gp" data-id="${esc(p.id)}" aria-current="${i===N.page}"><button data-g="go" data-i="${i}" aria-label="Mở trang ${i+1}"><span class="th" style="aspect-ratio:${t.w}/${t.h}"><span class="paper" style="width:${t.w}px;height:${t.h}px">${t.html}</span></span></button><div><b>${i+1}</b>${[['left','Đưa lên trước',i===0],['right','Đưa ra sau',i===n.pages.length-1],['more','Chuyển sang ghi chú khác, nhân đôi, xoá',0]].map(([k,l,off])=>`<button class="ib" data-g="${k}" data-i="${i}" title="${l}" aria-label="${l}, trang ${i+1}" ${off?'disabled':''}><svg class="ic" aria-hidden="true"><use href="#i-${k}"/></svg></button>`).join('')}</div></div>`}).join('');
   $('#gtip').hidden=n.pages.length<2;if(!$('#gdlg').open)$('#gdlg').showModal();
-  g.querySelectorAll('.gp').forEach((e,i)=>drawPaper(e.querySelector('.paper'),n.pages[i]));
+  drawPapers(g.querySelectorAll('.paper'),n);
+}
+function drawPapers(l,n){ // ghi chú dài: chỉ vẽ hình của trang sắp thấy
+  const at=new Map([...l].map((e,i)=>[e.parentElement,[e,n.pages[i]]])),o=new IntersectionObserver(v=>{for(const x of v)if(x.isIntersecting){o.unobserve(x.target);if(x.target.isConnected)drawPaper(...at.get(x.target))}},{rootMargin:'300px'});for(const e of at.keys())o.observe(e);
 }
 function drawPaper(box,p){ // hình thu nhỏ của một trang: box là .paper nằm trong khung .th
   const t=template(p.tpl),k=box.parentElement.clientWidth/t.w,l=D.ink.get(p.id)?.s||[];box.style.transform=`scale(${k})`;
@@ -138,6 +141,9 @@ function drawPaper(box,p){ // hình thu nhỏ của một trang: box là .paper 
 function addPage(){ // thêm một trang cùng mẫu ngay sau trang đang dùng
   const o=pg(),f={};for(const k of ['title','date','project','version'])if(o.f[k])f[k]=o.f[k];N.note.pages.splice(N.page+1,0,{id:uid(),tpl:o.tpl,f});N.page++;save('notes',N.note);renderPage();
 }
+function pgBack(id,p,i,go){ // lấy lại trang vừa xoá. Đọc lại ghi chú, vì trong lúc chờ nó có thể đã đổi từ máy khác hoặc đã khoá
+  const n=noteRd(id);if(!n||n.del)return toast('Ghi chú đang khoá hoặc đã xoá nên chưa lấy lại trang được.');if(n.pages.some(q=>q.id===p.id))return;const k=Math.min(i,n.pages.length);n.pages.splice(k,0,p);if(N.note===n&&(go||k<=N.page))N.page=go?k:N.page+1;save('notes',n);if(N.note===n)renderPage();
+}
 function pageAct(a,i,yes){
   if(a==='trash'&&!yes)return sure(`trang ${i+1}`,'Chữ và nét viết trên trang này sẽ mất theo.',()=>pageAct(a,i,1));
   const n=N.note,cur=n.pages[N.page].id,back=()=>{const k=n.pages.findIndex(p=>p.id===cur);N.page=k<0?Math.min(N.page,n.pages.length-1):k;save('notes',n);renderPage()};
@@ -145,7 +151,7 @@ function pageAct(a,i,yes){
   N.board.unsel();
   if(a==='left'||a==='right'){const [p]=n.pages.splice(i,1);n.pages.splice(i+(a==='left'?-1:1),0,p)}
   if(a==='dup'){const p=structuredClone(n.pages[i]),k=D.ink.get(p.id);p.id=uid();tkDup(p);n.pages.splice(i+1,0,p);if(k)save('ink',{id:p.id,note:n.id,s:structuredClone(k.s).map(fresh),...(k.hw?{hw:{...k.hw}}:{})})}
-  if(a==='trash'){const [p]=n.pages.splice(i,1);toast(`Đã xoá trang ${i+1}`,()=>{n.pages.splice(Math.min(i,n.pages.length),0,p);save('notes',n);if(N.note===n)renderPage();if($('#gdlg').open)pageGrid()})}
+  if(a==='trash'){const [p]=n.pages.splice(i,1);toast(`Đã xoá trang ${i+1}`,()=>{pgBack(n.id,p,i);if($('#gdlg').open)pageGrid()})}
   back();pageGrid();if(a==='left'||a==='right'){const k=i+(a==='left'?-1:1),l=$('#gpages').querySelectorAll(`[data-i="${k}"]`);[...l].find(b=>b.dataset.g===a&&!b.disabled)?.focus()}
 }
 function makeNote(book,kind,quiet){
@@ -183,7 +189,7 @@ function initNotes(){
   $('#nname').oninput=e=>{N.note.name=e.target.value.trim();save('notes',N.note);sideSoon();if(mindOn())mindDraw()};
   $('#pmore').onclick=()=>{N.board.unsel();N.page=N.note.pages.length-1;addPage()};
   $('#padd').onclick=()=>{N.board.unsel();pick('Thêm trang sau trang này',t=>{const f={},o=pg().f;for(const k of ['title','date','project','version'])if(o[k]&&template(t).fields.some(x=>x.k===k))f[k]=o[k];N.note.pages.splice(N.page+1,0,{id:uid(),tpl:t,f});N.page++;save('notes',N.note);renderPage()},0,0,pg().tpl)};
-  $('#pdel').onclick=()=>sure(`trang ${N.page+1}`,'Chữ và nét viết trên trang này sẽ mất theo.',()=>{N.board.unsel();const n=N.note,i=N.page,[p]=n.pages.splice(i,1);N.page=Math.min(i,n.pages.length-1);save('notes',n);renderPage();toast(`Đã xoá trang ${i+1}`,()=>{n.pages.splice(i,0,p);N.page=i;save('notes',n);if(N.note===n)renderPage()})});
+  $('#pdel').onclick=()=>sure(`trang ${N.page+1}`,'Chữ và nét viết trên trang này sẽ mất theo.',()=>{N.board.unsel();const n=N.note,i=N.page,[p]=n.pages.splice(i,1);N.page=Math.min(i,n.pages.length-1);save('notes',n);renderPage();toast(`Đã xoá trang ${i+1}`,()=>pgBack(n.id,p,i,1))});
   $('#ndel').onclick=()=>{const n=N.note;sure(`ghi chú ${cutName(plainName(n))}`,n.pages.length>1?`Cả ${n.pages.length} trang của ghi chú này sẽ mất theo.`:'',()=>removeNotes([n],null,`Đã xoá "${plainName(n)}"`))};
   box.addEventListener('input',onField);box.addEventListener('keydown',fieldKey);
   box.addEventListener('click',e=>{const b=e.target.closest('.pck');if(!b)return;const f=dataOf(viewOf(b)).f,k=b.dataset.k;if(f[k])delete f[k];else f[k]=true;b.setAttribute('aria-pressed',!!f[k]);save('notes',N.note)});

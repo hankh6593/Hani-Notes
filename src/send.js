@@ -71,7 +71,7 @@ function sdOpen(){
   const n=N.note;if(!n)return;N.board.unsel();if(isMind(n))mindDone();Object.assign(SD,{n,all:true,at:N.page,files:null});SD.made.clear();SD.over.clear();$('#sdh').textContent=`Gửi ${cutName(plainName(n))}`;
   const many=n.pages.length>1;$('#sdwhat').hidden=$('#sdpages').hidden=!many;$('#sdprev').hidden=many;$('#sdprev').removeAttribute('src');
   $('#sdpages').innerHTML=many?n.pages.map((p,i)=>{const t=template(p.tpl);return `<button type="button" data-i="${i}" aria-label="Chỉ gửi trang ${i+1}"><span class="th" style="aspect-ratio:${t.w}/${t.h}"><span class="paper" style="width:${t.w}px;height:${t.h}px">${t.html}</span></span><b>${i+1}</b></button>`}).join(''):'';
-  $('#sddlg').showModal();$('#sdpages').querySelectorAll('.paper').forEach((e,i)=>drawPaper(e,n.pages[i]));sdPrep();
+  $('#sddlg').showModal();drawPapers($('#sdpages').querySelectorAll('.paper'),n);sdPrep();
 }
 async function sdPrep(){ // chuẩn bị sẵn hình theo lựa chọn; đổi lựa chọn thì lượt cũ tự dừng
   const run=++SD.run,n=SD.n,many=n.pages.length>1,l=SD.all||!many?n.pages.map((_,i)=>i):[SD.at],go=$('#sdgo'),save=$('#sdsave'),copy=$('#sdcopy'),msg=$('#sdmsg');

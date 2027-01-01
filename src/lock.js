@@ -88,8 +88,8 @@ function khIdle(){if((KH.keys.size||KH.open.size)&&!GA.st&&Date.now()-KH.at>KHID
 /* ---- Khoá một ghi chú, bỏ khoá, đổi mã ---- */
 function khInks(n){ // nét và ảnh thuộc về ghi chú này; ảnh còn dùng ở chỗ khác thì để nguyên
   const pg=new Set(n.pages.map(p=>p.id)),own=x=>pg.has(x.id)||x.note===n.id,all=[...D.ink.values()],mine=all.filter(own),src=new Set,els=new Set;
-  for(const x of mine)for(const s of x.s||[])if(s.src)src.add(s.src);for(const p of n.pages)for(const m of p.mm||[])if(m.g)src.add(m.g);
-  for(const x of all)if(!own(x)&&!x.del)for(const s of x.s||[])if(s.src)els.add(s.src);for(const m of live('notes'))if(m!==n)for(const p of m.pages)for(const y of p.mm||[])if(y.g)els.add(y.g);
+  for(const x of mine)for(const i of mvRefs(x.s).img)src.add(i);for(const p of n.pages)for(const m of p.mm||[])if(m.g)src.add(m.g);
+  for(const x of [...all,...KH.ink.values()])if(!own(x)&&!x.del)for(const i of mvRefs(x.s).img)els.add(i);for(const m of live('notes'))if(m!==n)for(const p of m.pages)for(const y of p.mm||[])if(y.g)els.add(y.g);
   for(const r of live('days')){if(r.pi?.g)els.add(r.pi.g);for(const i of r.cap?.img||[])els.add(i)}
   return [...new Set([...mine,...[...src].map(i=>raw('ink',i)).filter(Boolean)])].filter(x=>!els.has(x.id)&&!x.lk);
 }

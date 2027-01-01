@@ -31,7 +31,7 @@ async function flush(){
   try{
     if(!db){if(ART&&Y.user){onStatus('saved');onSaved();return}throw Error('no db')}
     await Promise.all([[db,STORES.filter(s=>!EXTRA.includes(s)&&!DAYS.includes(s))],[db2,EXTRA],[db3,DAYS]].map(([d,l])=>{
-      const w=q.filter(v=>l.includes(v[0]));if(!w.length)return;const tx=d.transaction(l,'readwrite');for(const [s,x] of w)tx.objectStore(s).put(x);
+      const w=q.filter(v=>l.includes(v[0]));if(!w.length)return;const tx=d.transaction(l,'readwrite');for(const [s,x] of w)tx.objectStore(s).put(x);tx.commit?.(); // chốt ngay: đóng trang giữa chừng mà chưa chốt thì trình duyệt bỏ cả lần lưu này
       return new Promise((ok,no)=>{tx.oncomplete=ok;tx.onerror=tx.onabort=()=>no(tx.error)})}));
     chan?.postMessage(q);if(!queue.size)onStatus('saved');onSaved();
   }catch(e){for(const v of q){const k=v[0]+'/'+v[1].id;if(!queue.has(k))queue.set(k,v)}onStatus('error');console.error(e)}
