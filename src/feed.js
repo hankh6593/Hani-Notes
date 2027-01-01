@@ -91,7 +91,7 @@ function initFeed(){
 /* ---- Mẩu sách: cắt và dời chỗ đọc đều nhờ cards.js (btGet, btHtml, btRead). Mẩu luôn lấy từ chỗ đang đọc, nên thẻ sách sau chỉ lấy chữ khi thẻ sách trước đã lướt qua.
    Dừng lại ở thẻ rồi mới lướt tiếp thì tính là đã đọc và dời chỗ đọc; lướt vèo qua thì không, thẻ sách sau hiện lại đúng mẩu đó. ---- */
 function feBook(fe){ // cuốn đang đọc gần nhất mà máy này lấy được chữ
-  const d=btBooks().find(d=>btOk(d)?btOf(d.id).x.length:!BT.err.has(btKey(d))&&(RD.have?RD.have.has(d.id):!BT.miss.has(d.id)));if(!d)return [];const n=fe.l.filter(k=>k.startsWith(`b|${d.id}|`)&&fe.d===today()).length;return Array.from({length:FEM.b},(_,i)=>({key:`b|${d.id}|${n+i}`}));
+  const d=btBooks().find(d=>btOk(d)?btOf(d.id).x.length:!BT.err.has(btKey(d))&&(RD.have&&!outside(d)?RD.have.has(d.id):!BT.miss.has(d.id)));if(!d)return [];const n=fe.l.filter(k=>k.startsWith(`b|${d.id}|`)&&fe.d===today()).length;return Array.from({length:FEM.b},(_,i)=>({key:`b|${d.id}|${n+i}`}));
 }
 function feShow(c,i,b){const e=document.querySelector(`#fewrap [data-bi="${i}"] .feb`),x=document.querySelector(`#fewrap [data-bk="${i}"]`);if(!e)return;c.b=b;if(b){e.innerHTML=btHtml(b);gkTag(e,b);bhOn(e);gkAdd(e,{id:c.d.id})}else e.innerHTML='<p class="mut">Chưa lấy được mẩu kế tiếp của cuốn này. Bạn bấm Mở sách để đọc tiếp nhé.</p>';x.disabled=false;x.hidden=!b||b.z.i>=b.n&&b.z.f>=1}
 async function feNext(i){ // soạn trước thẻ sách gần nhất phía dưới

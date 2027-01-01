@@ -63,7 +63,7 @@ if(!ART&&(location.protocol==='https:'||location.hostname==='localhost')){ // b�
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);addEventListener('storage',e=>{if(['kieu','nen','mau'].includes(e.key))theme()});
   $('#sync').hidden=!syncOn;$('#blocal').hidden=syncOn&&!ART;$('#sin').onclick=()=>FB.signIn().catch(e=>{console.error(e);if(!/popup-closed|cancelled/.test(e.code))toast(e.code==='auth/popup-blocked'?'Chrome đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.':'Chưa đăng nhập được: '+(e.code||e.message))});$('#sout').onclick=()=>FB.signOut();
   if(db)onStatus('saved');backupInfo();{const t=await meta('tab').catch(()=>{}),last=await meta('opened').catch(()=>{}),T=today();meta('opened',T);show(last===T&&['note','pin','plan','cal','imp','link','meet','voc','ask','sky','past','tint','feed','help',...(ART?[]:['mail'])].includes(t)?t:'day');remind(); /* lần mở đầu tiên trong ngày thì vào trang Hôm nay */const s=await meta('src').catch(()=>{});if(document.body.dataset.page==='note'&&RD.tab!=='meet'&&s&&D.docs.get(s)&&!D.docs.get(s).del)openDoc(s);else{const k=await meta('peek').catch(()=>{});if(k&&!isLocked(k)&&document.body.dataset.page==='note'&&RD.tab!=='meet'&&!split())peekOpen(k)}}
-  shared?.();
+  shared?.();odBack();
   if(db||ART)startSync().catch(syncFail);
 })();
 

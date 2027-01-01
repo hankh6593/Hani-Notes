@@ -26,7 +26,7 @@ function cvCut(a,skip=0){ // một phần sách thành danh sách thẻ {at, g:[
 }
 /* ---- Mở sách riêng cho thẻ, không đụng tới sách đang mở cạnh ghi chú ---- */
 async function cvBook(d,say){
-  let f=await fileDb('readonly',o=>o.get(d.id));if(f&&d.cloud&&d.size&&f.size!==d.size)f=null;if(!f&&say&&(d.cloud||d.fb&&!ART))f=await fetchFile(d,say);if(!f)throw Error('nofile');
+  let f=await fileDb('readonly',o=>o.get(d.id));if(f&&d.cloud&&d.size&&f.size!==d.size)f=null;if(!f&&say&&(d.cloud||d.fb&&!ART))f=await fetchFile(d,say);if(!f&&outside(d))f=await bookFile(d,{ask:!!say,say});if(!f)throw Error('nofile');
   const r={d,lines:new Map,hy:new Set,stat:null,i:d.pos?.i||1,toc:d.toc||[],parts:new Map};if(d.type==='pdf'){r.doc=await openPdf(f);r.n=r.doc.numPages}else{r.ep=await openEpub(f);r.n=r.ep.n;if(!r.toc.length)r.toc=r.ep.toc}return r;
 }
 function cvFree(r){if(!r)return;for(const i of [...r.parts.keys()])cvDrop(r,i);r.dead=true;r.doc?.loadingTask.destroy()}
@@ -99,7 +99,7 @@ async function cvFeed(o){if(CV.on)return;cvShell(o.t);CV.src=o;await cvSet(o.fir
 async function cvOpen(id,from){
   const d=D.docs.get(id);if(!d||d.del||d.type==='clip'||CV.on)return;if(RD.open?.id===id)posF?.();const run=cvShell(d.t,d),msg=cvMsg;msg('Đang cắt sách thành thẻ…');
   try{const r=await cvBook(d,t=>CV.run===run&&msg(`Đang tải sách về máy này: ${t}%`));if(CV.run!==run)return cvFree(r);CV.r=r;CV.src={card:p=>cvCard(r,p),step:(p,d)=>cvStep(r,p,d),info:p=>{cvInfo();if(!p.end)for(const i of [...r.parts.keys()])if(Math.abs(i-p.i)>4)cvDrop(r,i)},move:cvKeep};const p=await cvFrom(r,from||d.pos);if(CV.run!==run)return;d.t2=Date.now();save('docs',d);await cvSet(p)}
-  catch(e){console.error('thẻ',e);if(CV.run===run)msg(e?.message==='nofile'?'Máy này chưa có file của sách. Bạn mở sách một lần ở đây rồi quay lại nhé.':e?.message==='offline'?'Chưa tải được sách từ tài khoản. Bạn kiểm tra mạng rồi mở lại nhé.':openErr(e),'<button class="btn" data-cv="x">Đóng</button>')}
+  catch(e){console.error('thẻ',e);if(CV.run===run)msg(e?.message==='nofile'?'Máy này chưa có file của sách. Bạn mở sách một lần ở đây rồi quay lại nhé.':e?.message==='offline'?'Chưa tải được sách từ tài khoản. Bạn kiểm tra mạng rồi mở lại nhé.':ODMSG[e?.message]?(e.message==='odlogin'||e.message==='pick'?'Chưa lấy được sách này. Bạn mở sách một lần ở trang Ghi chú rồi quay lại nhé.':ODMSG[e.message]):openErr(e),'<button class="btn" data-cv="x">Đóng</button>')}
 }
 async function cvShut(){
   if(!CV.on)return;gkShut();CV.on=false;CV.run++;const r=CV.r,p=CV.cur,moved=CV.move,S=CV.src;CV.src=null;$('#cards').hidden=true;$('#kds').textContent='';document.body.classList.remove('carding');for(const e of [$('#app'),document.querySelector('nav')])e.inert=false;if(TW.on)twShut();twPut();clearTimeout(CV.t);CV.r=null;

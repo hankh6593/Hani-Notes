@@ -747,6 +747,12 @@ nav button{display:flex;flex-direction:column;align-items:center;justify-content
 #nsheet :is([data-to=mail],[data-to=ask])::after{position:static!important;margin-left:-6px}
 #nsheet>.nft{display:flex;gap:4px;flex:none;margin-top:6px;padding-top:6px;border-top:1.5px solid var(--line)}#nsheet>.nft button{flex:1 1 auto;width:auto;min-height:44px;justify-content:center;gap:6px;padding:0 4px;font-size:13.5px;color:var(--mute);white-space:nowrap}#nsheet>.nft .ic{width:19px;height:19px}#nsheet>.nft .bad,#nsheet>.nft .bad .ic{color:var(--red)}
 }
+/* Sách trong OneDrive (onedrive.js) */
+#oddlg{width:min(560px,calc(100vw - 24px))}#oddlg .hint{margin:0 0 12px;color:var(--mute);font-size:15px}#oddlg .acts{margin-top:14px;flex-wrap:wrap}#oddlg .btn .ic{width:18px;height:18px}
+.odg{background:var(--field);border-radius:calc(18px*var(--k));padding:4px 16px;margin-bottom:14px}.odg summary{min-height:44px;display:flex;align-items:center;font-weight:var(--w7);cursor:pointer}.odg ol{margin:0 0 12px;padding-left:20px;display:grid;gap:12px}.odg li>b,.odg li>span{display:block}.odg li>span{font-size:15px;line-height:1.5}.odg em{font-style:normal;font-weight:var(--w7)}.odg a{color:inherit;font-weight:var(--w7)}
+.odu{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}.odu code{background:var(--card);border-radius:8px;padding:6px 10px;overflow-wrap:anywhere;user-select:all}
+#odfind{display:block;margin-bottom:10px}#odfind .find{background:var(--field)}#odpath{display:flex;align-items:center;gap:10px;min-width:0}#odpath b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#odpath .btn{display:inline-flex;align-items:center;gap:6px;flex:none;max-width:60%}
+#odlist{display:grid;gap:4px;margin-top:8px;max-height:48dvh;overflow:auto}.odr{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 12px;border-radius:calc(14px*var(--k));text-align:left}.odr:hover{background:var(--hover)}.odr span{flex:1;min-width:0}.odr b{display:block;overflow-wrap:anywhere}.odr small{color:var(--mute)}.odr .ic{width:20px;height:20px;flex:none}
 
 /* ---- Giao diện Chuyên nghiệp: chỉ đổi biến màu, độ bo góc (--k), độ đậm chữ (--w…) và vài chỗ riêng.
    Bo góc và độ đậm trong style.css được build.mjs đổi sang biến, nên phần mới thêm vào app tự ăn theo ---- */
@@ -6307,7 +6313,7 @@ async function openEpub(file){
   return {title:one('title'),author:one('creator'),toc:toc.filter(x=>x.ch>=0&&x.t),n:spine.length,chapter,words,cover:cov?await image(cov.path).catch(()=>null):null};
 }
 /* ---- Thêm sách, thêm clip ---- */
-async function bookId(f){let a=0x811c9dc5,b=0x1234567;for(const x of new Uint8Array(await new Blob([f.slice(0,65536),f.slice(Math.max(0,f.size-65536))]).arrayBuffer())){a=Math.imul(a^x,16777619);b=Math.imul(b^x,2654435761)+1|0}return 'b'+(a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0')+f.size.toString(16)}
+async function bookId(f){let a=0x811c9dc5,b=0x1234567;for(const x of new Uint8Array(await new Blob(await Promise.all([f.slice(0,65536),f.slice(Math.max(0,f.size-65536))].map(x=>x.arrayBuffer()))).arrayBuffer())){a=Math.imul(a^x,16777619);b=Math.imul(b^x,2654435761)+1|0}return 'b'+(a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0')+f.size.toString(16)}
 function thumb(src,w,h){const k=Math.min(1,200/w),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
 async function bookFacts(file,type){
   let cover='';
@@ -6321,7 +6327,7 @@ async function addBooks(files,more){
   let last;for(const f of files)try{
     toast(`Đang mở "${f.name}"…`);const s=String.fromCharCode(...new Uint8Array(await f.slice(0,1024).arrayBuffer())),type=s.includes('%PDF-')?'pdf':s.startsWith('PK')?'epub':null;if(!type)throw Error(!f.size||!s?'blank':s.slice(60,68)==='BOOKMOBI'?'mobi':'type');
     const id=await bookId(f),old=D.docs.get(id),x=old&&!old.del?null:await bookFacts(f,type);await fileDb('readwrite',o=>o.put(f,id));RD.have?.add(id);
-    last=x?{id,type,t:(x.t||f.name.replace(/\.(pdf|epub)$/i,'')).slice(0,200),a:(x.a||'').slice(0,120),n:x.n,cover:x.cover,size:f.size,c:Date.now(),pos:{i:1,f:0},pct:0,marks:[],note:null,u:old?.u,...more}:old;if(x)save('docs',last);
+    last=x?{id,type,t:(x.t||f.name.replace(/\.(pdf|epub)$/i,'')).slice(0,200),a:(x.a||'').slice(0,120),n:x.n,cover:x.cover,size:f.size,c:Date.now(),pos:{i:1,f:0},pct:0,marks:[],note:null,u:old?.u,...more}:old;if(x)save('docs',last);else if(outside(last)){delete last.od;delete last.ext;save('docs',last)}
   }catch(e){console.error('add book',e);toast(e?.name==='QuotaExceededError'?'Máy này hết chỗ để giữ file sách.':`"${f.name}": ${openErr(e)}`);if(files.length===1)return}
   if(!last)return;$('#toast').hidden=true;RD.tab='books';renderSide();openDoc(last.id);upSoon();
 }
@@ -6343,11 +6349,11 @@ function addClip(){const f=$('#cform');f.reset();$('#cerr').hidden=true;$('#cdlg
 /* ---- Danh sách bên trái ---- */
 function renderDocs(el){
   const clip=RD.tab==='clips',l=docs(clip?'clip':'book'),q=foldS(N.q).trim(),m=l.filter(d=>!q||foldS(d.t+' '+(d.a||'')).includes(q));
-  el.innerHTML=m.map(d=>`<div class="ditem" ${d===RD.open?'aria-current="true"':''}><button data-doc="${esc(d.id)}"><span class="cov ${clip?'cl':''} ${hue(d)}">${/^data:image\/jpeg;base64,/.test(d.cover||'')?`<img src="${esc(d.cover)}" alt="">`:clip?icn('play'):icn('book')}</span><span class="dt"><b>${esc(d.t)}</b><small>${clip?esc(clipOf(d.url)?.name||''):`${d.web?'Bài viết':d.type==='pdf'?'PDF':'EPUB'} · ${Math.round((d.pct||0)*100)}%${RD.have&&!RD.have.has(d.id)?d.cloud?' · chưa tải về máy này':' · chưa có file trên máy này':''}${glSmall(d)}`}</small></span></button><button class="ib" data-docmenu="${esc(d.id)}" aria-label="Sửa ${esc(d.t)}">⋯</button></div>`).join('')||`<p class="empty">${l.length?'Không tìm thấy.':clip?'Dán địa chỉ clip YouTube hoặc trang khác, clip sẽ mở ngay cạnh ghi chú.':'Thêm file PDF hoặc EPUB, sách sẽ mở ngay cạnh ghi chú.'}</p>`;
+  el.innerHTML=m.map(d=>`<div class="ditem" ${d===RD.open?'aria-current="true"':''}><button data-doc="${esc(d.id)}"><span class="cov ${clip?'cl':''} ${hue(d)}">${/^data:image\/jpeg;base64,/.test(d.cover||'')?`<img src="${esc(d.cover)}" alt="">`:clip?icn('play'):icn('book')}</span><span class="dt"><b>${esc(d.t)}</b><small>${clip?esc(clipOf(d.url)?.name||''):`${d.web?'Bài viết':d.type==='pdf'?'PDF':'EPUB'} · ${Math.round((d.pct||0)*100)}%${outside(d)&&!RD.have?.has(d.id)?d.od?' · đọc từ OneDrive':' · không lưu trong app':RD.have&&!RD.have.has(d.id)?d.cloud?' · chưa tải về máy này':' · chưa có file trên máy này':''}${glSmall(d)}`}</small></span></button><button class="ib" data-docmenu="${esc(d.id)}" aria-label="Sửa ${esc(d.t)}">⋯</button></div>`).join('')||`<p class="empty">${l.length?'Không tìm thấy.':clip?'Dán địa chỉ clip YouTube hoặc trang khác, clip sẽ mở ngay cạnh ghi chú.':'Thêm file PDF hoặc EPUB, sách sẽ mở ngay cạnh ghi chú.'}</p>`;
 }
 function docMenu(at,d){
   const book=d.type!=='clip',ups=book&&!d.cloud&&RD.have?.has(d.id)&&Y.user;menu(at,[...(book?[[glOn(d)&&!d.goal.done?'Đổi ngày hẹn đọc xong':'Hẹn ngày đọc xong',()=>glOpen(d.id)],['Đọc kiểu lướt thẻ',()=>cvOpen(d.id)],...btMenu(d)]:[]),['Đổi tên',()=>ask(book?'Tên sách':'Tên clip',d.t,v=>{d.t=v;save('docs',d);renderSide();if(RD.open===d)$('#rname').textContent=v})],...(ups?[[`Lưu để đọc ở máy khác (${mb(d.size)})`,()=>{d.up=1;save('docs',d);upSoon()}]]:[]),
-    ['Đổi ghi chú đi kèm',()=>{if(RD.open===d)noteFor(d);else openDoc(d.id,true)}],['Xoá khỏi danh sách',()=>sure(cutName(d.t),(d.type==='clip'?'':'File sách, phần đã tô và đánh dấu sẽ mất theo. ')+'Ghi chú đi kèm vẫn còn.',()=>{if(RD.open===d)closeDoc();d.del=1;save('docs',d);renderSide();let back=false;toast(`Đã xoá "${d.t}". Ghi chú vẫn còn.`,()=>{back=true;const y=D.docs.get(d.id);delete y.del;save('docs',y);renderSide()});setTimeout(()=>{if(!back&&D.docs.get(d.id)?.del){fileDb('readwrite',o=>{o.delete('tx_'+d.id);return o.delete(d.id)}).catch(()=>{});HQ.txt.delete(d.id);RD.have?.delete(d.id);dropCloud(d)}},9000)}),'bad']]);
+    ['Đổi ghi chú đi kèm',()=>{if(RD.open===d)noteFor(d);else openDoc(d.id,true)}],['Xoá khỏi danh sách',()=>sure(cutName(d.t),(d.type==='clip'?'':outside(d)?'Phần đã tô và đánh dấu sẽ mất theo, file gốc không bị đụng tới. ':'File sách, phần đã tô và đánh dấu sẽ mất theo. ')+'Ghi chú đi kèm vẫn còn.',()=>{if(RD.open===d)closeDoc();d.del=1;save('docs',d);renderSide();let back=false;toast(`Đã xoá "${d.t}". Ghi chú vẫn còn.`,()=>{back=true;const y=D.docs.get(d.id);delete y.del;save('docs',y);renderSide()});setTimeout(()=>{if(!back&&D.docs.get(d.id)?.del){fileDb('readwrite',o=>{o.delete('tx_'+d.id);o.delete('fh_'+d.id);OD.mem.delete(d.id);OD.file.delete(d.id);return o.delete(d.id)}).catch(()=>{});HQ.txt.delete(d.id);RD.have?.delete(d.id);dropCloud(d)}},9000)}),'bad']]);
 }
 /* ---- Chia đôi: nguồn và ghi chú ---- */
 const split=()=>!!RD.open||CT.on||!!PK.id; // khung bên trái: sách, clip, máy tính (calc.js) hoặc ghi chú để xem (notepeek.js)
@@ -6368,11 +6374,12 @@ async function openDoc(id,choose,peek){ // peek: mở từ chỗ lấy của tra
   try{let f=await fileDb('readonly',o=>o.get(d.id));if(!live2())return;
     if(f&&d.cloud&&d.size&&f.size!==d.size)f=null; // bản trên máy tải dở: lấy lại từ tài khoản
     if(!f&&(d.cloud||d.fb&&!ART)){f=await fetchFile(d,t=>{if(live2())$('#rscroll').innerHTML=`<p class="rmsg">Đang tải sách về máy này: ${t}%</p>`});if(!live2())return}
+    if(!f&&outside(d)){f=await bookFile(d,{ask:true,say:t=>{if(live2())$('#rscroll').innerHTML=`<p class="rmsg">Đang lấy sách từ OneDrive: ${t}%</p>`}});if(!live2())return;BT.miss.delete(d.id)}
     if(!f){$('#rscroll').innerHTML='<div class="rmsg">'+(d.fb?'<p>Bản web chưa chép xong file sách này sang chỗ dùng chung. Bạn mở bản web một lúc rồi mở lại sách, hoặc chọn file ở đây.</p>':'<p>Máy này chưa có file của sách. Chọn lại đúng file đó, app sẽ mở tiếp chỗ bạn đang đọc.</p>')+'<button class="btn pri" id="ragain">Chọn file</button></div>';$('#ragain').onclick=()=>$('#bookf').click();return}
-    RD.lines=new Map;RD.hy=new Set;RD.stat=null;RD.toc=d.toc||[];RD.finding=false;RD.tj=RD.sv=null;
+    RD.lines=new Map;RD.hy=new Set;RD.stat=null;RD.toc=d.toc||[];RD.finding=RD.late=false;RD.tj=RD.sv=null;
     if(d.type==='pdf'){const doc=await openPdf(f);if(!live2()){doc.loadingTask.destroy();return}RD.doc=doc;RD.n=doc.numPages}else{const ep=await openEpub(f);if(!live2())return;RD.ep=ep;RD.n=ep.n;if(!RD.toc.length)RD.toc=ep.toc}
     $('#rrange').max=RD.n;$('#rof').textContent='/ '+RD.n;RD.board.zoom=1;await goTo(Math.min(RD.n,d.pos?.i||1),{frac:d.pos?.f,c:d.pos?.c});if(d.type==='pdf'&&!RD.toc.length)findContents(d,live2);
-  }catch(e){console.error('open',e);if(live2())$('#rscroll').innerHTML=`<p class="rmsg">${esc(e?.message==='offline'?'Chưa tải được sách từ tài khoản. Bạn kiểm tra mạng, đăng nhập rồi mở lại.':openErr(e))}</p>`}
+  }catch(e){if(!live2()||outFail(d,e))return;console.error('open',e);$('#rscroll').innerHTML=`<p class="rmsg">${esc(e?.message==='offline'?'Chưa tải được sách từ tài khoản. Bạn kiểm tra mạng, đăng nhập rồi mở lại.':openErr(e))}</p>`}
 }
 function closeDoc(quiet){
   if(!RD.open)return;posF?.();snapEnd(true);wandOff();if(WD.cur?.kind==='book')wandShut();flushShort();RD.board.unsel();flushHl();clearPick();$('#rpanel').hidden=true;RD.gen++;RD.task?.cancel();RD.doc?.loadingTask.destroy();RD.urls.forEach(URL.revokeObjectURL);if(window.CSS?.highlights)CSS.highlights.clear();gkSoon();
@@ -6437,10 +6444,10 @@ async function pdfArt(r,i,ok=()=>true){ // trang PDF dựng lại thành bài ch
 async function drawChapter(ok){
   const urls=[],b=await RD.ep.chapter(RD.i-1,urls);if(!ok()){urls.forEach(URL.revokeObjectURL);return}RD.urls.forEach(URL.revokeObjectURL);RD.urls=urls;const a=document.createElement('article');a.className='rdx';a.lang='en';a.append(...b.childNodes);nextBtn(a,'Phần tiếp theo');$('#rscroll').replaceChildren(a);await Promise.all([...a.querySelectorAll('img')].map(g=>g.decode().catch(()=>{})));
 }
-async function findContents(d,ok){
-  RD.finding=true;try{const o=await RD.doc.getOutline(),out=[];const walk=async(l,lv)=>{for(const x of l||[]){if(out.length>400||!ok2())return;let ch=-1;try{const t=typeof x.dest==='string'?await RD.doc.getDestination(x.dest):x.dest;if(t?.[0]!=null)ch=typeof t[0]==='number'?t[0]:await RD.doc.getPageIndex(t[0])}catch{}if(ch>=0&&x.title)out.push({t:x.title.trim(),ch,lv});await walk(x.items,lv+1)}},ok2=()=>RD.open===d&&RD.doc;await walk(o,0);if(!ok2())return;
-    const l=out.length>1?out:await findToc(RD,ok2);if(!ok2())return;RD.toc=l.filter(x=>!FRONT.test(x.t)).slice(0,400).map(x=>({t:x.t.slice(0,160),ch:x.ch,lv:x.lv,...(x.s?{s:x.s}:{})}));if(RD.toc.length){d.toc=RD.toc;save('docs',d)}}catch(e){console.warn('toc',e)}
-  if(ok()||RD.open===d){RD.finding=false;if(!$('#rpanel').hidden)panel()}
+async function findContents(d,ok,all=!d.od||RD.have?.has(d.id)){ // sách trên OneDrive: dò từng trang là phải lấy cả cuốn, nên đợi tới khi người dùng mở Mục lục
+  RD.finding=true;RD.late=false;try{const o=await RD.doc.getOutline(),out=[];const walk=async(l,lv)=>{for(const x of l||[]){if(out.length>400||!ok2())return;let ch=-1;try{const t=typeof x.dest==='string'?await RD.doc.getDestination(x.dest):x.dest;if(t?.[0]!=null)ch=typeof t[0]==='number'?t[0]:await RD.doc.getPageIndex(t[0])}catch{}if(ch>=0&&x.title)out.push({t:x.title.trim(),ch,lv});await walk(x.items,lv+1)}},ok2=()=>RD.open===d&&RD.doc;await walk(o,0);if(!ok2())return;
+    if(out.length<2&&!all){RD.late=true;return}const l=out.length>1?out:await findToc(RD,ok2);if(!ok2())return;RD.toc=l.filter(x=>!FRONT.test(x.t)).slice(0,400).map(x=>({t:x.t.slice(0,160),ch:x.ch,lv:x.lv,...(x.s?{s:x.s}:{})}));if(RD.toc.length){d.toc=RD.toc;save('docs',d)}}catch(e){console.warn('toc',e)}finally{if(RD.open===d)RD.finding=false}
+  if(ok()||RD.open===d){if(!$('#rpanel').hidden)panel()}
 }
 /* ---- Chữ trên trang: chọn từ, chọn đoạn, tô sáng ---- */
 const WCH=/[\p{L}\p{M}\p{N}'’-]/u,BLOCK='p,li,h1,h2,h3,h4,h5,h6,blockquote,td,th,dd,dt,div,article,.textLayer';
@@ -6615,7 +6622,7 @@ const PART=9e5,AUTO=25*1048576;let upT,upBusy=false;const partKey=(d,i)=>`file_$
 const upSoon=(ms=1500)=>{clearTimeout(upT);upT=setTimeout(upFiles,ms)};
 async function upFiles(){
   if(upBusy||!Y.ready||!Y.user||!navigator.onLine)return;const u=Y.user;upBusy=true;
-  try{for(const d of docs('book')){if(d.cloud&&!(ART&&d.asset)||!(d.size<=AUTO||d.up)||d.size>2e8)continue;let f=await fileDb('readonly',o=>o.get(d.id));if(!f&&ART&&d.asset)f=await fetchFile(d,()=>{});if(!f)continue;const n=Math.ceil(f.size/PART),big=d.size>5e6;
+  try{for(const d of docs('book')){if(outside(d)&&!RD.have?.has(d.id)||d.cloud&&!(ART&&d.asset)||!(d.size<=AUTO||d.up)||d.size>2e8)continue;let f=await fileDb('readonly',o=>o.get(d.id));if(!f&&ART&&d.asset)f=await fetchFile(d,()=>{});if(!f)continue;const n=Math.ceil(f.size/PART),big=d.size>5e6;
     if(neo()){if(d.size>NB.maxFile(d)){if(d.up){delete d.up;save('docs',d);toast(`"${d.t}" nặng quá nên chỉ nằm trên máy này.`)}continue}const r=await NB.putFile(d,f,t=>big&&toast(`Đang lưu "${d.t}" vào tài khoản: ${t}%`)),x=D.docs.get(d.id);if(x&&!x.del){Object.assign(x,r);delete x.up;delete x.asset;save('docs',x);if(big)toast(`Đã lưu "${x.t}". Máy khác mở là đọc được.`);renderSide()}continue}
     for(let i=0;i<n;i+=3){if(big||d.up)toast(`Đang lưu "${d.t}" vào tài khoản: ${Math.round(i/n*100)}%`);await Promise.all([i,i+1,i+2].filter(k=>k<n).map(async k=>FB.putPart(u.uid,partKey(d,k),new Uint8Array(await f.slice(k*PART,(k+1)*PART).arrayBuffer()))));if(Y.user!==u||d.del)return}
     const x=D.docs.get(d.id);if(x&&!x.del){x.cloud=n;delete x.up;save('docs',x);if(big)toast(`Đã lưu "${x.t}". Máy khác mở là đọc được.`);renderSide()}}}catch(e){console.warn('up',e);if(/size limit|disk full|53100/i.test(`${e?.message} ${e?.code}`))toast('Kho Neon đã đầy nên sách này chỉ nằm trên máy này.');if(e?.code==='resource-exhausted')toast('Kho miễn phí của Firebase hôm nay đã hết lượt. App sẽ lưu sách tiếp vào lần mở sau.')}finally{upBusy=false}
@@ -6633,10 +6640,10 @@ const mergeMarks=(a,b)=>{const m=new Map;for(const x of [...(a||[]),...(b||[])])
 function initRead(){
   const pgE=RD.page=$('#rpage');RD.sheet=$('#rsheet');RD.canvas=document.createElement('canvas');RD.canvas.className='pdf';pgE.append(RD.canvas);
   RD.board=Board({sc:$('#rscroll'),sheet:RD.sheet,page:pgE,dims:()=>RD.open?.type==='pdf'&&!RD.text&&RD.pw?{w:RD.pw,h:RD.ph,max:1.5}:null,id:()=>RD.open&&RD.open.id+'_'+RD.i,owner:()=>RD.open.id,on:()=>RD.mode==='draw',fitted:refit,drew});
-  $('#stabs').onclick=e=>{const t=e.target.dataset.st;if(t){if(t==='meet')$('#notepage').classList.remove('focus');RD.tab=t;renderSide();meta('tab',t==='meet'?'meet':'note')}};$('#addbook').onclick=()=>$('#bookf').click();$('#bookf').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addBooks(f)};$('#addclip').onclick=addClip;initPaste();$('#cclose').onclick=()=>$('#cdlg').close();
+  $('#stabs').onclick=e=>{const t=e.target.dataset.st;if(t){if(t==='meet')$('#notepage').classList.remove('focus');RD.tab=t;renderSide();meta('tab',t==='meet'?'meet':'note')}};$('#addbook').onclick=e=>addBookMenu(e.currentTarget);$('#bookf').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)addBooks(f)};$('#addclip').onclick=addClip;initPaste();$('#cclose').onclick=()=>$('#cdlg').close();
   $('#cform').onsubmit=e=>{e.preventDefault();const f=e.target,c=clipOf(f.url.value.trim());$('#cerr').hidden=!!c;if(!c)return;$('#cdlg').close();const n=f.t.value.trim(),d={id:uid(),type:'clip',url:c.url,t:n||`Clip ${c.name}`,c:Date.now(),note:null,marks:[]};if(!n)d.auto=1;save('docs',d);RD.tab='clips';openDoc(d.id)};
   $('#rclose').onclick=()=>closeDoc();$('#rmode').onclick=e=>{const m=e.target.dataset.rm;if(!m)return;if(m==='read')RD.board.unsel();RD.mode=m;clearPick();act=m==='draw'?RD.board:null;setSrcBtns();toolbar();if(m==='draw'&&!T.fold)optsOpen(true)};
-  $('#rtext').onclick=e=>{const v=e.target.closest('[data-rv]')?.dataset.rv;if(!v||(v==='text')===!!RD.text)return;RD.text=v==='text';RD.mode='read';RD.open.view=RD.text?'text':'page';save('docs',RD.open);goTo(RD.i)};$('#rtoc').onclick=()=>$('#rpanel').hidden?panel():$('#rpanel').hidden=true;$('#raa').onclick=e=>look(e.currentTarget);$('#rtime').onclick=stamp;$('#rflip').onclick=()=>{RD.lay=isTall()?'lr':'tb';saveRD();layoutSplit()};
+  $('#rtext').onclick=e=>{const v=e.target.closest('[data-rv]')?.dataset.rv;if(!v||(v==='text')===!!RD.text)return;RD.text=v==='text';RD.mode='read';RD.open.view=RD.text?'text':'page';save('docs',RD.open);goTo(RD.i)};$('#rtoc').onclick=()=>{const p=$('#rpanel');if(!p.hidden)return void(p.hidden=true);if(RD.late&&RD.open){const d=RD.open;findContents(d,()=>RD.open===d,true)}panel()};$('#raa').onclick=e=>look(e.currentTarget);$('#rtime').onclick=stamp;$('#rflip').onclick=()=>{RD.lay=isTall()?'lr':'tb';saveRD();layoutSplit()};
   $('#rwin').onclick=()=>window.open(RD.open.url,'hani-clip',`popup,left=0,top=0,width=${Math.round(screen.availWidth/2)},height=${screen.availHeight}`);
   $('#rmark').onclick=markPage;
   $('#rpanel').onclick=panelClick;$('#rpanel').onchange=tocOffset;
@@ -6943,6 +6950,145 @@ function initSnap(){
   $('#snbar').onclick=v=>{const b=v.target.closest('[data-sn]');if(b)snapGo(b.dataset.sn)};$('#sntip button').onclick=()=>snapEnd();
   addEventListener('keydown',v=>{if(v.key==='Escape'&&SNP.on){v.stopPropagation();snapEnd()}},true);
   new ResizeObserver(()=>{if(SNP.on&&($('#rscroll').offsetWidth!==e.offsetWidth||$('#rscroll').offsetHeight!==e.offsetHeight))snapEnd()}).observe($('#rscroll'));
+}
+
+/* ---- Sách nằm ngoài app: đọc mà không giữ bản sao ----
+   Hai cách, cả hai chỉ lưu tên, bìa, chỗ đọc, phần tô; file sách không vào kho files, không lên Neon hay Firestore.
+   d.od = {i}: sách trong OneDrive, i là mã file. PDF lấy từng khúc 256 KB của trang đang xem; EPUB phải lấy cả file, giữ trong bộ nhớ tới khi đóng app.
+   d.ext = 1: file người dùng tự chọn bằng bảng chọn file của máy. Máy tính Chrome nhớ được chỗ file (khoá fh_<id>), máy khác thì chọn lại sau khi tắt app.
+   Nối Microsoft: mã ứng dụng (công khai được) ở bản ghi `onedrive` của kho days, trường od.c. Đăng nhập kiểu PKCE, chỉ xin Files.Read. Thẻ đăng nhập ở localStorage `onedrive`, riêng từng máy;
+   Microsoft cho trang web giữ phiên 24 giờ, hết thì chuyển sang trang Microsoft rồi quay lại. Chỗ khác cần file sách thì gọi bookFile(d, {ask}). Bản artifact không gọi ra ngoài được nên chỉ có cách thứ hai. */
+const OD={mem:new Map,file:new Map,url:new Map,all:new Map,job:null,at:[],run:0,next:'',back:null};
+const ODA='https://login.microsoftonline.com/common/oauth2/v2.0/',ODG='https://graph.microsoft.com/v1.0',ODS='Files.Read offline_access';
+const outside=d=>!!(d?.od||d?.ext),odId=()=>rec('onedrive').od?.c||'',odHome=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+const odGet1=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}},odSet1=(k,v)=>{try{v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k)}catch{}};
+const odErr=m=>Error(m),ODMSG={odlogin:'Phiên OneDrive trên máy này đã hết. Bấm nối lại là đọc tiếp đúng chỗ.',odgone:'Không thấy sách này trong OneDrive nữa. Có thể file đã bị xoá, hoặc bạn đang nối tài khoản khác.',odnet:'Chưa lấy được sách từ OneDrive. Bạn kiểm tra mạng rồi mở lại.',odweb:'Sách này đọc thẳng từ OneDrive, chỉ mở được ở bản web.',pick:'App không giữ bản sao của sách này. Bạn chọn lại file, app mở tiếp đúng chỗ đang đọc.'};
+/* ---- Đăng nhập ---- */
+const odB64=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),odRand=()=>odB64(crypto.getRandomValues(new Uint8Array(32)));
+async function odLogin(then,first){
+  const c=odId();if(!c)return odOpen();if(!navigator.onLine)return toast('Máy đang mất mạng.');const v=odRand(),s='od-'+odRand();await flush();
+  const h=odB64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))));odSet1('onedrive-cho',{v,s,c,t:Date.now(),then});
+  location.assign(ODA+'authorize?'+new URLSearchParams({client_id:c,response_type:'code',redirect_uri:odHome(),response_mode:'fragment',scope:ODS,state:s,code_challenge:h,code_challenge_method:'S256',...(first?{prompt:'select_account'}:{})}));
+}
+// Vừa quay về từ trang Microsoft: lấy mã khỏi địa chỉ ngay, trước khi phần khác của app chạy
+if(!ART&&/[#&]state=od-/.test(location.hash)){OD.back=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));history.replaceState(null,'',location.pathname+location.search)}
+async function odToken(body,c){
+  let r,j;try{r=await fetch(ODA+'token',{method:'POST',body:new URLSearchParams({client_id:c,scope:ODS,...body})});j=await r.json()}catch{throw odErr('odnet')}
+  if(!r.ok||!j.access_token){console.warn('onedrive',j?.error,j?.error_codes);if(r.status>=500||r.status===429)throw odErr('odnet');odSet1('onedrive',null);throw Object.assign(odErr('odlogin'),{code:j?.error_codes?.[0]})}
+  const t={c,a:j.access_token,x:Date.now()+(j.expires_in||3600)*1000,r:j.refresh_token||body.refresh_token||''};odSet1('onedrive',t);return t.a;
+}
+async function odTok(again){
+  const t=odGet1('onedrive');if(!t||t.c!==odId())throw odErr('odlogin');if(!again&&t.x>Date.now()+6e4)return t.a;if(!t.r)throw odErr('odlogin');
+  return OD.job||=odToken({grant_type:'refresh_token',refresh_token:t.r},t.c).finally(()=>OD.job=null);
+}
+const odOn=()=>{const t=odGet1('onedrive');return !!t&&t.c===odId()};
+async function odBack(){ // gọi lúc app đã mở xong
+  const b=OD.back,w=odGet1('onedrive-cho');OD.back=null;if(!b)return;odSet1('onedrive-cho',null);
+  if(!w||w.s!==b.state||Date.now()-w.t>18e5)return toast('Lần đăng nhập OneDrive này đã cũ. Bạn bấm nối lại nhé.');
+  if(!b.code){console.warn('onedrive',b.error,b.error_description);return toast(b.error==='access_denied'?'Bạn chưa đồng ý cho app đọc OneDrive.':`Microsoft chưa cho đăng nhập: ${String(b.error_description||b.error).slice(0,140)}`)}
+  try{await odToken({grant_type:'authorization_code',code:b.code,redirect_uri:odHome(),code_verifier:w.v},w.c)}catch(e){return toast(e.message==='odnet'?ODMSG.odnet:`Chưa nối được OneDrive${e.code?` (lỗi ${e.code})`:''}. Bạn xem lại bước 3: loại địa chỉ phải là Single-page application.`)}
+  const d=w.then&&D.docs.get(w.then);if(d&&!d.del){RD.tab='books';if(document.body.dataset.page!=='note')show('note');openDoc(d.id)}else odOpen();
+}
+/* ---- Gọi OneDrive (Microsoft Graph), chỉ đọc ---- */
+async function odApi(u){
+  for(let k=0;;k++){const t=await odTok(k>0);let r;try{r=await fetch(u.startsWith('https:')?u:ODG+u,{headers:{Authorization:'Bearer '+t},cache:'no-store'})}catch{throw odErr('odnet')}
+    if(r.ok)return r.json();if(r.status===401&&!k)continue;throw odErr(r.status===401||r.status===403?'odlogin':r.status===404?'odgone':'odnet')}
+}
+async function odInfo(i){ // địa chỉ tải sống vài phút tới một giờ, nên hết hạn thì xin lại
+  const k='@microsoft.graph.downloadUrl',p='/me/drive/items/'+encodeURIComponent(i);let j=await odApi(p+'?$select=id,name,size,'+k);if(!j[k])j=await odApi(p);if(!j[k])throw odErr('odgone');OD.url.set(i,j[k]);return j;
+}
+const odWait=ms=>new Promise(r=>{const f=()=>{clearTimeout(t);removeEventListener('online',f);r()},t=setTimeout(f,ms);addEventListener('online',f)});
+function odWhole(i,say){ // lấy cả file vào bộ nhớ, không ghi xuống máy
+  let p=OD.all.get(i);if(!p){p=(async()=>{for(let k=0;;k++){if(!OD.url.has(i))await odInfo(i);let r;try{r=await fetch(OD.url.get(i),{cache:'no-store'})}catch{if(k>1)throw odErr('odnet');await odWait(1500);continue}
+    if(!r.ok){OD.url.delete(i);if(k>1)throw odErr('odnet');continue}
+    const n=+r.headers.get('content-length')||0,rd=r.body.getReader(),l=[];let got=0;try{for(;;){const {done,value}=await rd.read();if(done)break;l.push(value);got+=value.length;if(n)p.say?.(Math.min(99,Math.round(got/n*100)))}}catch{if(k>1)throw odErr('odnet');continue}return new Blob(l)}})();OD.all.set(i,p);p.finally(()=>OD.all.delete(i)).catch(()=>{})}
+  if(say)p.say=say;return p;
+}
+function odFile(i,size){ // dùng như Blob: có size và slice().arrayBuffer(), mỗi khúc là một lần hỏi OneDrive
+  let full=null;const part=async(a,z)=>{
+    for(let k=0;;k++){if(full)return (await full).slice(a,z).arrayBuffer();
+      try{if(!OD.url.has(i))await odInfo(i);const r=await fetch(OD.url.get(i),{headers:{Range:`bytes=${a}-${z-1}`},cache:'no-store'});
+        if(r.status===206){const b=await r.arrayBuffer();if(b.byteLength===z-a)return b;throw odErr('odnet')}
+        if(r.ok){r.body?.cancel().catch(()=>{});full=odWhole(i);full.catch(()=>full=null);continue} // máy chủ không chia khúc: đành lấy cả file
+        OD.url.delete(i);if(k>2)throw odErr('odnet')}
+      catch(e){if(e.message==='odlogin'||e.message==='odgone'||k>5)throw e;if(k===2&&navigator.onLine&&!(e.message in ODMSG)){full=odWhole(i);full.catch(()=>full=null);continue}if(k===1)toast('Mạng yếu, đang lấy lại trang từ OneDrive…');await odWait(1500*(k+1))}}};
+  return {size,slice:(a=0,z=size)=>({arrayBuffer:()=>{a=Math.max(0,Math.min(size,a));z=Math.max(a,Math.min(size,z));return z>a?part(a,z):Promise.resolve(new ArrayBuffer(0))}})};
+}
+const odKeep=(id,f)=>{OD.mem.delete(id);OD.mem.set(id,f);while(OD.mem.size>2)OD.mem.delete(OD.mem.keys().next().value);return f}; // chỉ nhớ hai cuốn gần nhất
+async function odBook(d,say){
+  if(ART)throw odErr('odweb');const had=OD.mem.get(d.id);if(had)return odKeep(d.id,had);if(!navigator.onLine)throw odErr('odnet');
+  const j=await odInfo(d.od.i);if(j.size&&j.size!==d.size){d.size=j.size;save('docs',d)}return odKeep(d.id,d.type==='pdf'?odFile(d.od.i,j.size):await odWhole(d.od.i,say));
+}
+/* ---- File của sách, dùng chung cho mọi nơi cần đọc sách. ask: đang có người bấm, được hiện câu hỏi; không thì im lặng trả null ---- */
+async function bookFile(d,{ask,say}={}){
+  const f=await fileDb('readonly',o=>o.get(d.id));if(f||!outside(d))return f||null;
+  try{if(d.od)return await odBook(d,say);
+    const m=OD.file.get(d.id);if(m)return m;const h=await fileDb('readonly',o=>o.get('fh_'+d.id)).catch(()=>null);
+    if(h?.getFile){let p=await h.queryPermission({mode:'read'});if(p!=='granted'&&ask)p=await h.requestPermission({mode:'read'}).catch(()=>'');if(p==='granted'){const g=await h.getFile();OD.file.set(d.id,g);return g}}
+    throw odErr('pick')}
+  catch(e){if(ask)throw e;if(!(e?.message in ODMSG))console.warn('sách ngoài app',e);return null}
+}
+function outFail(d,e){ // hiện trong khung sách khi chưa lấy được file; trả về false nếu là lỗi khác
+  const m=d&&outside(d)&&(ODMSG[e?.message]?e.message:/NotFound|NotReadable|NotAllowed/.test(e?.name)?'pick':'');if(!m)return false;OD.file.delete(d.id);
+  $('#rscroll').innerHTML=`<div class="rmsg"><p>${ODMSG[m]}</p>${m==='odweb'?'':`<button class="btn pri" id="ragain"${m==='pick'?'':' data-net'}>${{odlogin:'Nối lại OneDrive',pick:'Chọn lại file'}[m]||'Thử lại'}</button>`}</div>`;
+  const b=$('#ragain');if(b)b.onclick=()=>m==='odlogin'?odLogin(d.id):m==='pick'?outPick(d):openDoc(d.id);return true;
+}
+/* ---- Thêm sách mà không giữ file ---- */
+async function outAdd(f,name,more,handle){
+  const s=String.fromCharCode(...new Uint8Array(await f.slice(0,1024).arrayBuffer())),type=s.includes('%PDF-')?'pdf':s.startsWith('PK')?'epub':null;if(!type)throw Error(!f.size||!s?'blank':s.slice(60,68)==='BOOKMOBI'?'mobi':'type');
+  if(type==='epub'&&more.od)f=await odWhole(more.od.i,t=>toast(`Đang lấy "${name}" từ OneDrive: ${t}%`));
+  const id=await bookId(f),old=D.docs.get(id);let d=old&&!old.del?old:null;
+  if(!d){const x=await bookFacts(f,type);d={id,type,t:(x.t||name.replace(/\.(pdf|epub)$/i,'')).slice(0,200),a:(x.a||'').slice(0,120),n:x.n,cover:x.cover,size:f.size,c:Date.now(),pos:{i:1,f:0},pct:0,marks:[],note:null,u:old?.u,...more};save('docs',d)}
+  else if(!d.cloud&&!d.fb&&!await fileDb('readonly',o=>o.get(id))){delete d.od;delete d.ext;Object.assign(d,more);save('docs',d)} // sách đã có nhưng máy không có file: nối vào đây, giữ nguyên phần đã tô
+  if(more.od)odKeep(id,f);else{OD.file.set(id,f);if(handle)await fileDb('readwrite',o=>o.put(handle,'fh_'+id)).catch(e=>console.warn('nhớ chỗ file',e))}
+  BT.miss.delete(id);$('#toast').hidden=true;RD.tab='books';if(document.body.dataset.page!=='note')show('note');renderSide();openDoc(id);
+}
+const ODT=[{description:'Sách PDF, EPUB',accept:{'application/pdf':['.pdf'],'application/epub+zip':['.epub']}}];
+async function outPick(d){ // d: sách đang chờ chọn lại file
+  const go=async(f,h)=>{try{toast(`Đang mở "${f.name}"…`);await outAdd(f,f.name,{ext:1},h);if(d&&RD.open&&RD.open.id!==d.id)toast(`Đây là file khác với "${d.t}", nên app mở nó như một cuốn riêng.`)}catch(e){console.error('mở không lưu',e);toast(`"${f.name}": ${openErr(e)}`)}};
+  // Android: bảng chọn file thường có OneDrive trong danh sách nhiều máy hơn, nên chỉ máy tính mới dùng cách nhớ chỗ file
+  if(window.showOpenFilePicker&&!ART&&!/Android/i.test(navigator.userAgent)){let h;try{[h]=await showOpenFilePicker({types:ODT})}catch(e){if(e.name==='AbortError')return;console.warn(e)}if(h)return go(await h.getFile(),h)}
+  const i=document.createElement('input');i.type='file';i.accept=$('#bookf').accept;i.onchange=()=>i.files[0]&&go(i.files[0]);i.click();
+}
+const addBookMenu=at=>menu(at,[['Từ máy này',()=>$('#bookf').click()],...(ART?[]:[['Từ OneDrive',odOpen]]),['Mở mà không lưu',()=>outPick()]]);
+/* ---- Bảng OneDrive ---- */
+const odStep=(t,x)=>`<li><b>${t}</b><span>${x}</span></li>`;
+function odOpen(){
+  let g=$('#oddlg');if(!g){document.body.insertAdjacentHTML('beforeend','<dialog id="oddlg" aria-labelledby="odh"><h2 id="odh">Sách trong OneDrive</h2><div id="odbox"></div></dialog>');g=$('#oddlg');g.onclick=odClick;g.addEventListener('submit',odSubmit);g.addEventListener('close',()=>OD.run++)}
+  if(!g.open)g.showModal();OD.at=[];odDraw();
+}
+function odDraw(edit){
+  const b=$('#odbox');if(!odId()||edit){
+    b.innerHTML=`<p class="hint">Nối một lần thì mọi máy đều thấy sách trong OneDrive, chạm là đọc, không chiếm chỗ. Microsoft bắt mỗi người tự tạo một mã ứng dụng riêng, làm một lần là xong.</p>
+<details class="odg"${edit?'':' open'}><summary>Cách lấy mã</summary><ol>${odStep('Tạo tài khoản Azure miễn phí',`Mở <a href="https://azure.microsoft.com/free" target="_blank" rel="noopener">azure.microsoft.com/free</a>, đăng nhập bằng tài khoản có OneDrive. Microsoft hỏi số điện thoại và một thẻ ngân hàng không phải thẻ trả trước để xác minh, có thể giữ tạm 1 USD rồi trả lại. Đừng chọn nâng cấp lên trả tiền.`)}${odStep('Tạo ứng dụng',`Mở <a href="https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade" target="_blank" rel="noopener">App registrations</a>, bấm New registration. Tên ghi Hani Workspace. Ở Supported account types chọn <em>Any Entra ID Tenant + Personal Microsoft accounts</em>.`)}${odStep('Ghi địa chỉ app',`Ở Redirect URI chọn loại <em>Single-page application (SPA)</em>, dán địa chỉ này rồi bấm Register. <span class="odu"><code>${esc(odHome())}</code><button type="button" class="btn" data-od="copy">Chép</button></span>`)}${odStep('Chép mã về đây','Ở trang Overview, chép dòng <em>Application (client) ID</em> rồi dán vào ô dưới.')}</ol></details>
+<form id="odform" novalidate><label>Application (client) ID<input name="c" value="${esc(odId())}" autocomplete="off" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></label><p class="err" id="oderr" role="alert" hidden>Mã này không đúng dạng. Mã gồm 36 ký tự, có bốn dấu gạch ngang.</p><div class="acts"><button type="button" class="btn" data-od="pick">Mở không cần nối</button><button class="btn pri" data-net>Lưu và đăng nhập</button></div></form>`;return}
+  if(!odOn()){b.innerHTML='<p class="hint">App chỉ xin quyền xem file, không sửa hay xoá được gì trong OneDrive.</p><div class="acts"><button type="button" class="btn" data-od="edit">Đổi mã ứng dụng</button><button type="button" class="btn pri" data-od="login" data-net>Đăng nhập Microsoft</button></div>';return}
+  b.innerHTML=`<form id="odfind" role="search"><label class="find">${icn('search')}<input type="search" name="q" placeholder="Tìm tên sách" aria-label="Tìm trong OneDrive" autocomplete="off" enterkeyhint="search"></label></form><div id="odpath"></div><div id="odlist"></div><div class="acts"><button type="button" class="btn" data-od="out">Ngắt OneDrive ở máy này</button></div>`;odList();
+}
+async function odList(q,more){
+  const run=++OD.run,e=$('#odlist'),at=OD.at.at(-1),F='$select=id,name,size,folder,file,parentReference&$top=200';
+  $('#odpath').innerHTML=q?`<button type="button" class="btn" data-od="up">${icn('left')}Trở lại thư mục</button>`:at?`<button type="button" class="btn" data-od="up">${icn('left')}${esc(OD.at.at(-2)?.n||'OneDrive')}</button><b>${esc(at.n)}</b>`:'';
+  if(!more)e.innerHTML='<p class="empty">Đang xem OneDrive…</p>';
+  try{const j=await odApi(more||(q?`/me/drive/root/search(q='${encodeURIComponent(q.replace(/'/g,"''"))}')?${F}`:`/me/drive/${at?'items/'+encodeURIComponent(at.i):'root'}/children?${F}`));if(run!==OD.run)return;
+    const l=(j.value||[]).filter(x=>x.folder&&!q||x.file&&/\.(pdf|epub)$/i.test(x.name)).sort((a,b)=>!!b.folder-!!a.folder||a.name.localeCompare(b.name,'vi',{numeric:true}));OD.next=j['@odata.nextLink']||'';
+    const h=l.map(x=>x.folder?`<button type="button" class="odr" data-dir="${esc(x.id)}" data-n="${esc(x.name)}"><span><b>${esc(x.name)}</b><small>Thư mục, ${x.folder.childCount||0} mục</small></span>${icn('right')}</button>`:`<button type="button" class="odr" data-file="${esc(x.id)}" data-n="${esc(x.name)}" data-z="${+x.size||0}">${icn('book')}<span><b>${esc(x.name)}</b><small>${mb(x.size||0)}${q&&x.parentReference?.name?', trong '+esc(x.parentReference.name):''}</small></span></button>`).join('');
+    e.querySelector('[data-od=more]')?.remove();if(more)e.insertAdjacentHTML('beforeend',h);else e.innerHTML=h||(OD.next?'':`<p class="empty">${q?'Không có sách nào khớp tên này.':'Thư mục này không có file PDF, EPUB hay thư mục con.'}</p>`);if(OD.next)e.insertAdjacentHTML('beforeend','<button type="button" class="btn" data-od="more">Xem thêm</button>');
+  }catch(x){if(run!==OD.run)return;if(x.message==='odlogin'){e.innerHTML='<p class="empty">Phiên OneDrive trên máy này đã hết, hoặc tài khoản chưa cho app xem file.</p><button type="button" class="btn pri" data-od="login">Nối lại OneDrive</button>';return}console.warn('onedrive',x);e.innerHTML=`<p class="empty">${ODMSG[x.message]||'Chưa xem được OneDrive.'}</p><button type="button" class="btn" data-od="again">Thử lại</button>`}
+}
+async function odAdd(i,n,z){
+  const had=live('docs').find(d=>d.od?.i===i);if(had){$('#oddlg').close();RD.tab='books';if(document.body.dataset.page!=='note')show('note');return openDoc(had.id)}
+  if(OD.adding)return;OD.adding=true;toast(`Đang mở "${n}" từ OneDrive…`);
+  try{const j=await odInfo(i);await outAdd(odFile(i,j.size||z),n,{od:{i}});$('#oddlg').close()}catch(e){console.error('onedrive',e);toast(ODMSG[e.message]||`"${n}": ${openErr(e)}`)}finally{OD.adding=false}
+}
+function odClick(e){
+  const q=s=>e.target.closest(s);let b;if(b=q('[data-dir]')){OD.at.push({i:b.dataset.dir,n:b.dataset.n});return odList()}if(b=q('[data-file]'))return odAdd(b.dataset.file,b.dataset.n,+b.dataset.z);
+  const k=q('[data-od]')?.dataset.od;if(!k)return;if(k==='copy')navigator.clipboard?.writeText(odHome()).then(()=>toast('Đã chép.'),()=>toast('Trình duyệt không cho chép. Bạn bôi dòng địa chỉ rồi chép tay nhé.'));
+  else if(k==='pick'){$('#oddlg').close();outPick()}else if(k==='edit')odDraw(true);else if(k==='login')odLogin('',!odOn());else if(k==='more')odList('',OD.next);else if(k==='again')odList();
+  else if(k==='up'){const f=$('#odfind');if(f.q.value){f.q.value=''}else OD.at.pop();odList()}else if(k==='out'){odSet1('onedrive',null);OD.mem.clear();OD.url.clear();odDraw();toast('Đã ngắt. Sách và phần đã tô vẫn còn trong danh sách.')}
+}
+function odSubmit(e){
+  e.preventDefault();if(e.target.id==='odfind'){const q=e.target.q.value.trim();return odList(q)}
+  const c=e.target.c.value.trim().toLowerCase(),ok=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(c);$('#oderr').hidden=ok;if(!ok)return;const r=rec('onedrive');delete r.del;r.od={c};save('days',r);odLogin('',true);
 }
 
 /* ---- Bút thần: khoanh bằng bút một chỗ trên trang ghi chú hoặc trang sách, câu trả lời hiện ngay bên dưới ----
@@ -7370,7 +7516,7 @@ const glRoll=x=>{const g=glOn(x),T=today();if(g&&!g.done&&g.day?.d!==T)x.goal={.
 function glMerge(a,b){if(!a||!b)return a||b;const [g,o]=a.u>=b.u?[a,b]:[b,a];return o.day&&!g.off&&!g.done&&o.day.d>(g.day?.d||'')?{...g,day:o.day}:g}
 /* ---- Bảng đặt hẹn ---- */
 async function glLen(d){ // độ dài từng phần của EPUB, đếm một lần lúc đặt hẹn
-  if(d.type==='pdf')return null;if(d.goal?.len)return d.goal.len;let ep=RD.open===d&&RD.ep;if(!ep){const f=await fileDb('readonly',o=>o.get(d.id));if(!f)throw Error('nofile');ep=await openEpub(f)}
+  if(d.type==='pdf')return null;if(d.goal?.len)return d.goal.len;let ep=RD.open===d&&RD.ep;if(!ep){const f=await bookFile(d);if(!f)throw Error('nofile');ep=await openEpub(f)}
   const l=[];for(let i=0;i<ep.n;i++)l.push(await ep.words(i).then(t=>t.length,()=>0));return l;
 }
 const glNow=d=>RD.open===d&&!RD.lock&&(RD.doc||RD.ep)?glPos():d.pos;
@@ -7434,7 +7580,7 @@ function cvCut(a,skip=0){ // một phần sách thành danh sách thẻ {at, g:[
 }
 /* ---- Mở sách riêng cho thẻ, không đụng tới sách đang mở cạnh ghi chú ---- */
 async function cvBook(d,say){
-  let f=await fileDb('readonly',o=>o.get(d.id));if(f&&d.cloud&&d.size&&f.size!==d.size)f=null;if(!f&&say&&(d.cloud||d.fb&&!ART))f=await fetchFile(d,say);if(!f)throw Error('nofile');
+  let f=await fileDb('readonly',o=>o.get(d.id));if(f&&d.cloud&&d.size&&f.size!==d.size)f=null;if(!f&&say&&(d.cloud||d.fb&&!ART))f=await fetchFile(d,say);if(!f&&outside(d))f=await bookFile(d,{ask:!!say,say});if(!f)throw Error('nofile');
   const r={d,lines:new Map,hy:new Set,stat:null,i:d.pos?.i||1,toc:d.toc||[],parts:new Map};if(d.type==='pdf'){r.doc=await openPdf(f);r.n=r.doc.numPages}else{r.ep=await openEpub(f);r.n=r.ep.n;if(!r.toc.length)r.toc=r.ep.toc}return r;
 }
 function cvFree(r){if(!r)return;for(const i of [...r.parts.keys()])cvDrop(r,i);r.dead=true;r.doc?.loadingTask.destroy()}
@@ -7507,7 +7653,7 @@ async function cvFeed(o){if(CV.on)return;cvShell(o.t);CV.src=o;await cvSet(o.fir
 async function cvOpen(id,from){
   const d=D.docs.get(id);if(!d||d.del||d.type==='clip'||CV.on)return;if(RD.open?.id===id)posF?.();const run=cvShell(d.t,d),msg=cvMsg;msg('Đang cắt sách thành thẻ…');
   try{const r=await cvBook(d,t=>CV.run===run&&msg(`Đang tải sách về máy này: ${t}%`));if(CV.run!==run)return cvFree(r);CV.r=r;CV.src={card:p=>cvCard(r,p),step:(p,d)=>cvStep(r,p,d),info:p=>{cvInfo();if(!p.end)for(const i of [...r.parts.keys()])if(Math.abs(i-p.i)>4)cvDrop(r,i)},move:cvKeep};const p=await cvFrom(r,from||d.pos);if(CV.run!==run)return;d.t2=Date.now();save('docs',d);await cvSet(p)}
-  catch(e){console.error('thẻ',e);if(CV.run===run)msg(e?.message==='nofile'?'Máy này chưa có file của sách. Bạn mở sách một lần ở đây rồi quay lại nhé.':e?.message==='offline'?'Chưa tải được sách từ tài khoản. Bạn kiểm tra mạng rồi mở lại nhé.':openErr(e),'<button class="btn" data-cv="x">Đóng</button>')}
+  catch(e){console.error('thẻ',e);if(CV.run===run)msg(e?.message==='nofile'?'Máy này chưa có file của sách. Bạn mở sách một lần ở đây rồi quay lại nhé.':e?.message==='offline'?'Chưa tải được sách từ tài khoản. Bạn kiểm tra mạng rồi mở lại nhé.':ODMSG[e?.message]?(e.message==='odlogin'||e.message==='pick'?'Chưa lấy được sách này. Bạn mở sách một lần ở trang Ghi chú rồi quay lại nhé.':ODMSG[e.message]):openErr(e),'<button class="btn" data-cv="x">Đóng</button>')}
 }
 async function cvShut(){
   if(!CV.on)return;gkShut();CV.on=false;CV.run++;const r=CV.r,p=CV.cur,moved=CV.move,S=CV.src;CV.src=null;$('#cards').hidden=true;$('#kds').textContent='';document.body.classList.remove('carding');for(const e of [$('#app'),document.querySelector('nav')])e.inert=false;if(TW.on)twShut();twPut();clearTimeout(CV.t);CV.r=null;
@@ -8988,7 +9134,7 @@ function tnShot(e,x){
 const tnKey=x=>x.ink+'|'+x.b.map(Math.round).join();
 async function tnBook(id,only,fill=tnFill){ // mở file sách một lần, đọc mọi chỗ tô đang hiện của cuốn đó. only, fill: trang Bảng tin (feed.js) chỉ cần đọc một chỗ rồi tự điền
   if(only){if(TN.txt.has(tnKey(only[0])))return fill(only[0])}else{if(TN.busy.has(id))return;TN.busy.add(id)}const run=TN.run,l=only||TN.l.filter(x=>x.pdf&&x.id===id&&!TN.txt.has(tnKey(x)));let doc=null;
-  try{const f=await fileDb('readonly',o=>o.get(id));if(!f)throw Error('nofile');doc=await openPdf(f);const pages=new Map;
+  try{const f=await bookFile(D.docs.get(id));if(!f)throw Error('nofile');doc=await openPdf(f);const pages=new Map;
     for(const x of l){if(!only&&TN.run!==run)break;let g=pages.get(x.i);if(!g){const p=await doc.getPage(x.i),v=p.getViewport({scale:1});pages.set(x.i,g={p,k:1000/v.width,h:1000*v.height/v.width,tc:await p.getTextContent()})}
       const q=hlText(x.v.flatMap(s=>wordsUnder(s,g.tc,g.h,g.k)));if(q){TN.txt.set(tnKey(x),{q});fill(x);continue}
       const [a,b,c,d]=x.b,X=Math.max(0,a-22),Y=Math.max(0,b-12),W=Math.min(1000,c+22)-X,H=Math.min(g.h,d+12)-Y,R=Math.min(1.5,900/W),o=document.createElement('canvas');o.width=Math.ceil(W*R);o.height=Math.ceil(H*R);
@@ -9146,7 +9292,7 @@ function initFeed(){
 /* ---- Mẩu sách: cắt và dời chỗ đọc đều nhờ cards.js (btGet, btHtml, btRead). Mẩu luôn lấy từ chỗ đang đọc, nên thẻ sách sau chỉ lấy chữ khi thẻ sách trước đã lướt qua.
    Dừng lại ở thẻ rồi mới lướt tiếp thì tính là đã đọc và dời chỗ đọc; lướt vèo qua thì không, thẻ sách sau hiện lại đúng mẩu đó. ---- */
 function feBook(fe){ // cuốn đang đọc gần nhất mà máy này lấy được chữ
-  const d=btBooks().find(d=>btOk(d)?btOf(d.id).x.length:!BT.err.has(btKey(d))&&(RD.have?RD.have.has(d.id):!BT.miss.has(d.id)));if(!d)return [];const n=fe.l.filter(k=>k.startsWith(`b|${d.id}|`)&&fe.d===today()).length;return Array.from({length:FEM.b},(_,i)=>({key:`b|${d.id}|${n+i}`}));
+  const d=btBooks().find(d=>btOk(d)?btOf(d.id).x.length:!BT.err.has(btKey(d))&&(RD.have&&!outside(d)?RD.have.has(d.id):!BT.miss.has(d.id)));if(!d)return [];const n=fe.l.filter(k=>k.startsWith(`b|${d.id}|`)&&fe.d===today()).length;return Array.from({length:FEM.b},(_,i)=>({key:`b|${d.id}|${n+i}`}));
 }
 function feShow(c,i,b){const e=document.querySelector(`#fewrap [data-bi="${i}"] .feb`),x=document.querySelector(`#fewrap [data-bk="${i}"]`);if(!e)return;c.b=b;if(b){e.innerHTML=btHtml(b);gkTag(e,b);bhOn(e);gkAdd(e,{id:c.d.id})}else e.innerHTML='<p class="mut">Chưa lấy được mẩu kế tiếp của cuốn này. Bạn bấm Mở sách để đọc tiếp nhé.</p>';x.disabled=false;x.hidden=!b||b.z.i>=b.n&&b.z.f>=1}
 async function feNext(i){ // soạn trước thẻ sách gần nhất phía dưới
@@ -9540,7 +9686,7 @@ const NETIN=['.btn[data-net],.pill[data-net],.lk[data-net]','a.btn[target=_blank
 const NETCO=['[data-net]:not(.btn,.pill,.lk)','[data-say],[data-pic]','[data-tool=wand],#rask','nav :is([data-p=mail],[data-p=ask]),#nsheet :is([data-to=mail],[data-to=ask])','#stabs [data-st=clips]'].join();
 const netAI=ART?'Claude':'Gemini',NETL=[
   ['Không cần mạng',0,[['Lịch, việc cần làm, dự án, thành tích','xem, thêm, sửa, kéo thả'],['Ghi chú','gõ, viết tay, ghi âm, mindmap, bảng và cộng số gõ, biểu đồ từ số gõ, giấy lật, sticker, khoá bằng mã số, ô tick đưa vào lịch, máy tính, tự tính phép tính gõ phím'],['Sách đã có trên máy','đọc, tô màu, đánh dấu, ghi chú ngắn'],['Sổ từ','ôn từ, tra từ đã có, trò chơi, ngữ pháp'],['Tìm mọi thứ, Nhìn lại, Bầu trời, Bảng ghim',''],['Sao lưu ra file','']]],
-  ['Cần mạng',1,[[`Mọi nút nhờ ${netAI}`,'dịch, đọc chữ viết tay, tự tính phép tính viết tay, đọc số viết tay trong bảng, bút thần, nói hoặc chụp ảnh thành việc, tóm tắt, xếp lịch, soạn từ mới'],['Hỏi lại','mất mạng vẫn tìm được đoạn khớp, chỉ thiếu câu trả lời'],['Họp',ART?'nghe và tóm tắt':'đăng nhập rồi thì mất mạng vẫn ghi âm được, có mạng thì chép lời và tóm tắt'],...(ART?[]:[['Email và Google Lịch','']]),['Clip YouTube, mở link',''],['Đồng bộ giữa các máy','mất mạng thì lưu trên máy trước, có mạng tự gửi lên']]]];
+  ['Cần mạng',1,[[`Mọi nút nhờ ${netAI}`,'dịch, đọc chữ viết tay, tự tính phép tính viết tay, đọc số viết tay trong bảng, bút thần, nói hoặc chụp ảnh thành việc, tóm tắt, xếp lịch, soạn từ mới'],...(ART?[]:[['Sách đọc từ OneDrive','lật trang nào thì lấy trang đó']]),['Hỏi lại','mất mạng vẫn tìm được đoạn khớp, chỉ thiếu câu trả lời'],['Họp',ART?'nghe và tóm tắt':'đăng nhập rồi thì mất mạng vẫn ghi âm được, có mạng thì chép lời và tóm tắt'],...(ART?[]:[['Email và Google Lịch','']]),['Clip YouTube, mở link',''],['Đồng bộ giữa các máy','mất mạng thì lưu trên máy trước, có mạng tự gửi lên']]]];
 function netShow(){const off=!navigator.onLine;document.body.classList.toggle('offl',off);$('#netnow').textContent=off?'Máy đang mất mạng, nên các nút có hình sóng đang mờ đi.':'Mất mạng thì các nút có hình sóng sẽ mờ đi.'}
 function initNet(){
   const st=document.createElement('style');st.textContent=`:is(${NETIN})::after,:is(${NETCO})::after{content:"";content:""/"cần mạng";background:currentColor;-webkit-mask:var(--wifi) center/contain no-repeat;mask:var(--wifi) center/contain no-repeat;opacity:.75;pointer-events:none}
@@ -10002,7 +10148,9 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['bangghim','Bảng ghim','Thả giấy ghi, ảnh, ghi chú, đoạn sách, link lên một mặt bàn rồi kéo sắp tuỳ ý.','Trang Bảng ghim.','pinboard moodboard mặt bàn','pin',''],
   ['bautroi','Bầu trời','Mỗi ngôi sao là một ghi chú, sách hoặc từ; chạm vào để mở và thấy thứ liên quan.','Trang Bầu trời.','ngôi sao kết nối liên quan','sky','']]],
  ['book','Sách và clip','book',[
-  ['themsach','Thêm sách PDF, EPUB','Bấm PDF, EPUB rồi chọn file trong máy.','Ghi chú, tab Sách.','tải sách ebook','side:books','#addbook'],
+  ['themsach','Thêm sách PDF, EPUB','Bấm PDF, EPUB, chọn Từ máy này rồi chọn file; app giữ một bản để mất mạng vẫn đọc được.','Ghi chú, tab Sách.','tải sách ebook','side:books','#addbook'],
+  ['onedrive','Đọc sách từ OneDrive','Bấm PDF, EPUB, chọn Từ OneDrive rồi chạm vào sách. Sách vẫn nằm trong OneDrive, app chỉ nhớ chỗ đọc và phần đã tô.','Ghi chú, tab Sách. Lần đầu có hướng dẫn nối tài khoản.','microsoft đám mây cloud dung lượng không tải về hết chỗ','side:books','#addbook','wn'],
+  ['khongluu','Mở sách mà không lưu','Bấm PDF, EPUB, chọn Mở mà không lưu rồi chọn file, kể cả file trong OneDrive của máy. App không giữ bản sao, lần sau có thể phải chọn lại file.','Ghi chú, tab Sách.','dung lượng tạm onedrive drive hết chỗ nhẹ máy','side:books','#addbook'],
   ['danbai','Dán bài viết để đọc','Chép bài trên web rồi bấm Dán bài, bài hiện như một cuốn sách.','Ghi chú, tab Sách.','báo web article','side:books','#addart'],
   ['docsach','Vừa đọc vừa ghi','Bấm Kèm ghi chú để mở giấy bên cạnh sách.','Trên đầu sách.','chia đôi hai bên split','rd','#addnote'],
   ['todich','Tô màu và dịch','Nhấn giữ một từ, kéo để lấy cả câu, rồi chọn màu để tô hoặc bấm Dịch.','Khi đọc sách, lướt thẻ, và ở mẩu sách trong Bảng tin, Đọc 1 phút, Mình có 3 phút.','highlight dạ quang nghĩa','rd',''],
@@ -10150,7 +10298,7 @@ if(!ART&&(location.protocol==='https:'||location.hostname==='localhost')){ // b�
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);addEventListener('storage',e=>{if(['kieu','nen','mau'].includes(e.key))theme()});
   $('#sync').hidden=!syncOn;$('#blocal').hidden=syncOn&&!ART;$('#sin').onclick=()=>FB.signIn().catch(e=>{console.error(e);if(!/popup-closed|cancelled/.test(e.code))toast(e.code==='auth/popup-blocked'?'Chrome đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.':'Chưa đăng nhập được: '+(e.code||e.message))});$('#sout').onclick=()=>FB.signOut();
   if(db)onStatus('saved');backupInfo();{const t=await meta('tab').catch(()=>{}),last=await meta('opened').catch(()=>{}),T=today();meta('opened',T);show(last===T&&['note','pin','plan','cal','imp','link','meet','voc','ask','sky','past','tint','feed','help',...(ART?[]:['mail'])].includes(t)?t:'day');remind(); /* lần mở đầu tiên trong ngày thì vào trang Hôm nay */const s=await meta('src').catch(()=>{});if(document.body.dataset.page==='note'&&RD.tab!=='meet'&&s&&D.docs.get(s)&&!D.docs.get(s).del)openDoc(s);else{const k=await meta('peek').catch(()=>{});if(k&&!isLocked(k)&&document.body.dataset.page==='note'&&RD.tab!=='meet'&&!split())peekOpen(k)}}
-  shared?.();
+  shared?.();odBack();
   if(db||ART)startSync().catch(syncFail);
 })();
 

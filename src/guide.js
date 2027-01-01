@@ -87,7 +87,9 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['bangghim','Bảng ghim','Thả giấy ghi, ảnh, ghi chú, đoạn sách, link lên một mặt bàn rồi kéo sắp tuỳ ý.','Trang Bảng ghim.','pinboard moodboard mặt bàn','pin',''],
   ['bautroi','Bầu trời','Mỗi ngôi sao là một ghi chú, sách hoặc từ; chạm vào để mở và thấy thứ liên quan.','Trang Bầu trời.','ngôi sao kết nối liên quan','sky','']]],
  ['book','Sách và clip','book',[
-  ['themsach','Thêm sách PDF, EPUB','Bấm PDF, EPUB rồi chọn file trong máy.','Ghi chú, tab Sách.','tải sách ebook','side:books','#addbook'],
+  ['themsach','Thêm sách PDF, EPUB','Bấm PDF, EPUB, chọn Từ máy này rồi chọn file; app giữ một bản để mất mạng vẫn đọc được.','Ghi chú, tab Sách.','tải sách ebook','side:books','#addbook'],
+  ['onedrive','Đọc sách từ OneDrive','Bấm PDF, EPUB, chọn Từ OneDrive rồi chạm vào sách. Sách vẫn nằm trong OneDrive, app chỉ nhớ chỗ đọc và phần đã tô.','Ghi chú, tab Sách. Lần đầu có hướng dẫn nối tài khoản.','microsoft đám mây cloud dung lượng không tải về hết chỗ','side:books','#addbook','wn'],
+  ['khongluu','Mở sách mà không lưu','Bấm PDF, EPUB, chọn Mở mà không lưu rồi chọn file, kể cả file trong OneDrive của máy. App không giữ bản sao, lần sau có thể phải chọn lại file.','Ghi chú, tab Sách.','dung lượng tạm onedrive drive hết chỗ nhẹ máy','side:books','#addbook'],
   ['danbai','Dán bài viết để đọc','Chép bài trên web rồi bấm Dán bài, bài hiện như một cuốn sách.','Ghi chú, tab Sách.','báo web article','side:books','#addart'],
   ['docsach','Vừa đọc vừa ghi','Bấm Kèm ghi chú để mở giấy bên cạnh sách.','Trên đầu sách.','chia đôi hai bên split','rd','#addnote'],
   ['todich','Tô màu và dịch','Nhấn giữ một từ, kéo để lấy cả câu, rồi chọn màu để tô hoặc bấm Dịch.','Khi đọc sách, lướt thẻ, và ở mẩu sách trong Bảng tin, Đọc 1 phút, Mình có 3 phút.','highlight dạ quang nghĩa','rd',''],

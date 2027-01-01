@@ -45,7 +45,7 @@ const glRoll=x=>{const g=glOn(x),T=today();if(g&&!g.done&&g.day?.d!==T)x.goal={.
 function glMerge(a,b){if(!a||!b)return a||b;const [g,o]=a.u>=b.u?[a,b]:[b,a];return o.day&&!g.off&&!g.done&&o.day.d>(g.day?.d||'')?{...g,day:o.day}:g}
 /* ---- Bảng đặt hẹn ---- */
 async function glLen(d){ // độ dài từng phần của EPUB, đếm một lần lúc đặt hẹn
-  if(d.type==='pdf')return null;if(d.goal?.len)return d.goal.len;let ep=RD.open===d&&RD.ep;if(!ep){const f=await fileDb('readonly',o=>o.get(d.id));if(!f)throw Error('nofile');ep=await openEpub(f)}
+  if(d.type==='pdf')return null;if(d.goal?.len)return d.goal.len;let ep=RD.open===d&&RD.ep;if(!ep){const f=await bookFile(d);if(!f)throw Error('nofile');ep=await openEpub(f)}
   const l=[];for(let i=0;i<ep.n;i++)l.push(await ep.words(i).then(t=>t.length,()=>0));return l;
 }
 const glNow=d=>RD.open===d&&!RD.lock&&(RD.doc||RD.ep)?glPos():d.pos;

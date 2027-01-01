@@ -65,7 +65,7 @@ function tnShot(e,x){
 const tnKey=x=>x.ink+'|'+x.b.map(Math.round).join();
 async function tnBook(id,only,fill=tnFill){ // mở file sách một lần, đọc mọi chỗ tô đang hiện của cuốn đó. only, fill: trang Bảng tin (feed.js) chỉ cần đọc một chỗ rồi tự điền
   if(only){if(TN.txt.has(tnKey(only[0])))return fill(only[0])}else{if(TN.busy.has(id))return;TN.busy.add(id)}const run=TN.run,l=only||TN.l.filter(x=>x.pdf&&x.id===id&&!TN.txt.has(tnKey(x)));let doc=null;
-  try{const f=await fileDb('readonly',o=>o.get(id));if(!f)throw Error('nofile');doc=await openPdf(f);const pages=new Map;
+  try{const f=await bookFile(D.docs.get(id));if(!f)throw Error('nofile');doc=await openPdf(f);const pages=new Map;
     for(const x of l){if(!only&&TN.run!==run)break;let g=pages.get(x.i);if(!g){const p=await doc.getPage(x.i),v=p.getViewport({scale:1});pages.set(x.i,g={p,k:1000/v.width,h:1000*v.height/v.width,tc:await p.getTextContent()})}
       const q=hlText(x.v.flatMap(s=>wordsUnder(s,g.tc,g.h,g.k)));if(q){TN.txt.set(tnKey(x),{q});fill(x);continue}
       const [a,b,c,d]=x.b,X=Math.max(0,a-22),Y=Math.max(0,b-12),W=Math.min(1000,c+22)-X,H=Math.min(g.h,d+12)-Y,R=Math.min(1.5,900/W),o=document.createElement('canvas');o.width=Math.ceil(W*R);o.height=Math.ceil(H*R);
