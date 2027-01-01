@@ -126,8 +126,8 @@ function setMode(m){if(m!=='draw')N.board.unsel();N.mode=m;$('#sheets').classLis
 
 /* ---- Xem tất cả trang ---- */
 function pageGrid(){
-  const n=N.note,g=$('#gpages');g.innerHTML=n.pages.map((p,i)=>{const t=template(p.tpl);return `<div class="gp" aria-current="${i===N.page}"><button data-g="go" data-i="${i}" aria-label="Mở trang ${i+1}"><span class="th" style="aspect-ratio:${t.w}/${t.h}"><span class="paper" style="width:${t.w}px;height:${t.h}px">${t.html}</span></span></button><div><b>${i+1}</b>${[['left','Đưa lên trước',i===0],['right','Đưa ra sau',i===n.pages.length-1],['dup','Nhân đôi trang',0],['trash','Xoá trang',n.pages.length<2]].map(([k,l,off])=>`<button class="ib" data-g="${k}" data-i="${i}" title="${l}" aria-label="${l}" ${off?'disabled':''}><svg class="ic" aria-hidden="true"><use href="#i-${k}"/></svg></button>`).join('')}</div></div>`}).join('');
-  if(!$('#gdlg').open)$('#gdlg').showModal();
+  const n=N.note,g=$('#gpages');g.innerHTML=n.pages.map((p,i)=>{const t=template(p.tpl);return `<div class="gp" data-id="${esc(p.id)}" aria-current="${i===N.page}"><button data-g="go" data-i="${i}" aria-label="Mở trang ${i+1}"><span class="th" style="aspect-ratio:${t.w}/${t.h}"><span class="paper" style="width:${t.w}px;height:${t.h}px">${t.html}</span></span></button><div><b>${i+1}</b>${[['left','Đưa lên trước',i===0],['right','Đưa ra sau',i===n.pages.length-1],['more','Chuyển sang ghi chú khác, nhân đôi, xoá',0]].map(([k,l,off])=>`<button class="ib" data-g="${k}" data-i="${i}" title="${l}" aria-label="${l}, trang ${i+1}" ${off?'disabled':''}><svg class="ic" aria-hidden="true"><use href="#i-${k}"/></svg></button>`).join('')}</div></div>`}).join('');
+  $('#gtip').hidden=n.pages.length<2;if(!$('#gdlg').open)$('#gdlg').showModal();
   g.querySelectorAll('.gp').forEach((e,i)=>drawPaper(e.querySelector('.paper'),n.pages[i]));
 }
 function drawPaper(box,p){ // hình thu nhỏ của một trang: box là .paper nằm trong khung .th
@@ -146,7 +146,7 @@ function pageAct(a,i,yes){
   if(a==='left'||a==='right'){const [p]=n.pages.splice(i,1);n.pages.splice(i+(a==='left'?-1:1),0,p)}
   if(a==='dup'){const p=structuredClone(n.pages[i]),k=D.ink.get(p.id);p.id=uid();tkDup(p);n.pages.splice(i+1,0,p);if(k)save('ink',{id:p.id,note:n.id,s:structuredClone(k.s).map(fresh),...(k.hw?{hw:{...k.hw}}:{})})}
   if(a==='trash'){const [p]=n.pages.splice(i,1);toast(`Đã xoá trang ${i+1}`,()=>{n.pages.splice(Math.min(i,n.pages.length),0,p);save('notes',n);if(N.note===n)renderPage();if($('#gdlg').open)pageGrid()})}
-  back();pageGrid();
+  back();pageGrid();if(a==='left'||a==='right'){const k=i+(a==='left'?-1:1),l=$('#gpages').querySelectorAll(`[data-i="${k}"]`);[...l].find(b=>b.dataset.g===a&&!b.disabled)?.focus()}
 }
 function makeNote(book,kind,quiet){
   const d=new Date,date=`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
@@ -188,5 +188,5 @@ function initNotes(){
   box.addEventListener('input',onField);box.addEventListener('keydown',fieldKey);
   box.addEventListener('click',e=>{const b=e.target.closest('.pck');if(!b)return;const f=dataOf(viewOf(b)).f,k=b.dataset.k;if(f[k])delete f[k];else f[k]=true;b.setAttribute('aria-pressed',!!f[k]);save('notes',N.note)});
   document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-  $('#zin').onclick=()=>noteZoom(Math.min(4,N.zoom+.25));$('#zout').onclick=()=>noteZoom(Math.max(.5,N.zoom-.25));$('#grid2').onclick=pageGrid;$('#gclose').onclick=()=>$('#gdlg').close();$('#gpages').onclick=e=>{const b=e.target.closest('[data-g]');if(b)pageAct(b.dataset.g,+b.dataset.i)};$('#wide').onclick=()=>$('#notepage').classList.toggle('focus');
+  $('#zin').onclick=()=>noteZoom(Math.min(4,N.zoom+.25));$('#zout').onclick=()=>noteZoom(Math.max(.5,N.zoom-.25));$('#grid2').onclick=pageGrid;$('#gclose').onclick=()=>$('#gdlg').close();$('#gpages').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||performance.now()-MV.skip<350)return;const i=+b.dataset.i;if(b.dataset.g!=='more')return pageAct(b.dataset.g,i);menu(b,[['Chuyển sang ghi chú khác',()=>mvPick(i)],['Nhân đôi trang',()=>pageAct('dup',i)],...(N.note.pages.length>1?[['Xoá trang',()=>pageAct('trash',i),'bad']]:[])])};$('#wide').onclick=()=>$('#notepage').classList.toggle('focus');
 }

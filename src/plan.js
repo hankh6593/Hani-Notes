@@ -81,7 +81,7 @@ function pdEnd(e,cancel){
 }
 function newPlan(){ask('Dự án mới','',n=>{const p={id:uid(),n,c:Date.now(),col:plans().length%COLS.length,bks:['Cần làm','Đang làm','Chờ phản hồi'].map(n=>({id:uid(),n})),lb:{}};save('plans',p);PL.id=p.id;PL.view='board';PL.by='bk';renderPlans()})}
 function menu(at,items){ // bảng chọn nhỏ dưới nút
-  const e=$('#pop'),r=at.getBoundingClientRect();e.innerHTML=`<div class="menu">${items.map((x,i)=>`<button data-m="${i}" class="${x[2]||''}">${esc(x[0])}</button>`).join('')}</div>`;e.hidden=false;e.style.left=Math.max(8,Math.min(innerWidth-e.offsetWidth-8,r.right-e.offsetWidth))+'px';popY(e,r);
+  const e=$('#pop'),r=at.getBoundingClientRect();(at.closest('dialog')||document.body).append(e);e.innerHTML=`<div class="menu">${items.map((x,i)=>`<button data-m="${i}" class="${x[2]||''}">${esc(x[0])}</button>`).join('')}</div>`;e.hidden=false;e.style.left=Math.max(8,Math.min(innerWidth-e.offsetWidth-8,r.right-e.offsetWidth))+'px';popY(e,r);
   e.onclick=x=>{const b=x.target.closest('[data-m]');if(b){closePop();items[+b.dataset.m][1]()}};
 }
 function setBy(k){PL.by=k;try{localStorage.setItem('pby',k)}catch{}document.activeElement?.blur?.();$('#pbody').scrollLeft=0;renderPlans()} // bảng chọn của app, không dùng <select>: trong app Android ô chọn của hệ thống có thể không mở

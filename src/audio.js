@@ -1,11 +1,12 @@
 /* ---- Ghi âm theo nét bút: vừa viết vừa ghi, sau này chạm vào nét nào thì nghe lại lúc viết nét đó ----
-   Mỗi lần ghi là một bản ghi trong D.days: {id:'a…', c, au:{n:id ghi chú, s:số giây, ty:kiểu file, g:[[giây bắt đầu, số byte, độ dài]], cl:số khúc đã lên tài khoản, cs:'n' Neon | 'f' Firestore}}.
+   Mỗi lần ghi là một bản ghi trong D.days: {id:'a…', c, au:{n:id ghi chú, s:số giây, ty:kiểu file, g:[[giây bắt đầu, số byte, độ dài]], cl:số khúc đã lên tài khoản, cs:'n' Neon | 'f' Firestore, ns:[ghi chú khác cũng nghe được, nếu có trang chuyển sang đó]}}.
    Tiếng được cắt thành từng khúc GASEG giây (app tắt ngang thì chỉ mất khúc cuối), nằm ở kho files, khoá au_<id>_<khúc>; trên tài khoản mỗi khúc là một mảnh của file_<id>.
    Nét viết trong lúc ghi có thêm a:[id bản ghi, giây], xem gaStamp trong ink.js. */
 const GA={on:null,st:'',t0:0,gen:0,listen:false,sel:null,pl:null,src:'',rate:1,mem:new Map,job:Promise.resolve(),up:false,halt:null,el:null,drag:false};
 const GASEG=80,GACAP=150e6,GALEAD=2; // GALEAD: nghe sớm hơn nét bút 2 giây, vì người ta thường nghe xong mới viết
 const gaOf=id=>{const r=D.days.get(id);return r?.au&&!r.del?r:null},gaLen=r=>r.au.s||0,gaSec=()=>(performance.now()-GA.t0)/1000;
-const gaList=n=>live('days').filter(r=>r.au?.n===n&&r.au.g.length&&r.id!==GA.on).sort((a,b)=>b.c-a.c);
+const gaIn=(r,n)=>r.au.n===n||!!r.au.ns?.includes(n); // ns: ghi chú khác có trang từng nằm trong ghi chú đã ghi (move.js)
+const gaList=n=>live('days').filter(r=>r.au&&gaIn(r,n)&&r.au.g.length&&r.id!==GA.on).sort((a,b)=>b.c-a.c);
 const gaStamp=()=>GA.st==='on'?{a:[GA.on,r1(gaSec())]}:{};
 const gaCur=()=>{if(!N.note)return null;const l=gaList(N.note.id),r=gaOf(GA.sel);return r&&r.id!==GA.on&&(l.includes(r)||GA.pl?.id===r.id)?r:l[0]||null};
 const gaKey=(id,k)=>`au_${id}_${k}`,gaMine=async(id,k)=>GA.mem.get(gaKey(id,k))||(db2?await fileDb('readonly',o=>o.get(gaKey(id,k))):null)||null;
@@ -84,7 +85,7 @@ async function gaPurge(r){ // xoá hẳn tiếng của một bản ghi đã xoá
 async function gaUp(){
   if(GA.up)return;GA.up=true;const u=Y.user,n=neo(),all=[...D.days.values()].filter(r=>r.au&&r.id!==GA.on);
   try{
-    for(const r of all){const o=D.notes.get(r.au.n);if(!r.del&&o?.del&&Date.now()-o.u>7*864e5){r.del=1;save('days',r)}else if(r.del&&Date.now()-r.u>6e4&&(r.au.g.length||r.au.cl))await gaPurge(r)} // ghi chú xoá đã một tuần thì bỏ tiếng của nó
+    for(const r of all){if(!r.del&&[r.au.n,...(r.au.ns||[])].every(i=>{const o=D.notes.get(i);return o?.del&&Date.now()-o.u>7*864e5})){r.del=1;save('days',r)}else if(r.del&&Date.now()-r.u>6e4&&(r.au.g.length||r.au.cl))await gaPurge(r)} // ghi chú xoá đã một tuần thì bỏ tiếng của nó
     if(!Y.ready||!u||!navigator.onLine)return;let sum=all.reduce((a,r)=>a+(r.del||!r.au.cl?0:r.au.g.reduce((b,g)=>b+g[1],0)),0);
     for(const r of all.sort((a,b)=>a.c-b.c)){const a=r.au,cs=n?'n':'f',N1=a.g.length,size=a.g.reduce((b,g)=>b+g[1],0);if(r.del||!N1||a.cl>=N1&&(a.cs===cs||cs==='f'))continue;if(!a.cl&&sum+size>GACAP)continue;if(!await gaMine(r.id,0))continue;
       let k=0;for(;k<N1;k++){const b=await gaMine(r.id,k);if(!b||Y.user!==u||neo()!==n||D.days.get(r.id)?.del)break;const d=new Uint8Array(await b.arrayBuffer());if(n)await NT.partPut('file_'+r.id,k,b64(d));else await FB.putPart(u.uid,`file_${r.id}_${k}`,d)}
@@ -92,7 +93,7 @@ async function gaUp(){
     GA.bad=0;
   }catch(e){console.warn('ghi am len',e);if(/size limit|disk full|53100/i.test(`${e?.message} ${e?.code}`))toast('Kho Neon đã đầy nên đoạn ghi âm này chỉ nằm trên máy này.');else if((GA.bad=(GA.bad||0)+1)<6)gaUpSoon(6e4*GA.bad)}finally{GA.up=false}
 }
-function gaDel(r){sure(`đoạn ghi âm ${gaWhen(r)}`,'Nét viết vẫn còn, chỉ không nghe lại được nữa.',()=>{gaHalt();gaListen(false);const x=D.days.get(r.id);x.del=1;save('days',x);gaBar();toast('Đã xoá đoạn ghi âm.',()=>{const y=D.days.get(r.id);delete y.del;save('days',y);gaBar()});setTimeout(()=>{const y=D.days.get(r.id);if(y?.del)gaPurge(y).catch(e=>console.warn('ghi am',e))},9000)})}
+function gaDel(r){sure(`đoạn ghi âm ${gaWhen(r)}`,'Nét viết vẫn còn, chỉ không nghe lại được nữa.'+(r.au.ns?.length?' Ghi chú khác có trang viết lúc ghi đoạn này cũng không nghe được nữa.':''),()=>{gaHalt();gaListen(false);const x=D.days.get(r.id);x.del=1;save('days',x);gaBar();toast('Đã xoá đoạn ghi âm.',()=>{const y=D.days.get(r.id);delete y.del;save('days',y);gaBar()});setTimeout(()=>{const y=D.days.get(r.id);if(y?.del)gaPurge(y).catch(e=>console.warn('ghi am',e))},9000)})}
 /* ---- Thanh ghi và nghe, nằm ngay dưới tên ghi chú ---- */
 const gaSvg=p=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${p}" fill="currentColor" stroke="none"/></svg>`,GAPLAY='M8 5v14l11-7z',GASTOP='M7 5h4v14H7zM13 5h4v14h-4z';
 function gaTime(){const r=gaCur(),b=$('#gabar');if(!r||GA.drag||!b.querySelector('#gar'))return;const t=GA.pl?.id===r.id?GA.pl.t:0;b.querySelector('#gar').value=t;b.querySelector('#gan').textContent=`${mclock(t)} / ${mclock(gaLen(r))}`}
