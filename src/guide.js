@@ -15,6 +15,7 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['mang','Cái nào cần mạng','Nút có hình sóng wifi nhỏ thì cần mạng, còn lại mất mạng vẫn dùng được.','Nút đám mây, rồi Cái nào cần mạng.','wifi offline internet','set','#netopen']]],
  ['day','Hôm nay và lịch','cal',[
   ['homnay','Việc chính hôm nay','Mở app là thấy ba việc nên làm trước; bấm vòng tròn khi làm xong.','Trang Hôm nay, khung Việc chính.','ưu tiên top 3 hoàn thành','day','#dtop'],
+  ['baphut','Mình có 3 phút','Rảnh một chút mà không biết làm gì thì bấm nút này, app đưa đúng một thứ vừa sức: một mẩu sách, năm từ vựng hoặc một việc nhỏ.','Trang Hôm nay, nút Mình có 3 phút trên cùng.','rảnh chờ đợi ngắn nhanh năm từ mẩu sách việc nhỏ 5 phút','day','#dthree'],
   ['themviec','Thêm việc','Gõ tên việc rồi bấm dấu cộng; bấm Thêm chi tiết nếu muốn đặt giờ, thời lượng, ưu tiên.','Trang Hôm nay hoặc Lịch, ô Việc cần làm.','tạo việc task to do','day','#dadd .qmore'],
   ['noi','Nói thành việc','Bấm micro và nói một hơi, AI tách thành từng việc cho bạn xem lại rồi mới lưu.','Hình micro trong ô thêm việc.','giọng nói voice đọc','day','#dadd [data-say]','n'],
   ['chup','Chụp thành việc','Chụp tờ giấy, bảng trắng hoặc tin nhắn, AI rút ra danh sách việc cho bạn duyệt.','Hình máy ảnh trong ô thêm việc.','ảnh camera bảng trắng zalo','day','#dadd [data-pic]','n'],

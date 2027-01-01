@@ -1,0 +1,7 @@
+/* Mình có 3 phút (src/three.js) */
+#dgo{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}#dthree{min-height:52px;padding:0 20px;font-size:17px;background:var(--card)}[data-kieu=pro] #dthree{background:var(--field)}
+#m3dlg{width:min(560px,calc(100vw - 24px))}#m3b>*{margin:0}#m3b>*+*{margin-top:10px}#m3b p{margin-bottom:0;overflow-wrap:anywhere}.m3m p,.m3end p{margin:0}.m3k{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:15px;font-weight:700;min-height:28px;padding-right:48px}.m3k .ic{width:20px;height:20px;flex:none}
+#m3h{margin:0;font-size:26px;line-height:1.25;overflow-wrap:anywhere}.m3w{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#m3b .m3p{color:var(--mute)}#m3b .m3e{font-size:18px;line-height:1.6}#m3b .m3n{white-space:pre-line;color:var(--mute)}
+.m3m{background:var(--field);border-radius:20px;padding:14px 18px;display:grid;gap:6px}.m3m b{font-size:19px;font-weight:800}.m3t{font-size:18px;line-height:1.7;overflow-wrap:break-word}.m3end{display:grid;justify-items:center;text-align:center;gap:6px;padding-top:8px}.m3end .bun{width:84px;height:84px}
+#m3b .acts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;justify-content:flex-start}#m3b .acts .btn{min-height:48px;padding:0 18px}.m3end+.acts{justify-content:center!important}
+@media(max-width:760px){#dgo{grid-column:1/-1}#dgo .btn{flex:1 1 0;padding:0 8px;font-size:16px}#m3h{font-size:23px}#m3b .acts .btn{flex:1 1 auto}}
