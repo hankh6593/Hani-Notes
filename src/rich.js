@@ -217,7 +217,7 @@ function richCmd(b){
   const k=b.dataset.r;if(['st','f','z','c','h'].includes(k))return richPop(k,b);richShut();
   if(k==='stk')return stkPop(b);if(k.length===1)return richToggle(k);if(k==='lb'||k==='ln')return richList(k[1]);if(k==='in'||k==='out')return richPar(p=>({...p,d:(p.d||0)+(k==='in'?1:-1)}));
   if(k==='al')return richPar(p=>{p.a={c:'r',r:undefined}[p.a||'']??(p.a?undefined:'c');return p});
-  if(k==='chart')return grTyped();
+  if(k==='chart')return grTyped();if(k==='table')return tbPop(b);
   if(k==='clr'){const e=richOn();if(!e)return;if(RT.a===RT.b)return e.cell?richRun(()=>({})):richPar(()=>({}));richRun(()=>({}));if(!e.cell)richPar(()=>({}));return}
   const e=richOn();if(e)richUndo(e,k==='redo');
 }

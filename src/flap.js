@@ -12,9 +12,9 @@ const flFold=(s,S)=>Math.min(44/S,flW(s)*.4,flH(s)*.45); // cạnh của góc g�
 const flCorner=(s,x,y,S)=>{const f=flFold(s,S);return x>s.p[3]-f&&y>s.p[4]-f};
 const flStyle=(s,k)=>({z:k==='a'?Math.max(24,Math.min(40,flW(s)/12)):22,c:'#1b2140',f:'be',...s['s'+k]});
 const flWith=(s,k,l)=>({...s,[k]:l});
-const flFree=s=>s.k!=='l'&&s.k!=='m'; // băng che và giấy lật khác không dán lên giấy lật được
-const inkTexts=l=>(l||[]).flatMap(s=>s.k==='t'&&s.t?[{t:s.t}]:s.k==='g'?[{t:'Biểu đồ '+grText(s)}]:s.k==='l'?[s.ta,s.tb,...[...(s.a||[]),...(s.b||[])].map(q=>q.k==='g'?'Biểu đồ '+grText(q):q.k==='t'&&q.t)].filter(Boolean).map(t=>({t,l:1})):[]);
-const flSeen=l=>l.flatMap(s=>s.k!=='l'?[s]:(s[flSide(s)]||[]).map(q=>map(q,1,0,0,s.p[0],s.p[1]))); // mặt đang thấy, tính theo toạ độ trang
+const flFree=s=>s.k!=='l'&&s.k!=='m'&&s.k!=='tb'; // băng che, bảng và giấy lật khác không dán lên giấy lật được
+const inkTexts=l=>(l||[]).flatMap(s=>s.k==='t'&&s.t?[{t:s.t}]:s.k==='g'?[{t:'Biểu đồ '+grText(s)}]:s.k==='tb'?tbText(s).map(t=>({t})):s.k==='l'?[s.ta,s.tb,...[...(s.a||[]),...(s.b||[])].map(q=>q.k==='g'?'Biểu đồ '+grText(q):q.k==='t'&&q.t)].filter(Boolean).map(t=>({t,l:1})):[]);
+const flSeen=l=>l.flatMap(s=>s.k==='tb'?[s,...tbStrokes(s)]:s.k!=='l'?[s]:(s[flSide(s)]||[]).map(q=>map(q,1,0,0,s.p[0],s.p[1]))); // mặt đang thấy, tính theo toạ độ trang
 const flPicked=(q,poly)=>{if(q.k==='t'||isPic(q)||q.k==='l')return inside((q.p[0]+q.p[3])/2,(q.p[1]+q.p[4])/2,poly);let n=0,m=0;for(let i=0;i<q.p.length;i+=3){m++;if(inside(q.p[i],q.p[i+1],poly))n++}return n>=m*.5};
 function flScale(s,k){for(const f of ['a','b']){if(s[f])s[f]=s[f].map(q=>map(q,k,0,0,0,0));s['s'+f]={...flStyle(s,f),z:r1(flStyle(s,f).z*(s['s'+f]?.z?k:1))}}return s}
 function flMin(s){let w=90,h=64;for(const q of [...(s.a||[]),...(s.b||[])]){const [,,c,d]=bounds([q]);w=Math.max(w,c);h=Math.max(h,d)}return [w,h]}

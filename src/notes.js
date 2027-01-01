@@ -19,7 +19,7 @@ function search(q){
   const toks=[...new Set(foldS(q).split(/\s+/).filter(Boolean))];if(!toks.length)return null;const res=[];
   for(const n of live('notes')){
     const src=[{s:plainName(n),w:'Tên ghi chú',p:0,top:3},{s:n.kw||'',w:'Từ khoá',p:0,top:2}];
-    n.pages.forEach((p,i)=>{for(const k in p.f)if(typeof p.f[k]==='string')src.push({s:p.f[k],w:k.startsWith('m.')?DK[p.tpl]?.n||'Ý trong mindmap':'Trang '+(i+1),p:i,k,top:0});if(p.tpl==='flow')for(const x of p.mm||[])for(const l of [x.l,...(x.to||[]).map(t=>t[1])])if(l&&!['Có','Không'].includes(l))src.push({s:l,w:'Chữ trên mũi tên',p:i,k:'m.'+x.i,top:0});for(const x of inkTexts(D.ink.get(p.id)?.s))src.push({s:x.t,w:(x.l?'Giấy lật, trang ':x.t.startsWith('Biểu đồ ')?'Biểu đồ, trang ':'Trang ')+(i+1),p:i,top:0});const h=handOf(p);if(h)src.push({s:h,w:`Viết tay, trang ${i+1}`,p:i,top:0})});
+    n.pages.forEach((p,i)=>{for(const k in p.f)if(typeof p.f[k]==='string')src.push({s:p.f[k],w:k.startsWith('m.')?DK[p.tpl]?.n||'Ý trong mindmap':'Trang '+(i+1),p:i,k,top:0});if(p.tpl==='flow')for(const x of p.mm||[])for(const l of [x.l,...(x.to||[]).map(t=>t[1])])if(l&&!['Có','Không'].includes(l))src.push({s:l,w:'Chữ trên mũi tên',p:i,k:'m.'+x.i,top:0});for(const x of inkTexts(D.ink.get(p.id)?.s))src.push({s:x.t,w:(x.l?'Giấy lật, trang ':x.t.startsWith('Biểu đồ ')?'Biểu đồ, trang ':x.t.startsWith('Bảng: ')?'Bảng, trang ':'Trang ')+(i+1),p:i,top:0});const h=handOf(p);if(h)src.push({s:h,w:`Viết tay, trang ${i+1}`,p:i,top:0})});
     for(const x of src)x.f=foldS(x.s);
     if(!toks.every(t=>src.some(x=>x.f.includes(t))))continue;
     const hits=src.filter(x=>toks.some(t=>x.f.includes(t)));for(const x of hits)x.sc=x.top+toks.filter(t=>x.f.includes(t)).length*4;

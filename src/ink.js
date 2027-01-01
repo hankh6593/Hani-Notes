@@ -4,7 +4,7 @@
 //   nét viết trong lúc ghi âm có thêm a:[id bản ghi, giây] (audio.js)
 //   kết quả của phép tính viết tay là ô chữ có thêm eq (eq.js)
 //   biểu đồ {k:'g',id,y,n,u,d,c,w:0,p} (chart.js)
-//   dạ quang {c,w,p,hl:1}; ô chữ {k:'t',t,c,z,f?,w:0,p} với f là mã phông; ảnh {k:'i',src,w:0,p}; băng che {k:'m',id,c,w,p}; giấy lật {k:'l',…} (flap.js)
+//   dạ quang {c,w,p,hl:1}; ô chữ {k:'t',t,c,z,f?,w:0,p} với f là mã phông; ảnh {k:'i',src,w:0,p}; băng che {k:'m',id,c,w,p}; giấy lật {k:'l',…} (flap.js); bảng {k:'tb',…} (table.js)
 // Ảnh nằm ở bản ghi ink riêng {id:'img_…',note,s:[],d:'data:image/…'} để không làm nặng trang.
 const T=Object.assign({tool:'pen',pi:0,hi:0,pens:[{k:'f',c:'#1b2140',w:2.4},{k:'b',c:'#2f5fd0',w:2.2},{k:'b',c:'#d42f2f',w:2.2},{k:'c',c:'#12805c',w:5}],
   hls:[{c:'#ffd84d',w:24},{c:'#8fe3b0',w:24},{c:'#ffb0c8',w:24},{c:'#9fd0ff',w:24}],straight:false,erPart:false,erW:11,shape:'auto',tapeC:'#8fdcc0',tapeW:34,textC:'#1b2140',textZ:26,steady:1,penOnly:false,penAsked:false},
@@ -17,7 +17,7 @@ const saveT=()=>{try{localStorage.setItem('congcu',JSON.stringify({...T,clip:und
 const HIST=new Map,OPEN=new Set; // lịch sử hoàn tác theo trang; băng che đang mở
 let act=null; // bảng vẽ dùng gần nhất: hoàn tác, dán và thao tác vùng chọn áp dụng cho bảng này
 const r1=v=>Math.round(v*10)/10;
-const isObj=s=>s.k==='t'||s.k==='i'||s.k==='m'||s.k==='l'||s.k==='g',isPic=s=>s.k==='i'||s.k==='g'; // isPic: ảnh, sticker, biểu đồ, nằm dưới nét bút
+const isObj=s=>s.k==='t'||s.k==='i'||s.k==='m'||s.k==='l'||s.k==='g'||s.k==='tb',isPic=s=>s.k==='i'||s.k==='g'||s.k==='tb'; // isPic: ảnh, sticker, biểu đồ, bảng, nằm dưới nét bút
 const segD=(x,y,a,b,c,d)=>{const dx=c-a,dy=d-b,l=dx*dx+dy*dy,k=l?Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/l)):0;return Math.hypot(x-a-k*dx,y-b-k*dy)};
 
 function drawStroke(g,s,R){
@@ -35,7 +35,7 @@ function drawStroke(g,s,R){
 const paint=(g,l,R)=>{for(const s of l)if(s.hl)drawStroke(g,s,R);for(const s of l)if(!s.hl)drawStroke(g,s,R)};
 const wipe=c=>{const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);return g};
 function objEl(s,B){ // ô chữ, ảnh, băng che là phần tử thật, để che được chữ bên dưới và luôn sắc nét
-  if(s.k==='l')return flEl(s,B);
+  if(s.k==='l')return flEl(s,B);if(s.k==='tb')return tbEl(s,B);
   const p=s.p,e=document.createElement(s.k==='i'?'img':'div');e.className='ob ob-'+s.k;
   if(s.k==='m'){const l=Math.hypot(p[3]-p[0],p[4]-p[1]);e.style.cssText=`left:${p[0]}px;top:${p[1]-s.w/2}px;width:${l}px;height:${s.w}px;transform-origin:0 50%;transform:rotate(${Math.atan2(p[4]-p[1],p[3]-p[0])}rad)`;e.style.setProperty('--c',s.c);
     e.classList.toggle('open',OPEN.has(s.id));e.onclick=()=>{flip(s);e.classList.toggle('open',OPEN.has(s.id))};return e}
@@ -83,7 +83,7 @@ function ellipse(cx,cy,rx,ry){if(Math.abs(rx-ry)<.14*Math.max(rx,ry))rx=ry=(rx+r
 function arrow(A,Z){[A,Z]=line(A,Z);const g=Math.atan2(Z[1]-A[1],Z[0]-A[0]),h=Math.min(26,Math.hypot(Z[0]-A[0],Z[1]-A[1])*.35),e=k=>[Z[0]-h*Math.cos(g+k),Z[1]-h*Math.sin(g+k)];return flat([A,Z,e(.5),Z,e(-.5)])}
 const FIG={line:(A,Z)=>flat(line(A,Z)),arrow,rect:(A,Z)=>rect(...A,...Z),ell:(A,Z)=>ellipse((A[0]+Z[0])/2,(A[1]+Z[1])/2,Math.abs(Z[0]-A[0])/2,Math.abs(Z[1]-A[1])/2)};
 const inside=(x,y,p)=>{let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)if((p[i+1]>y)!==(p[j+1]>y)&&x<(p[j]-p[i])*(y-p[i+1])/(p[j+1]-p[i+1])+p[i])c=!c;return c};
-const map=(s,k,ox,oy,dx,dy)=>{const q={...s,p:s.p.map((v,i)=>i%3===0?r1(ox+(v-ox)*k+dx):i%3===1?r1(oy+(v-oy)*k+dy):v),w:s.w?r1(s.w*k):s.w};if(s.z)q.z=r1(s.z*k);return s.k==='l'&&k!==1?flScale(q,k):q};
+const map=(s,k,ox,oy,dx,dy)=>{const q={...s,p:s.p.map((v,i)=>i%3===0?r1(ox+(v-ox)*k+dx):i%3===1?r1(oy+(v-oy)*k+dy):v),w:s.w?r1(s.w*k):s.w};if(s.z)q.z=r1(s.z*k);return s.k==='l'&&k!==1?flScale(q,k):s.k==='tb'&&k!==1?tbFix(tbScale(q,k)):q};
 
 // o: {sc: khung cuộn, sheet, page, dims(): {w,h,max?}, id(): id trang, owner(): id ghi chú hoặc sách, on(): đang ở chế độ viết}
 // Trang ghi chú xếp thành cột nên có thêm: note, vis() (trang có gần màn hình không, xa thì bỏ canvas cho nhẹ), zoom(z,x,y) (phóng cả cột)
@@ -110,7 +110,7 @@ function Board(o){
       if(!B.w||!seen())return;const l=B.list(),skip=new Set(B.sel?.old||[]);if(B.sel&&!B.sel.old.every(s=>l.includes(s))){B.sel=null;skip.clear();queueMicrotask(toolbar)}
       gaPaint(wipe(base),l.filter(s=>!skip.has(s)),R);under.textContent=over.textContent=top.textContent='';page.classList.toggle('hasfl',B.fl=l.some(s=>s.k==='l'));
       for(const s of l)if(isObj(s)&&!skip.has(s)&&s!==ed?.s)layer(s).append(objEl(s,B));for(const s of B.sel?.now||[])if(isObj(s))layer(s,1).append(objEl(s,B));
-      if(ed)over.append(ed.el);B.drawSel();
+      if(ed)(ed.tbl&&!o.on()?under:over).append(ed.el);B.drawSel();
     },
     drawSel(){
       const g=wipe(liveC),x=B.sel;box.hidden=!x;if(!x)return;paint(g,x.now,R);const [a,b,c,d]=bounds(x.now);box.style.cssText=`left:${a-6}px;top:${b-6}px;width:${c-a+12}px;height:${d-b+12}px`;
@@ -119,9 +119,9 @@ function Board(o){
     settle(){const x=B.sel;if(x&&x.now!==x.old){const {old,now}=x;B.commit(now,old,x.lift);x.old=now;x.ch=1}},
     unsel(){if(ed)ed.done();const x=B.sel;if(x){B.settle();B.sel=null;B.drop(x);B.draw();toolbar()}},
     drop(x){ // thả thứ vừa dán, vừa kéo lên một tờ giấy lật thì nó dính vào mặt đang thấy của tờ đó
-      if(x.lift&&!x.ch){B.undo();B.hist().r.pop();return}if(!x.ch||x.now.some(s=>s.k==='l'))return;const l=B.list(),to=new Map;
+      if(x.lift&&!x.ch){B.undo();B.hist().r.pop();return}if(!x.ch||x.now.some(s=>s.k==='l'||s.k==='tb'))return;const l=B.list(),to=new Map;
       for(const s of x.now){if(!flFree(s)||!l.includes(s))continue;const [a,b,c,d]=bounds([s]),f=flAt(l,(a+c)/2,(b+d)/2);if(f)to.set(f,[...(to.get(f)||[]),s])}
-      if(to.size)B.commit([...to].map(([f,q])=>{const k=flSide(f);return flWith(f,k,[...(f[k]||[]),...q.map(s=>map(s,1,0,0,-f.p[0],-f.p[1]))])}),[...to].flatMap(([f,q])=>[f,...q]),1)},
+      if(to.size)B.commit([...to].map(([f,q])=>{const k=flSide(f);return flWith(f,k,[...(f[k]||[]),...q.map(s=>map(s,1,0,0,-f.p[0],-f.p[1]))])}),[...to].flatMap(([f,q])=>[f,...q]),1);tbDrop(B,x.now)},
     add(l){const f=B.into;B.into=null;if(f&&l.length===1&&l[0].k==='i'){const [a,b,c,d]=bounds(l),k=Math.min(1,flW(f)*.7/(c-a),flH(f)*.7/(d-b));const x=(c-a)*k/2,y=(d-b)*k/2;l=[map(l[0],k,(a+c)/2,(b+d)/2,f.p[3]-x-10-(a+c)/2,Math.max(f.p[1]+y+4,f.p[4]-y-FROOM+8)-(b+d)/2)]}
       B.commit(l,[]);T.tool='lasso';B.sel={old:l,now:l,ch:1};B.draw();toolbar();saveT()},
     erase(){const j=B.sel.lift,l=B.sel.now===B.sel.old?B.sel.old:(B.settle(),B.sel.old);B.sel=null;B.commit([],l,j);B.draw();toolbar()},
@@ -144,7 +144,7 @@ function Board(o){
   }
   function rub(e){
     const [x,y]=pt(e),l=B.list(),keep=[],f=flAt(l,x,y);let ch=false;if(f)return rubFlap(f,x-f.p[0],y-f.p[1]);
-    for(const s of l){if(s.k==='t'&&!s.eq||isPic(s)||!hits(s,x,y,T.erW)){keep.push(s);continue}ch=true;const parts=T.erPart&&!isObj(s)?cut(s,x,y,T.erW):[];if(st.add.has(s))st.add.delete(s);else st.gone.push(s);for(const q of parts){keep.push(q);st.add.add(q)}}
+    for(const s of l){if(s.k==='tb'){const n=tbRub(s,x,y);if(!n){keep.push(s);continue}ch=true;if(st.add.has(s))st.add.delete(s);else st.gone.push(s);st.add.add(n);keep.push(n);continue}if(s.k==='t'&&!s.eq||isPic(s)||!hits(s,x,y,T.erW)){keep.push(s);continue}ch=true;const parts=T.erPart&&!isObj(s)?cut(s,x,y,T.erW):[];if(st.add.has(s))st.add.delete(s);else st.gone.push(s);for(const q of parts){keep.push(q);st.add.add(q)}}
     if(ch){B.put(keep);B.draw()}
   }
   function rubFlap(f,x,y){ // tẩy trên giấy lật chỉ tẩy mặt đang thấy của tờ đó
@@ -163,7 +163,7 @@ function Board(o){
       touches.set(e.pointerId,[e.clientX,e.clientY]);
       if(touches.size===2){if(st?.touch){if(st.t==='er'&&(st.gone.length||st.add.size))finishEr();clearTimeout(st.hold);st.el?.remove();if(st.t==='move')B.sel.now=st.from;st=null;B.draw()}const [a,b]=[...touches.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:B.zoom};
         if(B.sel&&!st){const [l,t,r,m]=bounds(B.sel.now),q=page.getBoundingClientRect(),x=((a[0]+b[0])/2-q.left)/S,y=((a[1]+b[1])/2-q.top)/S,g=30/S;if(x>l-g&&x<r+g&&y>t-g&&y<m+g)Object.assign(pinch,{from:B.sel.now,o:[(l+r)/2,(t+m)/2],m:Math.max(r-l,m-t)})}} // chụm hai ngón ngay trên thứ đang chọn: phóng to, thu nhỏ nó
-      if(touches.size===1&&T.penOnly){const [x,y]=pt(e),f=flAt(B.list(),x,y);poke=f&&(flCorner(f,x,y,S)||B.sel?.now.includes(f))?{f,x:e.clientX,y:e.clientY,t:e.timeStamp}:null}else poke=null; // chỉ nhận bút: ngón tay vẫn lật được giấy
+      if(touches.size===1&&T.penOnly){const [x,y]=pt(e),f=flAt(B.list(),x,y);poke=f&&(flCorner(f,x,y,S)||B.sel?.now.includes(f))?{f,x:e.clientX,y:e.clientY,t:e.timeStamp}:null;const tb=!poke&&tbHot(B,x,y);if(tb)poke={tb,x:e.clientX,y:e.clientY,t:e.timeStamp}}else poke=null; // chỉ nhận bút: ngón tay vẫn lật được giấy
       if(T.penOnly||touches.size>1){base.setPointerCapture(e.pointerId);return}
     }else if(e.button!==0&&!side(e))return;
     if(st)return;base.setPointerCapture(e.pointerId);
@@ -200,12 +200,14 @@ function Board(o){
   function redrawRest(){const n=B.sel.now;B.sel.now=[];B.draw();B.sel.now=n}
   function finishEr(){const h=B.hist();h.u.push({a:[...st.add],d:st.gone});h.r=[]}
   function up(e){
-    if(poke&&e.pointerType==='touch'){const k=poke;poke=null;if(e.type==='pointerup'&&!st&&e.timeStamp-k.t<450&&Math.hypot(e.clientX-k.x,e.clientY-k.y)<8)flTurn(B,k.f)}
+    if(poke&&e.pointerType==='touch'){const k=poke;poke=null;if(e.type==='pointerup'&&!st&&e.timeStamp-k.t<450&&Math.hypot(e.clientX-k.x,e.clientY-k.y)<8)k.tb?tbAct(B,k.tb):flTurn(B,k.f)}
     touches.delete(e.pointerId);if(touches.size<2){if(pinch?.from&&B.sel){B.settle();B.draw();toolbar()}pinch=null}if(v&&!st&&!touches.size&&e.timeStamp-v.t<60)coast();v=null;if(!st||e.pointerId!==st.id)return;const s=st;st=null;barrel=false;clearTimeout(s.hold);s.el?.remove();const cancel=e.type==='pointercancel',far=s.far||0,tap=far<6;
     if(s.t==='er'){st=s;if(s.gone.length||s.add.size)finishEr();st=null;toolbar();return}
     if(s.t==='move'){if(cancel)B.sel.now=s.from;else if(s.on){if(s.size)flRoom();B.settle()}else if(tap&&!s.size&&B.sel.now.length===1&&B.sel.now[0].k==='l')flTurn(B,B.sel.now[0]);B.draw();toolbar();return}
     if(s.t==='flip'){if(tap&&!cancel)flTurn(B,s.fl);B.draw();return}
     if((cancel&&s.t!=='pen')||s.air){B.draw();return}
+    if(tap&&!cancel){const h=tbHot(B,s.x,s.y);if(h){B.draw();return tbAct(B,h)}}
+    if(s.t==='text'&&tap&&!s.fl){const q=B.list().findLast(q=>q.k==='tb'&&tbCell(q,s.x,s.y)),i=q&&tbCell(q,s.x,s.y);if(i&&i[0]<q.d.length&&!B.list().some(h=>h.k==='t'&&hits(h,s.x,s.y,0)))return B.table(q.id,...i)}
     if(s.t==='text'){if(tap&&s.fl){if(!s.skip)editFlap(s.fl)}else if(tap){const h=B.list().findLast(q=>q.k==='t'&&hits(q,s.x,s.y,4));if(h||!s.skip)edit(h,s.x,s.y)}return}
     if(s.t==='lasso'){
       if(s.wand){B.draw();const ch=T.tool==='chart';if(ch&&far<10){const h=B.list().findLast(q=>q.k==='g'&&hits(q,s.x,s.y,0));if(h)grEdit(B,h);return}if(far>=10&&s.p.length>=18){const q=[];for(let i=0;i<s.p.length;i+=3)q.push(s.p[i],s.p[i+1]);(ch?grCircle:wandBoard)(B,q)}return}
@@ -213,11 +215,11 @@ function Board(o){
         const h=one&&l.findLast(q=>hits(q,s.x-fx,s.y-fy,8/S)),g=one?h?[h]:[]:l.filter(q=>flPicked(q,poly));
         if(g.length){const out=g.map(q=>map(q,1,0,0,fx,fy));B.commit([flWith(f,k,l.filter(q=>!g.includes(q))),...out],[f]);B.select(out);B.sel.lift=1;return}if(one){B.select(f?[f]:[]);return}}
       if(tap||s.p.length<12){const h=B.list().findLast(q=>hits(q,s.x,s.y,8/S));B.select(h?[h]:[]);return}
-      const poly=[];for(let i=0;i<s.p.length;i+=3)poly.push(s.p[i],s.p[i+1]);
+      const poly=[];for(let i=0;i<s.p.length;i+=3)poly.push(s.p[i],s.p[i+1]);if(tbPick(B,poly))return;
       B.select(B.list().filter(q=>flPicked(q,poly)));return}
     if(s.t==='tape'){if(tap){const h=B.list().findLast(q=>q.k==='m'&&hits(q,s.x,s.y,0));if(h)flip(h)}else if(s.p.length>3)B.commit([{k:'m',id:uid(),c:s.c,w:s.w,p:s.p}],[]);B.draw();toolbar();return}
     if(s.p.length){let p=s.p;if(!s.snap&&s.t==='pen'&&!(s.hl&&T.straight)&&s.end&&!tap)p.push(r1(s.end[0]),r1(s.end[1]),p[p.length-1]);if(s.auto&&!s.snap){const q=toShape(p);if(q){p=q;s.ln=1}}
-      const k={c:s.c,w:s.w,p,...s.au};if(s.hl)k.hl=1;else if(s.ln)k.ln=1;else if(s.k)k.k=s.k;if(s.t!=='fig'||!tap){const f=s.fl&&B.list().find(q=>q.id===s.fl.id);if(f){const d=flSide(f);B.commit([flWith(f,d,[...(f[d]||[]),map(k,1,0,0,-f.p[0],-f.p[1])])],[f])}else{B.commit([k],[]);o.drew?.(k)}}}
+      const k={c:s.c,w:s.w,p,...s.au};if(s.hl)k.hl=1;else if(s.ln)k.ln=1;else if(s.k)k.k=s.k;if(s.t!=='fig'||!tap){const f=s.fl&&B.list().find(q=>q.id===s.fl.id);if(f){const d=flSide(f);B.commit([flWith(f,d,[...(f[d]||[]),map(k,1,0,0,-f.p[0],-f.p[1])])],[f])}else{const q=s.t==='pen'&&tbTake(B.list(),k);if(q){B.commit([q[0]],[q[1]]);tbSoon(B,q[0].id)}else{B.commit([k],[]);o.drew?.(k)}}}}
     B.draw();toolbar();
   }
   function coast(){let {x,y}=v,t=performance.now();const step=n=>{const d=Math.min(40,n-t);t=n;sc.scrollLeft-=x*d;sc.scrollTop-=y*d;const k=Math.exp(-d/320);x*=k;y*=k;if(Math.hypot(x,y)>.03)glide=requestAnimationFrame(step)};glide=requestAnimationFrame(step)} // nhấc tay thì trang trôi thêm một chút
@@ -241,8 +243,10 @@ function Board(o){
     ed={el,s,done,tx:t};t.oninput=()=>el.style.height=room()+'px';t.onblur=()=>setTimeout(()=>{if(!document.activeElement?.closest?.('#inkbar,#pop'))done()},0);t.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')done()};el.onpointerdown=e=>e.stopPropagation();
     el.onclick=e=>{e.stopPropagation();t.focus()};act=B;B.draw();t.focus({preventScroll:true});const r=document.createRange();r.selectNodeContents(t);r.collapse(false);getSelection().removeAllRanges();getSelection().addRange(r);toolbar();
   }
-  B.flap=s=>{ed?.done();const x=B.list().find(q=>q.id===s.id);if(x)editFlap(x)};B.flapOn=()=>ed?.tx&&ed.s.id;B.flapEnd=()=>ed?.done();
-  B.style=(c,z,f)=>{if(ed?.tx){const t=ed.tx;if(f){t.style.fontFamily=fontOf(f);t._f=f}if(c){t.style.color=c;t._c=c}if(z){t.style.fontSize=z+'px';t._z=z}t.focus();return true}if(ed){if(f){ed.el.style.fontFamily=fontOf(f);ed.el._f=f}if(c){ed.el.style.color=c;ed.el._c=c}if(z)ed.el.style.fontSize=z+'px';ed.el.focus();return true}return false};
+  B.flap=s=>{ed?.done();const x=B.list().find(q=>q.id===s.id);if(x)editFlap(x)};
+  B.table=(id,r,c)=>{ed?.done();B.unsel();const s=tbFind(B,id);if(!s?.d[r]||c>=s.cw.length)return;act=B;const x=tbOpen(B,s,r,c);let fin=false;ed={el:x.el,s,tbl:1,done(){if(fin)return;fin=true;ed=null;x.el.remove();x.end();B.draw();toolbar()}};B.draw();x.show();toolbar()};
+  B.flapOn=()=>ed?.tx&&ed.s.id;B.flapEnd=()=>ed?.done();
+  B.style=(c,z,f)=>{if(ed?.tbl)return true;if(ed?.tx){const t=ed.tx;if(f){t.style.fontFamily=fontOf(f);t._f=f}if(c){t.style.color=c;t._c=c}if(z){t.style.fontSize=z+'px';t._z=z}t.focus();return true}if(ed){if(f){ed.el.style.fontFamily=fontOf(f);ed.el._f=f}if(c){ed.el.style.color=c;ed.el._c=c}if(z)ed.el.style.fontSize=z+'px';ed.el.focus();return true}return false};
   base.addEventListener('pointerdown',down);base.addEventListener('contextmenu',e=>{e.preventDefault();if(!st)ctx=e.timeStamp});base.addEventListener('pointermove',move);base.addEventListener('pointerup',up);base.addEventListener('pointercancel',up);base.addEventListener('contextmenu',e=>e.preventDefault());
   if(!o.note)new ResizeObserver(()=>{if(!st&&!ed)B.fit()}).observe(sc);
   return B;
@@ -278,7 +282,7 @@ function toolbar(){
   const h=act?.o.id()?act.hist():{u:[],r:[]};$('#undo').disabled=!h.u.length;$('#redo').disabled=!h.r.length;
   const t=T.tool,sel=act?.sel;let x='';
   if(sel?.now.every(s=>s.k==='l'))x=dots(FSW,sel.now[0].c,'selc')+(sel.now.length===1?btn(OPEN.has(sel.now[0].id)?'Đậy lại':'Lật lên','flturn')+btn('Gõ chữ','fltype'):'')+btn('Nhân đôi','dup')+btn('Chép','copy')+btn('Xoá','del','bad');
-  else if(sel)x=(sel.now.every(s=>s.k==='i'||s.k==='g'&&s.y==='p')?'':dots(['#1b2140','#d42f2f','#2f5fd0','#12805c'],'','selc'))+(sel.now.some(isPic)?ico('minus','Thu nhỏ','sz-')+ico('plus','Phóng to','sz+'):'')+(sel.now.length===1&&sel.now[0].k==='g'?btn('Sửa số','gredit'):sel.now.some(s=>!s.hl&&(s.k==='t'||!isObj(s)))?btn('Thành biểu đồ','tochart'):'')+(act.o.note&&sel.now.every(flFree)?btn('Giấu dưới giấy lật','flwrap'):'')+btn('Nhân đôi','dup')+btn('Chép','copy')+btn('Xoá','del','bad');
+  else if(sel)x=(sel.now.every(s=>s.k==='i'||s.k==='g'&&s.y==='p')?'':dots(['#1b2140','#d42f2f','#2f5fd0','#12805c'],'','selc'))+(sel.now.some(isPic)?ico('minus','Thu nhỏ','sz-')+ico('plus','Phóng to','sz+'):'')+(sel.now.length===1&&sel.now[0].k==='tb'?btn('Gõ vào bảng','tbtype')+btn('+ Hàng','tbrow')+btn('+ Cột','tbcol'):sel.now.length===1&&sel.now[0].k==='g'?btn('Sửa số','gredit'):sel.now.some(s=>!s.hl&&(s.k==='t'||!isObj(s)))?btn('Thành biểu đồ','tochart'):'')+(act.o.note&&sel.now.every(flFree)?btn('Giấu dưới giấy lật','flwrap'):'')+btn('Nhân đôi','dup')+btn('Chép','copy')+btn('Xoá','del','bad');
   else if(t==='pen'||t==='hl'){const hl=t==='hl',l=hl?T.hls:T.pens,i=hl?T.hi:T.pi;x=`<span class="pens">${l.map((q,j)=>`<button data-o="pen" data-v="${j}" aria-pressed="${i===j}" aria-label="${hl?'Dạ quang':'Bút'} ${j+1}" title="Bấm lần nữa để đổi cỡ nét và kiểu bút">${penSvg(q,hl)}</button>`).join('')}</span>${dots(hl?HSW.slice(0,6):SWQ,l[i].c,'penc')}${ico('plus',hl?'Thêm dạ quang':'Thêm bút','newpen')}${hl?ico('straight','Luôn kẻ thẳng','straight',T.straight):''}`}
   else if(t==='eraser')x=seg([[false,'Cả nét'],[true,'Từng phần']],T.erPart,'erpart')+seg([[6,'Nhỏ'],[11,'Vừa'],[24,'To']],T.erW,'erw')+btn('Xoá hết trang','clear','bad');
   else if(t==='lasso')x=T.clip?btn('Dán','paste'):'<span class="tip">Khoanh quanh nét muốn chọn, hoặc chạm vào nó</span>';
@@ -314,7 +318,7 @@ function dragInk(){
   addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;closePop();const W=w.clientWidth-b.offsetWidth-8,H=w.clientHeight-b.offsetHeight-8,f=(v,m)=>m>0?Math.max(0,Math.min(1,(v-4)/m)):0;T.bx=f(d.l+dx,W);T.by=f(d.t+dy,H);placeInk()});
   const end=e=>{if(d&&e.pointerId===d.id){d=null;if(moved)saveT()}};addEventListener('pointerup',end);addEventListener('pointercancel',end);
   b.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}else if(T.fold){e.stopPropagation();foldInk(false)}},true);
-  $('#inkfold').onclick=()=>foldInk(true);$('#inkturn').onclick=turnInk;$('#inkmore').onclick=e=>menu(e.currentTarget,[...($('#redo').disabled||$('#redo').offsetWidth?[]:[['Làm lại',()=>act?.undo(1)]]),...($('#addstk').offsetWidth?[]:[['Sticker',()=>stkPop($('#inkmore'))]]),...($('#addimg').offsetWidth?[]:[['Chèn ảnh',()=>$('#imgf').click()]]),...($('#inkturn').offsetWidth?[]:[['Xoay dọc thanh bút',turnInk]]),...(T.order?[['Về thứ tự nút ban đầu',()=>{T.order=null;saveT();orderTools()}]]:[]),[T.penOnly?'✓ Chỉ nhận bút':'Chỉ nhận bút',()=>{T.penOnly=!T.penOnly;T.penAsked=true;saveT();toolbar()}],[T.eq?'✓ Tự tính dấu =':'Tự tính dấu =',()=>T.eq?eqSet(false):eqAsk()],...($('#inkfold').offsetWidth?[]:[['Thu nhỏ thanh',()=>foldInk(true)]])]);
+  $('#inkfold').onclick=()=>foldInk(true);$('#inkturn').onclick=turnInk;$('#inkmore').onclick=e=>menu(e.currentTarget,[...($('#redo').disabled||$('#redo').offsetWidth?[]:[['Làm lại',()=>act?.undo(1)]]),...($('#addstk').offsetWidth?[]:[['Sticker',()=>stkPop($('#inkmore'))]]),...($('#addtb').offsetWidth?[]:[['Thêm bảng',()=>tbPop($('#inkmore'))]]),...($('#addimg').offsetWidth?[]:[['Chèn ảnh',()=>$('#imgf').click()]]),...($('#inkturn').offsetWidth?[]:[['Xoay dọc thanh bút',turnInk]]),...(T.order?[['Về thứ tự nút ban đầu',()=>{T.order=null;saveT();orderTools()}]]:[]),[T.penOnly?'✓ Chỉ nhận bút':'Chỉ nhận bút',()=>{T.penOnly=!T.penOnly;T.penAsked=true;saveT();toolbar()}],[T.eq?'✓ Tự tính dấu =':'Tự tính dấu =',()=>T.eq?eqSet(false):eqAsk()],...($('#inkfold').offsetWidth?[]:[['Thu nhỏ thanh',()=>foldInk(true)]])]);
   const o=new ResizeObserver(()=>placeInk());o.observe(w);o.observe(b);o.observe($('#src'));o.observe($('#scroller'));
 }
 const popY=(e,r)=>e.style.top=(r.bottom+8+e.offsetHeight<innerHeight-8?r.bottom+8:Math.max(8,r.top-e.offsetHeight-8))+'px'; // sát đáy thì mở lên trên
@@ -380,6 +384,7 @@ function doOpt(b){
     case 'clear':{const l=B.list();if(l.length)sure('hết nét trên trang này','',()=>{B.commit([],[...l]);B.draw();toast('Đã xoá nét trên trang này',()=>B.undo())});break}
     case 'chartnew':grOpen({b:B});return;case 'gredit':grEdit(B,B.sel.now[0]);return;case 'tochart':grFromSel(B);return;
     case 'selc':B.recolor(v);return;case 'sz-':case 'sz+':B.scale(a==='sz+'?1.2:1/1.2);return;case 'del':B.erase();return;
+    case 'tbtype':{const t=B.sel.now[0];B.unsel();if(B.o.note)setMode('type');B.table(t.id,0,0);return}case 'tbrow':case 'tbcol':{B.settle();const t=B.sel.now[0],x=B.sel;B.sel=null;const n=(a==='tbrow'?tbAddRow:tbAddCol)(B,t);B.sel=n?null:x;if(n)B.select([n]);return}
     case 'flturn':flTurn(B,B.sel.now[0]);return;case 'fltype':B.flap(B.sel.now[0]);return;case 'flwrap':flWrap(B);return;
     case 'copy':T.clip=structuredClone(B.sel.now);B.unsel();inkOpts=true;toast('Đã chép. Mở trang muốn dán, chọn công cụ khoanh rồi bấm Dán.');break;
     case 'dup':{const l=B.sel.now.map(s=>fresh(map(s,1,0,0,24,24)));B.unsel();B.add(l);return}

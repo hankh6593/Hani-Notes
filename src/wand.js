@@ -16,10 +16,10 @@ function typedInside(v,poly){ // chữ gõ trong ô và trong ô chữ của tra
   const take=(e)=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),at=[];for(let n;n=w.nextNode();)at.push({n,a:0});const h=wordsInside(at,poly);if(h.length)l.push({y:h[0].y,x:h[0].x,t:h.map((x,i)=>(i?h[i-1].y+4<x.y?'\n':' ':'')+x.t).join('')})};
   for(const e of v.fields.children)if(e.value?.trim()&&touchBox(e.getBoundingClientRect(),q))take(e);
   for(const e of v.page.querySelectorAll('.over>.ob-t,.ob-l:not(.open) .fa>:is(.ft,.ob-t),.ob-l.open .fb>:is(.ft,.ob-t)'))take(e);
-  for(const s of flSeen(v.board.list()))if(s.k==='g'){const r=v.page.getBoundingClientRect(),S=v.board.S,x=r.left+(s.p[0]+s.p[3])/2*S,y=r.top+(s.p[1]+s.p[4])/2*S;if(inside(x,y,poly))l.push({y:r.top+s.p[1]*S,x,t:`Biểu đồ ${grText(s)}`})}
+  for(const s of flSeen(v.board.list()))if(s.k==='g'||s.k==='tb'){const r=v.page.getBoundingClientRect(),S=v.board.S,x=r.left+(s.p[0]+s.p[3])/2*S,y=r.top+(s.p[1]+s.p[4])/2*S;if(inside(x,y,poly))l.push({y:r.top+s.p[1]*S,x,t:s.k==='tb'?tbText(s).join('\n'):`Biểu đồ ${grText(s)}`})}
   return l.sort((a,b)=>Math.abs(a.y-b.y)>6?a.y-b.y:a.x-b.x).map(x=>x.t).join('\n').slice(0,4000);
 }
-const inkInside=(l,poly)=>flSeen(l).filter(s=>{if(s.k==='m'||s.k==='t'||s.k==='g'||isStk(s))return false;if(s.k==='i')return inside((s.p[0]+s.p[3])/2,(s.p[1]+s.p[4])/2,poly);let n=0,m=0;for(let i=0;i<s.p.length;i+=3){m++;if(inside(s.p[i],s.p[i+1],poly))n++}return n>=m*.5});
+const inkInside=(l,poly)=>flSeen(l).filter(s=>{if(s.k==='m'||s.k==='t'||s.k==='g'||s.k==='tb'||isStk(s))return false;if(s.k==='i')return inside((s.p[0]+s.p[3])/2,(s.p[1]+s.p[4])/2,poly);let n=0,m=0;for(let i=0;i<s.p.length;i+=3){m++;if(inside(s.p[i],s.p[i+1],poly))n++}return n>=m*.5});
 async function wandDraw(l){ // nét viết và ảnh trong vòng, cắt sát, nền trắng
   const im=l.filter(s=>s.k==='i'),ink=l.filter(s=>s.k!=='i');if(!im.length)return handDraw(ink);
   const [a,b,c,d]=bounds(l),m=16,w=c-a+m*2,h=d-b+m*2,k=Math.min(3,1568/Math.max(w,h)),e=document.createElement('canvas');e.width=Math.max(1,Math.round(w*k));e.height=Math.max(1,Math.round(h*k));const g=e.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,e.width,e.height);

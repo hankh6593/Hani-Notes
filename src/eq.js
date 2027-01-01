@@ -120,7 +120,7 @@ function eqSet(on){T.eq=on;saveT();if(on){EQ.told=0;eqSoon(100)}else clearTimeou
 function initEq(){
   document.body.insertAdjacentHTML('beforeend',`<dialog id="eqdlg" aria-labelledby="eqh"><h2 id="eqh">Tự tính khi viết dấu =?</h2><p>Mỗi khi bạn viết xong một phép tính có dấu =, app gửi hình của riêng dòng đó cho ${ART?'Claude':'Gemini của Google'} đọc số, rồi ghi kết quả bên cạnh. Sửa số thì app gửi lại dòng đó để tính lại.</p><p class="hint">${ART?'':'Với bản miễn phí, Google có thể dùng nội dung để cải thiện sản phẩm. '}Bật, tắt lúc nào cũng được ở nút ba chấm trên thanh bút. Phép tính gõ phím thì tính ngay trên máy, không gửi đi đâu.</p><div class="acts"><button type="button" class="btn" id="eqno">Không dùng</button><button type="button" class="btn pri" id="eqyes" data-net>Bật tự tính</button></div></dialog>`);
   const g=$('#eqdlg');$('#eqno').onclick=()=>{eqSet(false);g.close()};$('#eqyes').onclick=()=>{eqSet(true);g.close()};g.addEventListener('close',()=>{if(T.eq===undefined)eqSet(false)}); // đóng ngang thì coi như không dùng, khỏi hỏi lại mỗi dấu =
-  const Q='.ob-t.edit,.ob-l.edit .ft,#mind [contenteditable]',P=$('#notepage'),of=e=>e.target.closest?.(Q);
+  const Q='.ob-t.edit,.ob-l.edit .ft,.ob-tb.edit .tb-t,#mind [contenteditable]',P=$('#notepage'),of=e=>e.target.closest?.(Q);
   P.addEventListener('focusin',e=>{const t=of(e);if(t)eqMem.set(t,{t:t.textContent})});
   P.addEventListener('input',e=>{const t=of(e);if(t&&!e.isComposing)eqPlain(t,e.inputType)},true);P.addEventListener('compositionend',e=>{const t=of(e);if(t)setTimeout(()=>{if(t.isConnected)eqPlain(t)},0)});
 }
