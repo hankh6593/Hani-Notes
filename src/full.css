@@ -1,0 +1,8 @@
+/* Báo khi ngày đã kín (src/full.js) */
+#toast.ful{flex-direction:column;align-items:stretch;gap:8px;width:min(470px,calc(100vw - 24px));padding:13px 16px 6px;border-radius:20px;white-space:normal;z-index:60}#toast.ful p{margin:0;font-size:15px;line-height:1.45}#toast.ful .fum{font-size:13px;opacity:.75;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fuds{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#toast.ful .fuds>span{font-size:14px;width:100%}.fud{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:48px;border-radius:14px;padding:5px 8px;line-height:1.25}.fud b{font-weight:800;font-size:15px;white-space:nowrap}.fud small{font-size:12.5px;font-weight:600;white-space:nowrap}
+#toast.ful .fud{background:var(--acc);color:var(--on);flex:1 1 0;padding:5px 8px;min-height:48px}#toast.ful .fua{display:flex;flex-wrap:wrap;justify-content:flex-end;margin:0 -8px}#toast.ful .fua [data-fc]{order:-1;margin-right:auto}#toast.ful .fua button{min-height:42px}
+#tfull{background:var(--tip);color:var(--tipt);border-radius:16px;padding:12px 14px}#tfull[hidden],#fumx[hidden]{display:none}#tfull p{margin:0;font-size:14.5px;line-height:1.45}#tfull .fuds{margin-top:10px}#tfull .fud{background:var(--card);color:var(--ink);max-width:180px}
+#fumx .seg{display:flex}#fumx .seg button{flex:1;padding:0 4px;white-space:nowrap}#fumx [aria-pressed=true]{background:var(--acc);color:var(--on)}
+body:has(#toast.ful:not([hidden])) :is(#qbtn,#twbtn){visibility:hidden}
+#fumx .hint{margin:10px 0 0}#hform>.acts{margin-top:14px}
