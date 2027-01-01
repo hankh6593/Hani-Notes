@@ -67,6 +67,7 @@ const hue=t=>{let h=0;for(const c of t.rid||t.id)h=(h*31+c.charCodeAt(0))%997;re
 const span=(a,b)=>`${hm(a)}<span> – ${hm(Math.min(1440,b))}</span>`;
 const cls=t=>`${hue(t)} ${t.ev?'evt':''} ${high(t)?'urgent':''} ${t.done?'done':''} ${isLate(t)?'islate':''}`;
 const chip=t=>`<div class="chip ${cls(t)}" data-id="${esc(t.id)}" tabindex="0" role="button">${t.start!=null?`<i>${hm(t.start)}</i> `:''}${esc(t.t)}</div>`;
+const amTag=(d,full)=>{const o=amOf(d),x=`${o.d}/${o.m}${o.r?' nhuận':''}`;return `<em class="${o.d===1||o.d===15?'am1':''}" title="${x} âm lịch" aria-label="${x} âm lịch">${full?`${x} âm`:o.d===1?`1/${o.m}${o.r?'N':''}`:o.d}</em>`}; // mùng 1 và rằm tô đậm
 let lastKey='';
 function renderCal(){
   renderTodo();const ts=live('tasks').filter(t=>t.date),box=$('#cal');
@@ -78,13 +79,13 @@ function renderCal(){
     let h='<div class="month">'+[1,2,3,4,5,6,0].map(i=>`<b class="mh">${DOW[i]}</b>`).join('');
     for(let d=first,i=0;d<=last||i%7;d=addD(d,1),i++){
       const l=ts.filter(t=>t.date===d).sort((a,b)=>(a.start??-1)-(b.start??-1));
-      h+=`<div class="mcell ${d===today()?'today':''} ${day(d).getMonth()!==at.getMonth()?'dim':''}" data-d="${d}"><button data-day="${d}">${day(d).getDate()}</button>${l.slice(0,3).map(chip).join('')}${l.length>3?`<button class="more" data-day="${d}">${l.length-3} việc nữa</button>`:''}</div>`}
+      h+=`<div class="mcell ${d===today()?'today':''} ${day(d).getMonth()!==at.getMonth()?'dim':''}" data-d="${d}"><button data-day="${d}">${day(d).getDate()}</button>${amTag(d)}${l.slice(0,3).map(chip).join('')}${l.length>3?`<button class="more" data-day="${d}">${l.length-3} việc nữa</button>`:''}</div>`}
     box.innerHTML=h+'</div>';lastKey='';ciPlace();return;
   }
   const ds=days(),old=$('#grid')?.scrollTop,key=cal.view;
   $('#when').textContent=cal.view==='day'?`${DOW[at.getDay()]}, ${dm(cal.at)}/${at.getFullYear()}`:day(ds[0]).getMonth()===day(ds[6]).getMonth()?`${day(ds[0]).getDate()} – ${day(ds[6]).getDate()} tháng ${day(ds[6]).getMonth()+1}`:`${dm(ds[0])} – ${dm(ds[6])}`;
   const col=`style="grid-template-columns:52px repeat(${ds.length},minmax(0,1fr))"`;
-  box.innerHTML=`<div id="grid"><div class="heads" ${col}><span></span>${ds.map(d=>`<button class="${d===today()?'today':''}" data-day="${d}"><span>${DOW[day(d).getDay()]}</span><b>${day(d).getDate()}</b></button>`).join('')}
+  box.innerHTML=`<div id="grid"><div class="heads" ${col}><span></span>${ds.map(d=>`<button class="${d===today()?'today':''}" data-day="${d}"><span>${DOW[day(d).getDay()]}</span><b>${day(d).getDate()}</b>${amTag(d,ds.length<2)}</button>`).join('')}
    <small>Cả ngày</small>${ds.map(d=>`<div class="allday" data-d="${d}">${ts.filter(t=>t.date===d&&t.start==null).map(chip).join('')}</div>`).join('')}</div>
    <div class="hours" ${col}><div class="gut">${Array.from({length:23},(_,i)=>`<small style="top:${(i+1)*HH}px">${pad(i+1)}:00</small>`).join('')}</div>
    ${ds.map(d=>`<div class="col ${d===today()?'today':''}" data-d="${d}">${layout(ts.filter(t=>t.date===d&&t.start!=null)).map(g=>`<div class="ev ${cls(g.t)} ${g.t.est<45?'short':''}" tabindex="0" role="button" data-id="${esc(g.t.id)}" style="top:${g.s/60*HH}px;height:${Math.max(g.t.est,25)/60*HH-2}px;left:${g.c/g.n*100}%;width:calc(${100/g.n}% - 3px)">${g.t.ev?'':check(g.t)}<strong style="-webkit-line-clamp:${Math.max(1,Math.floor((Math.max(g.t.est,25)/60*HH-20)/17))}">${esc(g.t.t)}</strong><small>${span(g.s,g.s+g.t.est)}${subN(g.t)?` · ${subTag(g.t)}`:''}${wtOn(g.t)?` · chờ ${esc(g.t.wait.w)}`:''}</small>${g.t.done||g.t.ev?'':'<button class="next" data-a="delay" title="Dời sang hôm sau">Mai</button>'}${apBtn(g.t)}<span class="rs"></span></div>`).join('')}</div>`).join('')}</div></div>`;

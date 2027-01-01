@@ -69,7 +69,7 @@ function fdFind(q){
   G('pin','Bảng ghim','pnboard',live('days').filter(r=>r.pi?.t&&!D.days.get(r.pi.b)?.del).map(r=>({t:r.pi.t.replace(/\s+/g,' ').slice(0,160),x:r.pi.t,s:D.days.get(r.pi.b)?.bd?.n||'',u:r.c,go:()=>pnGo(r.id)})));
   G('kn','Knowledge','star',kns().map(r=>({t:r.kn.t,x:r.kn.x||'',s:r.kn.g||'',u:r.c,go:()=>askOpen({g:'kn',id:r.id})})));
   G('cap','Ghi nhanh','bolt',live('days').filter(r=>r.cap?.x).map(r=>({t:capLine(r.cap).slice(0,120),x:r.cap.x,s:vdate(r.c),u:r.c,go:()=>openCap({edit:r})})));
-  G('cd','Ngày quan trọng','cal',cdAll().map(x=>({t:x.m.t,x:CDK.find(k=>k[0]===x.m.k)[1],s:`${cdSay(x.n)}, ${x.sub}`,u:x.r.c,low:x.n<0?3:0,go:()=>cdEdit(x.r)})));
+  G('cd','Ngày quan trọng','cal',cdAll().map(x=>({t:x.m.t,x:CDK.find(k=>k[0]===cdK(x.m))[1]+(x.m.l?' âm lịch':''),s:`${cdSay(x.n)}, ${x.sub}`,u:x.r.c,low:x.n<0?3:0,go:()=>cdEdit(x.r)})));
   G('imp','Thành tích','star',live('days').filter(r=>r.imp).map(r=>({t:r.imp.t,x:IFS.map(([k])=>r.imp[k]||'').join('\n'),s:vdate(day(r.imp.date).getTime()),u:r.c,go:()=>editImp(r)})));
   {const l=gdFind(q).slice(0,20);if(l.length)out.push({id:'help',name:'Hướng dẫn',ic:'help',l:l.map(x=>({t:x.t,s:x.at,go:()=>gdOpen(x.id)}))})}
   for(const g of out)for(const x of g.l)if(g.id!=='note'&&g.id!=='page'){const l=line(x);x.h=l&&!toks.every(k=>foldS(x.t).includes(k))&&l!==x.s?l:''}else x.h=g.id==='note'&&x.x!==x.t?x.x:'';

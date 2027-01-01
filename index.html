@@ -608,6 +608,9 @@ dialog label.khck{display:flex;align-items:center;gap:10px;min-height:44px}.khck
 #cdk{display:flex;flex-wrap:wrap;gap:6px}#cdk [aria-pressed=true]{background:var(--acc);color:var(--on)}#cdsay{margin:0;min-height:1.4em;color:var(--mute);font-size:15px}#cdf label.row{min-height:40px;font-size:15px}
 @media(max-width:760px){#dcount{flex-wrap:wrap;gap:8px;margin-top:10px}#dcount .cdi{flex:1 1 100%;min-height:54px;padding-block:5px}#dcount .cdi:nth-of-type(3){display:none}#dcount .cdmore{width:100%;display:flex;justify-content:center;align-items:center;gap:8px}}
 @media(min-width:761px) and (max-width:1000px){#dcount{gap:8px}#dcount .cdi{gap:9px;padding-right:8px}#dcount .cdi i{width:64px}#dcount .cdi strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word;font-size:15px;line-height:1.25}#dcount .cdmore{padding:0 12px}}
+#cdcal{justify-self:start}#cdlun{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px}#cdlun[hidden],#cdr[hidden],#cdsol[hidden]{display:none}.cdi.cd-g{--e:var(--e1)}
+/* Ngày âm trên trang Lịch */
+.heads em,.mcell em{font-style:normal;font-size:12px;font-weight:var(--w6);color:var(--mute);line-height:1.1;white-space:nowrap}.mcell em{margin-left:5px}.heads em.am1,.mcell em.am1{color:var(--foc);font-weight:var(--w8)}.mcell.dim em{opacity:.5}@media(max-width:760px){.mcell em{display:block;margin:0 0 2px;width:30px;text-align:center;font-size:11px}}
 /* Hẹn đọc xong sách: thẻ ở trang Hôm nay, nút dưới sách, bảng đặt hẹn */
 #dbook li{padding:8px 0 10px}#dbook li+li{border-top:1px solid var(--line)}.glb{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:58px}.glb>span:last-child{display:grid;gap:2px}.glb strong{font-weight:var(--w8);overflow-wrap:anywhere;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.glb strong+span{font-size:15px;font-weight:500}.glb strong+span b{font-weight:var(--w8)}
 #dbook .pbar{height:8px;background:var(--field);margin:8px 0 2px}.glr{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:14px}.glr small{color:var(--mute);font-size:14px}.glr .lk{margin-left:auto}.glr em{font-style:normal;font-weight:var(--w8);font-size:13px;border-radius:calc(10px*var(--k));padding:3px 9px;background:var(--field)}.glr em.good{background:var(--acc);color:var(--on)}.glr em.bad{background:var(--urg);color:var(--urgi)}
@@ -1170,6 +1173,29 @@ function initLock(){
   addEventListener('pagehide',()=>khSeal().then(flush));addEventListener('beforeunload',e=>{if(KH.dirty.size||KH.busy){khSeal().then(flush);e.preventDefault()}});
 }
 
+/* ---- Âm lịch Việt Nam, tính theo giờ UTC+7 (công thức thiên văn rút gọn của Jean Meeus, cách xếp tháng của Hồ Ngọc Đức). Chạy trên máy, không cần mạng.
+   Không dùng lịch có sẵn của trình duyệt vì đó là lịch Trung Quốc (UTC+8), có năm lệch một ngày hoặc cả tháng (Tết 1985, 2007, 2030).
+   amOf('2027-02-06') → {d,m,y,r:1 nếu tháng nhuận}; amTo(d,m,y,r) → ngày dương; tháng không có ngày 30 thì lấy ngày 29. ---- */
+const AMC=new Map,amJ=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)+2440588},amI=j=>new Date((j-2440588)*864e5).toISOString().slice(0,10);
+function amMoon(k){ // ngày (số Julius, giờ Việt Nam) có trăng non thứ k tính từ 1/1/1900
+  const T=k/1236.85,T2=T*T,T3=T2*T,R=Math.PI/180,s=x=>Math.sin(x*R),M=359.2242+29.10535608*k-.0000333*T2-.00000347*T3,N=306.0253+385.81691806*k+.0107306*T2+.00001236*T3,F=21.2964+390.67050646*k-.0016528*T2-.00000239*T3;
+  const c=(.1734-.000393*T)*s(M)+.0021*s(2*M)-.4068*s(N)+.0161*s(2*N)-.0004*s(3*N)+.0104*s(2*F)-.0051*s(M+N)-.0074*s(M-N)+.0004*s(2*F+M)-.0004*s(2*F-M)-.0006*s(2*F+N)+.001*s(2*F-N)+.0005*s(2*N+M);
+  const dt=T<-11?.001+.000839*T+.0002261*T2-.00000845*T3-.000000081*T*T3:-.000278+.000265*T+.000262*T2;
+  return Math.floor(2415020.75933+29.53058868*k+.0001178*T2-.000000155*T3+.00033*s(166.56+132.87*T-.009173*T2)+c-dt+.5+7/24);
+}
+function amSun(j){ // mặt trời đang ở cung thứ mấy (0–11) lúc nửa đêm đầu ngày j
+  const T=(j-.5-7/24-2451545)/36525,R=Math.PI/180,M=(357.5291+35999.0503*T-.0001559*T*T-.00000048*T*T*T)*R;
+  const L=280.46645+36000.76983*T+.0003032*T*T+(1.9146-.004817*T-.000014*T*T)*Math.sin(M)+(.019993-.000101*T)*Math.sin(2*M)+.00029*Math.sin(3*M);return Math.floor((L%360+360)%360/30);
+}
+const am11=y=>{const k=Math.floor((amJ(y+'-12-31')-2415021)/29.530588853);return amSun(amMoon(k))>=9?k-1:k}; // tháng 11 là tháng chứa đông chí
+function amSeg(y){ // các tháng từ tháng 11 năm y-1 tới hết tháng 10 năm y; đủ 13 tháng thì tháng đầu tiên không có trung khí là tháng nhuận
+  if(AMC.has(y))return AMC.get(y);const a=am11(y-1),n=am11(y)-a,s=Array.from({length:n+1},(_,i)=>amMoon(a+i));let lp=-1,m=10,yr=y-1;if(n>12)for(let i=1;i<n&&lp<0;i++)if(amSun(s[i])===amSun(s[i+1]))lp=i;
+  const l=s.slice(0,n).map((j,i)=>{if(i!==lp&&++m>12){m=1;yr=y}return {m,y:yr,r:i===lp?1:0,j,n:s[i+1]-j}});AMC.set(y,l);return l;
+}
+const amMonths=y=>[...amSeg(y),...amSeg(y+1)].filter(x=>x.y===y),amLeap=y=>amMonths(y).find(x=>x.r)?.m||0;
+function amOf(s){const j=amJ(s),y=+s.slice(0,4),x=[...amSeg(y),...amSeg(y+1)].find(x=>j>=x.j&&j<x.j+x.n);return {d:j-x.j+1,m:x.m,y:x.y,r:x.r}}
+function amTo(d,m,y,r=0){const l=amMonths(y),x=l.find(x=>x.m===m&&x.r===r)||l.find(x=>x.m===m);return amI(x.j+Math.min(d,x.n)-1)}
+
 const HH=56,$=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const day=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -1239,6 +1265,7 @@ const hue=t=>{let h=0;for(const c of t.rid||t.id)h=(h*31+c.charCodeAt(0))%997;re
 const span=(a,b)=>`${hm(a)}<span> – ${hm(Math.min(1440,b))}</span>`;
 const cls=t=>`${hue(t)} ${t.ev?'evt':''} ${high(t)?'urgent':''} ${t.done?'done':''} ${isLate(t)?'islate':''}`;
 const chip=t=>`<div class="chip ${cls(t)}" data-id="${esc(t.id)}" tabindex="0" role="button">${t.start!=null?`<i>${hm(t.start)}</i> `:''}${esc(t.t)}</div>`;
+const amTag=(d,full)=>{const o=amOf(d),x=`${o.d}/${o.m}${o.r?' nhuận':''}`;return `<em class="${o.d===1||o.d===15?'am1':''}" title="${x} âm lịch" aria-label="${x} âm lịch">${full?`${x} âm`:o.d===1?`1/${o.m}${o.r?'N':''}`:o.d}</em>`}; // mùng 1 và rằm tô đậm
 let lastKey='';
 function renderCal(){
   renderTodo();const ts=live('tasks').filter(t=>t.date),box=$('#cal');
@@ -1250,13 +1277,13 @@ function renderCal(){
     let h='<div class="month">'+[1,2,3,4,5,6,0].map(i=>`<b class="mh">${DOW[i]}</b>`).join('');
     for(let d=first,i=0;d<=last||i%7;d=addD(d,1),i++){
       const l=ts.filter(t=>t.date===d).sort((a,b)=>(a.start??-1)-(b.start??-1));
-      h+=`<div class="mcell ${d===today()?'today':''} ${day(d).getMonth()!==at.getMonth()?'dim':''}" data-d="${d}"><button data-day="${d}">${day(d).getDate()}</button>${l.slice(0,3).map(chip).join('')}${l.length>3?`<button class="more" data-day="${d}">${l.length-3} việc nữa</button>`:''}</div>`}
+      h+=`<div class="mcell ${d===today()?'today':''} ${day(d).getMonth()!==at.getMonth()?'dim':''}" data-d="${d}"><button data-day="${d}">${day(d).getDate()}</button>${amTag(d)}${l.slice(0,3).map(chip).join('')}${l.length>3?`<button class="more" data-day="${d}">${l.length-3} việc nữa</button>`:''}</div>`}
     box.innerHTML=h+'</div>';lastKey='';ciPlace();return;
   }
   const ds=days(),old=$('#grid')?.scrollTop,key=cal.view;
   $('#when').textContent=cal.view==='day'?`${DOW[at.getDay()]}, ${dm(cal.at)}/${at.getFullYear()}`:day(ds[0]).getMonth()===day(ds[6]).getMonth()?`${day(ds[0]).getDate()} – ${day(ds[6]).getDate()} tháng ${day(ds[6]).getMonth()+1}`:`${dm(ds[0])} – ${dm(ds[6])}`;
   const col=`style="grid-template-columns:52px repeat(${ds.length},minmax(0,1fr))"`;
-  box.innerHTML=`<div id="grid"><div class="heads" ${col}><span></span>${ds.map(d=>`<button class="${d===today()?'today':''}" data-day="${d}"><span>${DOW[day(d).getDay()]}</span><b>${day(d).getDate()}</b></button>`).join('')}
+  box.innerHTML=`<div id="grid"><div class="heads" ${col}><span></span>${ds.map(d=>`<button class="${d===today()?'today':''}" data-day="${d}"><span>${DOW[day(d).getDay()]}</span><b>${day(d).getDate()}</b>${amTag(d,ds.length<2)}</button>`).join('')}
    <small>Cả ngày</small>${ds.map(d=>`<div class="allday" data-d="${d}">${ts.filter(t=>t.date===d&&t.start==null).map(chip).join('')}</div>`).join('')}</div>
    <div class="hours" ${col}><div class="gut">${Array.from({length:23},(_,i)=>`<small style="top:${(i+1)*HH}px">${pad(i+1)}:00</small>`).join('')}</div>
    ${ds.map(d=>`<div class="col ${d===today()?'today':''}" data-d="${d}">${layout(ts.filter(t=>t.date===d&&t.start!=null)).map(g=>`<div class="ev ${cls(g.t)} ${g.t.est<45?'short':''}" tabindex="0" role="button" data-id="${esc(g.t.id)}" style="top:${g.s/60*HH}px;height:${Math.max(g.t.est,25)/60*HH-2}px;left:${g.c/g.n*100}%;width:calc(${100/g.n}% - 3px)">${g.t.ev?'':check(g.t)}<strong style="-webkit-line-clamp:${Math.max(1,Math.floor((Math.max(g.t.est,25)/60*HH-20)/17))}">${esc(g.t.t)}</strong><small>${span(g.s,g.s+g.t.est)}${subN(g.t)?` · ${subTag(g.t)}`:''}${wtOn(g.t)?` · chờ ${esc(g.t.wait.w)}`:''}</small>${g.t.done||g.t.ev?'':'<button class="next" data-a="delay" title="Dời sang hôm sau">Mai</button>'}${apBtn(g.t)}<span class="rs"></span></div>`).join('')}</div>`).join('')}</div></div>`;
@@ -4807,22 +4834,28 @@ function initImp(){
 
 /* ---- Đếm ngược ngày quan trọng: sinh nhật, hạn nộp, ngày ký hợp đồng. Chạy trên máy, không AI.
    Mỗi ngày là một bản ghi trong D.days: {id, c, cd:{t:tên, d:ngày, k:loại 'b'|'h'|'k'|'x', y:1 nếu lặp hằng năm}}.
+   Ngày giỗ là k:'x' kèm g:1 (để bản app cũ còn mở ở máy khác vẫn đọc được). Ngày âm lịch có thêm l:[ngày, tháng, năm hoặc 0, 1 nếu tháng nhuận]; d khi đó là ngày dương tính được lúc lưu.
+   Ngày âm lặp hằng năm luôn tính theo tháng thường, không theo tháng nhuận; tháng không có ngày 30 thì lấy ngày 29.
    Trang Hôm nay chỉ hiện ba ngày gần nhất (#dcount), còn lại nằm trong hộp "Ngày quan trọng". Ngày không lặp mà đã qua thì tự rời trang Hôm nay.
    Số tuổi, số năm chỉ hiện khi năm đã chọn nhỏ hơn năm lưu, vì nhiều người chọn ngày của năm nay do không nhớ năm gốc. ---- */
-const CDK=[['b','Sinh nhật',1,'Sinh nhật mẹ'],['h','Hạn nộp',0,'Nộp báo cáo quý'],['k','Ký hợp đồng',0,'Ký hợp đồng thuê nhà'],['x','Ngày khác',0,'Kỷ niệm ngày cưới']],CD={id:null,k:'b',yt:false};
-const okCd=x=>x.cd==null||typeof x.cd==='object'&&typeof x.cd.t==='string'&&typeof x.cd.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.cd.d)&&CDK.some(k=>k[0]===x.cd.k);
+const CDK=[['b','Sinh nhật',1,'Sinh nhật mẹ'],['g','Ngày giỗ',1,'Giỗ ông nội'],['h','Hạn nộp',0,'Nộp báo cáo quý'],['k','Ký hợp đồng',0,'Ký hợp đồng thuê nhà'],['x','Ngày khác',0,'Kỷ niệm ngày cưới']],CD={id:null,k:'b',yt:false,l:false,lt:false},cdK=m=>m.g?'g':m.k;
+const okCd=x=>x.cd==null||typeof x.cd==='object'&&typeof x.cd.t==='string'&&typeof x.cd.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(x.cd.d)&&CDK.some(k=>k[0]===x.cd.k)&&(x.cd.l==null||okL(x.cd.l,Number.isInteger)&&cdOkL(x.cd.l));
+function cdOkL([d,m,y]){return d>0&&d<31&&m>0&&m<13&&(!y||y>=1900&&y<=2198)}
+function cdLun([d,m,y,r],rep,T=today()){ // ngày dương của một ngày âm: có năm mà không lặp thì đúng ngày đó, còn lại là lần sắp tới
+  if(y&&!rep)return amTo(d,m,y,r);for(let v=Math.max(amOf(T).y,y||0);;v++){const s=amTo(d,m,v,rep?0:r);if(s>=T)return s}
+}
 function cdNext(m,T=today()){ // ngày sắp tới; 29/2 ở năm không nhuận thì tính là 28/2
-  if(!m.y||m.d>=T)return m.d;const [,mo,d]=m.d.split('-').map(Number),at=y=>iso(new Date(y,mo-1,Math.min(d,new Date(y,mo,0).getDate()))),y=+T.slice(0,4);return at(y)>=T?at(y):at(y+1);
+  if(m.l&&m.y)return cdLun(m.l,1,T);if(!m.y||m.d>=T)return m.d;const [,mo,d]=m.d.split('-').map(Number),at=y=>iso(new Date(y,mo-1,Math.min(d,new Date(y,mo,0).getDate()))),y=+T.slice(0,4);return at(y)>=T?at(y):at(y+1);
 }
 const cdLeft=(d,T=today())=>Math.round((day(d)-day(T))/864e5);
 const cdYear=s=>`${DOW[day(s).getDay()]} ${dm(s)}${s.slice(0,4)!==today().slice(0,4)?'/'+s.slice(0,4):''}`;
 function cdInfo(r){
-  const m=r.cd,at=cdNext(m),n=cdLeft(at),yr=+m.d.slice(0,4),age=m.y&&yr<new Date(r.c).getFullYear()?+at.slice(0,4)-yr:0;
-  return {r,m,at,n,sub:cdYear(at)+(age>0?` · tròn ${age} ${m.k==='b'?'tuổi':'năm'}`:'')};
+  const m=r.cd,at=cdNext(m),n=cdLeft(at),yr=+m.d.slice(0,4),L=m.l&&amOf(at),age=!m.y?0:L?m.l[2]&&L.y-m.l[2]:yr<new Date(r.c).getFullYear()?+at.slice(0,4)-yr:0;
+  return {r,m,at,n,sub:cdYear(at)+(L?` · ${L.d}/${L.m} âm${L.r?" (tháng nhuận)":""}`:'')+(age>0?` · tròn ${age} ${m.k==='b'?'tuổi':'năm'}`:'')};
 }
 const cdAll=()=>live('days').filter(r=>r.cd).map(cdInfo).sort((a,b)=>a.at.localeCompare(b.at)||a.r.c-b.r.c);
 const cdSay=n=>n===0?'hôm nay':n===1?'ngày mai':n>0?`còn ${n} ngày`:`đã qua ${-n} ngày`;
-const cdBox=({r,m,n,sub})=>`<button type="button" class="cdi cd-${m.k} ${n===0?'now':''} ${n<0?'past':''}" data-cd="${esc(r.id)}" aria-label="${esc(`${m.t}, ${cdSay(n)}, ${sub}`)}"><i>${n===0?'<em>Hôm nay</em>':n===1?'<em>Ngày mai</em>':`<b>${Math.abs(n)}</b><em>${n<0?'ngày trước':'ngày nữa'}</em>`}</i><span><strong>${esc(m.t)}</strong><small>${sub}</small></span></button>`;
+const cdBox=({r,m,n,sub})=>`<button type="button" class="cdi cd-${cdK(m)} ${n===0?'now':''} ${n<0?'past':''}" data-cd="${esc(r.id)}" aria-label="${esc(`${m.t}, ${cdSay(n)}, ${sub}`)}"><i>${n===0?'<em>Hôm nay</em>':n===1?'<em>Ngày mai</em>':`<b>${Math.abs(n)}</b><em>${n<0?'ngày trước':'ngày nữa'}</em>`}</i><span><strong>${esc(m.t)}</strong><small>${sub}</small></span></button>`;
 function cdDraw(){ // dải trên trang Hôm nay; gọi từ renderDay
   const e=$('#dcount'),all=cdAll(),l=all.filter(x=>x.n>=0).slice(0,3);e.classList.toggle('none',!l.length);
   const h=l.map(cdBox).join('')+(all.length?`<button type="button" class="cdmore" data-cda="all">Tất cả<small>${all.length} ngày</small></button>`:`<button type="button" class="lk" data-cda="new">${icn('plus')}Thêm ngày quan trọng để đếm ngược</button>`);
@@ -4833,26 +4866,39 @@ function cdList(){
   $('#cdl').innerHTML=(a.map(cdBox).join('')||`<p class="empty">${z.length?'Không còn ngày nào sắp tới.':'Chưa có ngày nào. Thêm sinh nhật, hạn nộp hay ngày ký hợp đồng, app sẽ đếm giúp bạn.'}</p>`)+(z.length?`<h3>Đã qua</h3>${z.map(cdBox).join('')}`:'');
 }
 function cdPreview(){
-  const f=$('#cdf'),d=f.d.value,e=$('#cdsay');if(!d){e.textContent=CD.k==='b'?'Chọn đúng năm sinh thì app tính luôn tuổi.':'';return}
-  const x=cdInfo({c:(D.days.get(CD.id)||{}).c||Date.now(),cd:{d,k:CD.k,y:f.y.checked?1:0}}),s=cdSay(x.n);
-  e.textContent=x.n<0?'Ngày này đã qua. Bật Lặp lại hằng năm nếu muốn đếm tới lần sau.':`${s[0].toUpperCase()+s.slice(1)}, ${x.sub}`;
+  const f=$('#cdf'),e=$('#cdsay'),y=f.y.checked,L=CD.l?cdForm():null,ly=L&&(L[2]||amOf(today()).y);
+  {const on=!!L&&!y&&amLeap(ly)===L[1];$('#cdr').hidden=!on;$('#cdr b').textContent=on?`Tháng ${L[1]} nhuận`:'';if(!on)f.r.checked=false}
+  const m=cdRead();if(!m){e.textContent=CD.l?(f.ld.value&&f.lm.value?'Ngày âm từ 1 tới 30, tháng từ 1 tới 12.':'Gõ ngày và tháng âm. Nhớ năm thì gõ thêm, app tính luôn số năm.'):CD.k==='b'?'Chọn đúng năm sinh thì app tính luôn tuổi.':'';return}
+  const x=cdInfo({c:(D.days.get(CD.id)||{}).c||Date.now(),cd:m}),s=cdSay(x.n);
+  const no30=m.l?.[0]===30&&(y?' Năm nào tháng này chỉ có 29 ngày thì app tính vào ngày 29.':amOf(m.d).d===29?' Tháng này chỉ có 29 ngày nên app lấy ngày 29.':'')||'';
+  e.textContent=x.n<0?'Ngày này đã qua. Bật Lặp lại hằng năm nếu muốn đếm tới lần sau.':`${s[0].toUpperCase()+s.slice(1)}, ${x.sub}.${no30}`;
 }
-function cdKind(k){const x=CDK.find(x=>x[0]===k);CD.k=k;document.querySelectorAll('#cdk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('#cdf').t.placeholder=x[3];if(!CD.yt)$('#cdf').y.checked=!!x[2]}
+const amSay=o=>`${o.d}/${o.m}${o.r?' nhuận':''}`;
+const cdForm=()=>{const f=$('#cdf'),l=[f.ld,f.lm,f.ln].map(i=>/^\d+$/.test(i.value.trim())?+i.value:i.value.trim()?NaN:0);return l.every(Number.isInteger)&&cdOkL(l)?[...l,f.r.checked?1:0]:null};
+function cdRead(){ // phần ngày của biểu mẫu; null khi chưa đủ hoặc sai
+  const f=$('#cdf'),y=f.y.checked?1:0,k=CD.k==='g'?{k:'x',g:1}:{k:CD.k};if(CD.l){const l=cdForm();return l&&{d:l[2]?amTo(...l):cdLun(l,y),...k,y,l}}
+  const d=f.d.value;return /^\d{4}-\d\d-\d\d$/.test(d)&&d>='1900-02-01'&&d<'2199'?{d,...k,y}:null;
+}
+function cdCal(l,conv){ // đổi giữa dương lịch và âm lịch; conv: đổi luôn ngày đang có
+  const f=$('#cdf'),old=conv&&l!==CD.l?cdRead():null;CD.l=l;if(old){if(l){const o=amOf(old.d);f.ld.value=o.d;f.lm.value=o.m;f.ln.value=old.d<today()?o.y:'';cdPreview();f.r.checked=!!o.r&&!f.y.checked}else f.d.value=old.d}
+  $('#cdsol').hidden=l;$('#cdlun').hidden=!l;document.querySelectorAll('#cdcal button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.l==='1')===l));
+}
+function cdKind(k){const x=CDK.find(x=>x[0]===k);CD.k=k;document.querySelectorAll('#cdk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('#cdf').t.placeholder=x[3];if(!CD.yt)$('#cdf').y.checked=!!x[2];if(!CD.lt&&!$('#cdf').d.value&&!$('#cdf').ld.value)cdCal(k==='g')}
 function cdEdit(r){
-  const f=$('#cdf'),m=r?.cd;f.reset();CD.id=r?.id||null;CD.yt=!!r;cdKind(m?.k||'b');if(m){f.t.value=m.t;f.d.value=m.d;f.y.checked=!!m.y}
-  $('#cdh').textContent=r?'Sửa ngày quan trọng':'Thêm ngày quan trọng';$('#cddel').hidden=!r;cdPreview();$('#cddlg').showModal();if(!r)f.t.focus();
+  const f=$('#cdf'),m=r?.cd;f.reset();CD.id=r?.id||null;CD.yt=CD.lt=!!r;cdCal(!!m?.l);cdKind(m?cdK(m):'b');if(m){f.t.value=m.t;f.y.checked=!!m.y;if(m.l){[f.ld.value,f.lm.value]=m.l;f.ln.value=m.l[2]||''}else f.d.value=m.d}
+  $('#cdh').textContent=r?'Sửa ngày quan trọng':'Thêm ngày quan trọng';$('#cddel').hidden=!r;cdPreview();if(m?.l?.[3]){f.r.checked=true;cdPreview()}$('#cddlg').showModal();if(!r)f.t.focus();
 }
 function cdSave(){
-  const f=$('#cdf'),t=f.t.value.trim(),d=f.d.value;if(!t){toast('Bạn đặt tên cho ngày này nhé.');return f.t.focus()}if(!/^\d{4}-\d\d-\d\d$/.test(d)){toast('Bạn chọn ngày nhé.');return f.d.focus()}
-  const o=CD.id&&D.days.get(CD.id),r={...(o||{id:CD.id||uid(),c:Date.now()}),cd:{t,d,k:CD.k,y:f.y.checked?1:0}};delete r.del;save('days',r);$('#cddlg').close();renderDay();if($('#cdall').open)cdList();
+  const f=$('#cdf'),t=f.t.value.trim(),m=cdRead();if(!t){toast('Bạn đặt tên cho ngày này nhé.');return f.t.focus()}if(!m){toast(CD.l?'Bạn gõ ngày và tháng âm nhé.':'Bạn chọn ngày nhé.');return (CD.l?f.ld:f.d).focus()}
+  const o=CD.id&&D.days.get(CD.id),r={...(o||{id:CD.id||uid(),c:Date.now()}),cd:{t,...m}};delete r.del;save('days',r);$('#cddlg').close();renderDay();if($('#cdall').open)cdList();
   const n=cdInfo(r).n;toast(`Đã lưu "${t.length>40?t.slice(0,40)+'…':t}", ${cdSay(n)}`);
 }
 function initCount(){
   document.body.insertAdjacentHTML('beforeend',`<dialog id="cdall" aria-labelledby="cdah"><h2 id="cdah">Ngày quan trọng</h2><div id="cdl"></div><div class="acts"><button type="button" class="btn" data-cda="shut">Đóng</button><button type="button" class="btn pri" data-cda="new">${icn('plus')}Thêm ngày</button></div></dialog>
-  <dialog id="cddlg" aria-labelledby="cdh"><h2 id="cdh"></h2><form id="cdf" novalidate><div id="cdk" role="group" aria-label="Loại">${CDK.map(([k,n])=>`<button type="button" class="pill" data-k="${k}">${n}</button>`).join('')}</div><label>Tên<input name="t" autocomplete="off" maxlength="120"></label><label>Ngày<input type="date" name="d" min="1900-01-01" max="2200-12-31"></label><label class="row"><input type="checkbox" name="y">Lặp lại hằng năm</label><p id="cdsay" role="status"></p><div class="acts"><button type="button" class="btn del" id="cddel">Xoá</button><button type="button" class="btn" id="cdx">Đóng</button><button class="btn pri">Lưu</button></div></form></dialog>`);
+  <dialog id="cddlg" aria-labelledby="cdh"><h2 id="cdh"></h2><form id="cdf" novalidate><div id="cdk" role="group" aria-label="Loại">${CDK.map(([k,n])=>`<button type="button" class="pill" data-k="${k}">${n}</button>`).join('')}</div><label>Tên<input name="t" autocomplete="off" maxlength="120"></label><div id="cdcal" class="seg" role="group" aria-label="Loại lịch"><button type="button" data-l="0">Dương lịch</button><button type="button" data-l="1">Âm lịch</button></div><label id="cdsol">Ngày<input type="date" name="d" min="1900-02-01" max="2198-12-31"></label><div id="cdlun" hidden><label>Ngày âm<input name="ld" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="10"></label><label>Tháng âm<input name="lm" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="3"></label><label>Năm<input name="ln" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Nếu nhớ"></label></div><label class="row" id="cdr" hidden><input type="checkbox" name="r"><b></b></label><label class="row"><input type="checkbox" name="y">Lặp lại hằng năm</label><p id="cdsay" role="status"></p><div class="acts"><button type="button" class="btn del" id="cddel">Xoá</button><button type="button" class="btn" id="cdx">Đóng</button><button class="btn pri">Lưu</button></div></form></dialog>`);
   const f=$('#cdf'),hit=e=>{const b=e.target.closest('[data-cd],[data-cda]');if(!b)return;const a=b.dataset.cda;if(a==='all'){cdList();$('#cdall').showModal();$('#cdall').scrollTop=0}else if(a==='shut')$('#cdall').close();else if(a==='new')cdEdit();else{const r=D.days.get(b.dataset.cd);if(r&&!r.del)cdEdit(r)}};
   $('#dcount').onclick=$('#cdall').onclick=hit;
-  $('#cdk').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k){cdKind(k);cdPreview()}};f.oninput=e=>{if(e.target.name==='y')CD.yt=true;cdPreview()};f.onsubmit=e=>{e.preventDefault();cdSave()};$('#cdx').onclick=()=>$('#cddlg').close();
+  $('#cdk').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k){cdKind(k);cdPreview()}};$('#cdcal').onclick=e=>{const b=e.target.closest('[data-l]');if(b){CD.lt=true;cdCal(b.dataset.l==='1',true);cdPreview()}};f.oninput=e=>{if(e.target.name==='y')CD.yt=true;cdPreview()};f.onsubmit=e=>{e.preventDefault();cdSave()};$('#cdx').onclick=()=>$('#cddlg').close();
   $('#cddel').onclick=()=>{const r=D.days.get(CD.id);if(r)sure(cutName(r.cd.t),'',()=>{const x=D.days.get(r.id);x.del=1;save('days',x);$('#cddlg').close();renderDay();if($('#cdall').open)cdList()})};
 }
 
@@ -7455,7 +7501,7 @@ function askMore(){
     if(r.cap?.x)one('cap',capLine(r.cap).slice(0,80)||'Ghi nhanh','Ghi nhanh',r.cap.x);
     if(r.note&&okDate(r.id))one('day',`Ghi lại ngày ${vdate(at(r.id))}`,'Tổng kết ngày',r.note,at(r.id));
     if(r.imp)one('imp',r.imp.t,'Thành tích',[r.imp.t,...IFS.map(([k,n])=>r.imp[k]?`${n}: ${r.imp[k]}`:'')].filter(Boolean).join('\n'),at(r.imp.date));
-    if(r.cd){const x=cdInfo(r);one('cd',r.cd.t,'Ngày quan trọng',`${r.cd.t}\n${CDK.find(k=>k[0]===r.cd.k)[1]}, ngày ${vdate(at(r.cd.d))}${r.cd.y?`, lặp hằng năm, lần tới ${vdate(at(x.at))}`:''}, ${cdSay(x.n)}`,at(x.at))}
+    if(r.cd){const x=cdInfo(r);one('cd',r.cd.t,'Ngày quan trọng',`${r.cd.t}\n${CDK.find(k=>k[0]===cdK(r.cd))[1]}, ngày ${r.cd.l?`${amSay({d:r.cd.l[0],m:r.cd.l[1],r:r.cd.l[3]})}${r.cd.l[2]?'/'+r.cd.l[2]:''} âm lịch`:vdate(at(r.cd.d))}${r.cd.y?`, lặp hằng năm, lần tới ${vdate(at(x.at))}`:r.cd.l?`, tức ${vdate(at(x.at))} dương lịch`:''}, ${cdSay(x.n)}`,at(x.at))}
     if(r.lk)one('link',r.lk.t,'Link'+(r.lk.k?`, nhóm ${r.lk.k}`:''),[r.lk.t,r.lk.n,r.lk.u].filter(Boolean).join('\n'));
     if(r.pi?.t&&'tql'.includes(r.pi.k)&&D.days.get(r.pi.b)?.bd&&!D.days.get(r.pi.b).del)one('pin',r.pi.t.trim().split('\n')[0].slice(0,80)||'Giấy ghi',`Bảng ghim "${D.days.get(r.pi.b).bd.n}"`,[r.pi.t,r.pi.s,r.pi.u].filter(Boolean).join('\n'));
     if(r.kn)one('kn',r.kn.t,'Knowledge'+(r.kn.g?`, ${r.kn.g}`:''),[r.kn.t,r.kn.x].filter(Boolean).join('\n'))}
@@ -8439,7 +8485,7 @@ function fdFind(q){
   G('pin','Bảng ghim','pnboard',live('days').filter(r=>r.pi?.t&&!D.days.get(r.pi.b)?.del).map(r=>({t:r.pi.t.replace(/\s+/g,' ').slice(0,160),x:r.pi.t,s:D.days.get(r.pi.b)?.bd?.n||'',u:r.c,go:()=>pnGo(r.id)})));
   G('kn','Knowledge','star',kns().map(r=>({t:r.kn.t,x:r.kn.x||'',s:r.kn.g||'',u:r.c,go:()=>askOpen({g:'kn',id:r.id})})));
   G('cap','Ghi nhanh','bolt',live('days').filter(r=>r.cap?.x).map(r=>({t:capLine(r.cap).slice(0,120),x:r.cap.x,s:vdate(r.c),u:r.c,go:()=>openCap({edit:r})})));
-  G('cd','Ngày quan trọng','cal',cdAll().map(x=>({t:x.m.t,x:CDK.find(k=>k[0]===x.m.k)[1],s:`${cdSay(x.n)}, ${x.sub}`,u:x.r.c,low:x.n<0?3:0,go:()=>cdEdit(x.r)})));
+  G('cd','Ngày quan trọng','cal',cdAll().map(x=>({t:x.m.t,x:CDK.find(k=>k[0]===cdK(x.m))[1]+(x.m.l?' âm lịch':''),s:`${cdSay(x.n)}, ${x.sub}`,u:x.r.c,low:x.n<0?3:0,go:()=>cdEdit(x.r)})));
   G('imp','Thành tích','star',live('days').filter(r=>r.imp).map(r=>({t:r.imp.t,x:IFS.map(([k])=>r.imp[k]||'').join('\n'),s:vdate(day(r.imp.date).getTime()),u:r.c,go:()=>editImp(r)})));
   {const l=gdFind(q).slice(0,20);if(l.length)out.push({id:'help',name:'Hướng dẫn',ic:'help',l:l.map(x=>({t:x.t,s:x.at,go:()=>gdOpen(x.id)}))})}
   for(const g of out)for(const x of g.l)if(g.id!=='note'&&g.id!=='page'){const l=line(x);x.h=l&&!toks.every(k=>foldS(x.t).includes(k))&&l!==x.s?l:''}else x.h=g.id==='note'&&x.x!==x.t?x.x:'';
@@ -8949,10 +8995,11 @@ const GD={q:'',g:'',t:0,pre:false,run:0},GDL=[
   ['dotxuat','Có việc đột xuất','Ghi việc chen ngang và kéo dài bao lâu, app dời các việc còn lại cho vừa ngày.','Trang Hôm nay, cạnh Lịch trình hôm nay.','gấp chen ngang phát sinh xếp lại','day','#dline [data-a=urgent]'],
   ['keolich','Kéo việc vào lịch','Giữ sáu chấm ở đầu việc rồi kéo thả vào giờ muốn làm.','Trang Lịch, cột Việc cần làm.','thả giờ calendar sáu chấm','cal','#list .grip'],
   ['doi','Dời sang ngày mai','Bấm nút Mai ở cuối việc chưa kịp làm, việc tự sang hôm sau.','Trang Lịch, cột Việc cần làm.','hoãn trễ postpone','cal','#list [data-a=delay]'],
+  ['amlich','Xem ngày âm','Số nhỏ cạnh mỗi ngày là ngày âm; mùng 1 và rằm có màu đậm.','Trang Lịch, cả ba kiểu Ngày, Tuần, Tháng.','âm lịch lunar rằm mùng một tết nhuận','cal','.heads em,.mcell em'],
   ['viettaylich','Viết tay lên lịch','Viết thẳng bằng bút vào ô trống của ngày, ví dụ "họp 3h", rồi xem lại và lưu thành cuộc hẹn.','Trang Lịch, nút Viết tay (có bút thì viết luôn, không cần bật).','bút s pen cuộc hẹn','cal','#calpen','n'],
   ['hencu','Ghi chú cho cuộc hẹn','Chạm hình tờ giấy trên cuộc hẹn để mở ghi chú riêng của nó; lần gặp sau app hiện sẵn lần trước nói gì.','Góc phải mỗi cuộc hẹn ở Lịch và Hôm nay, hoặc chạm vào cuộc hẹn.','lần trước gặp khách họp biên bản sự kiện lịch hẹn','cal','.ev .apb'],
   ['giotrong','Tìm giờ trống để hẹn','Chọn cần bao lâu, app liệt kê các khung giờ trống trong tuần, bấm Chép để gửi cho khách hay đồng nghiệp; chữ chép ra không có tên việc.','Trang Lịch, nút Giờ trống (màn hình nhỏ là hình đồng hồ).','rảnh hẹn khách lịch hẹn khung giờ free availability chép gửi','cal','#frbtn'],
-  ['ngayqt','Đếm ngược ngày quan trọng','Thêm sinh nhật, hạn nộp hay ngày ký hợp đồng, app đếm còn mấy ngày; sinh nhật tự lặp lại hằng năm.','Trang Hôm nay, dải ngay dưới lời chào.','sinh nhật deadline kỷ niệm hợp đồng countdown còn mấy ngày','day','#dcount'],
+  ['ngayqt','Đếm ngược ngày quan trọng','Thêm sinh nhật, ngày giỗ, hạn nộp hay ngày ký hợp đồng, chọn theo dương lịch hoặc âm lịch; app đếm còn mấy ngày.','Trang Hôm nay, dải ngay dưới lời chào.','sinh nhật deadline kỷ niệm hợp đồng countdown còn mấy ngày giỗ âm lịch','day','#dcount'],
   ['vieccon','Chia việc con','Bấm hình danh sách ở cuối việc, thêm từng bước nhỏ và tích dần.','Nút danh sách trên mỗi việc.','subtask bước nhỏ checklist','day','#dlist [data-a=subs]'],
   ['dangcho','Đang chờ người khác','Ở Thêm chi tiết, ghi bạn đang chờ ai; quá 3 ngày chưa thấy gì, app nhắc bạn hỏi lại ngay đầu trang Hôm nay.','Trang Hôm nay, ô thêm việc, hoặc chạm vào việc đã có.','chờ trả lời phản hồi hỏi lại nhắc khách waiting follow up','day','#dadd [name=wait],#dadd .qmore'],
   ['laplai','Việc lặp lại','Mở việc ra, chọn lặp hằng ngày, hằng tuần hoặc hằng tháng ở ô Lặp lại.','Chạm vào việc, rồi ô Lặp lại.','định kỳ thói quen mỗi tuần','day','#dlist .body'],
