@@ -32,7 +32,7 @@ function tkAdd(e,i){
   const r=tkRead(s),t=newTask({t:r.t,date:r.d,start:r.m,due:r.u,est:r.est,urgent:r.urgent,nl:{n:n.id,p:v.id,s,t:r.t,d:r.d,m:r.m,u:r.u}}),old=l.p.t,txt=lineT(l);
   save('tasks',t);tkPut(e,i,{...l.p,x:0,t:t.id});
   for(const h of [...e._u,...e._r]){const k=h.l.findIndex(x=>x.p.l==='c'&&lineT(x)===txt&&(!x.p.t||x.p.t===old));if(k>=0)h.l=h.l.map((x,j)=>j===k?{...x,p:okPar({...x.p,x:0,t:t.id})}:x)} // hoàn tác chữ không làm mất chỗ nối
-  refresh();toast(t.date?`Đã đưa "${t.t}" vào lịch ${rel(t.date)}${t.start!=null?' lúc '+hm(t.start):''}`:`Đã đưa "${t.t}" vào danh sách việc, hạn ${rel(t.due)}`,()=>{t.del=1;save('tasks',t);refresh()},['Đổi ngày giờ',()=>{const x=D.tasks.get(t.id);if(x&&!x.del)editTask(x)}]);
+  refresh();fuAsk([t],`Đã đưa "${t.t}" vào lịch`,()=>{t.del=1;save('tasks',t);refresh()})||toast(t.date?`Đã đưa "${t.t}" vào lịch ${rel(t.date)}${t.start!=null?' lúc '+hm(t.start):''}`:`Đã đưa "${t.t}" vào danh sách việc, hạn ${rel(t.due)}`,()=>{t.del=1;save('tasks',t);refresh()},['Đổi ngày giờ',()=>{const x=D.tasks.get(t.id);if(x&&!x.del)editTask(x)}]);
 }
 function tkAsk(n,go){const g=$('#tkdlg');$('#tkok').onclick=()=>{TK.yes.add(n.id);g.close();go()};g.showModal()}
 function tkEdit(e){ // sửa chữ của dòng đã nối: đợi ngừng gõ rồi đổi việc theo

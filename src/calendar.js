@@ -12,15 +12,16 @@ const dur=m=>m<60?m+' phút':m%60?`${Math.floor(m/60)}g${pad(m%60)}`:m/60+' gi�
 const cal={view:innerWidth<760?'day':'week',at:today(),sort:'urgent'};
 let toastT;
 function toast(msg,undo,more){
-  const t=$('#toast');t.innerHTML=`${/^Đã xong/.test(msg)?'<svg class="bun glad" aria-hidden="true"><use href="#i-bunny"/></svg>':''}<span>${esc(msg)}</span>${undo?'<button>Hoàn tác</button>':''}${more?`<button>${more[0]}</button>`:''}`;(document.querySelector('dialog[open]')||document.body).append(t);t.hidden=false;
+  const t=$('#toast');t.classList.remove('ful');t.onclick=null;t.innerHTML=`${/^Đã xong/.test(msg)?'<svg class="bun glad" aria-hidden="true"><use href="#i-bunny"/></svg>':''}<span>${esc(msg)}</span>${undo?'<button>Hoàn tác</button>':''}${more?`<button>${more[0]}</button>`:''}`;(document.querySelector('dialog[open]')||document.body).append(t);t.hidden=false;
   if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};if(more)t.querySelector('button:last-child').onclick=()=>{t.hidden=true;more[1]()};clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,7000);
 }
 const refresh=()=>{if(!$('#calpage').hidden)renderCal();renderPlans();renderDay();renderImp();if(!$('#meetpage').hidden)drawMeet()};
 const high=t=>!!t.urgent||t.pri>0;
-function change(ts,msg,fn,more){ // sửa nhiều task cùng lúc, có hoàn tác
+function change(ts,msg,fn,more,quiet){ // sửa nhiều task cùng lúc, có hoàn tác
   const old=ts.map(t=>structuredClone(t));ts.forEach(t=>{fn(t);save('tasks',t)});refresh();
   const e=ts.length===1&&ts[0];if(e&&e.ev&&!e.del&&e.start!=null&&(old[0].start!==e.start||old[0].date!==e.date||old[0].est!==e.est)&&askClash(e))return; // sự kiện vừa đổi giờ: hỏi xếp lại việc bị vướng
-  if(msg)toast(msg,()=>{old.forEach(o=>{o.u=D.tasks.get(o.id)?.u||0;save('tasks',o)});refresh()},more);
+  const back=()=>{old.forEach(o=>{o.u=D.tasks.get(o.id)?.u||0;save('tasks',o)});refresh()};if(!quiet&&fuAsk(ts.filter((t,i)=>t.date&&t.date!==old[i].date),msg,back,old))return;
+  if(msg)toast(msg,back,more);
 }
 function delay(t){
   if(rpNext(t))return change([t],`Mai đã có lượt mới của "${t.t}", nên app bỏ lượt này`,t=>{t.del=1});const base=t.date||t.due||today(),next=addD(base<today()?today():base,1);
@@ -143,7 +144,7 @@ function editTask(t){
   editing=t;const f=$('#tform');f.reset();const isNew=!D.tasks.has(t.id);
   kind(!!t.ev,isNew);f.area.value=t.area||'';f.area.options[0].textContent=t.t?`Tự đoán: ${areaName(areaOf({...t,area:null}))}`:'Tự đoán';f.en.value=t.en||'';f.rem.value=t.rem??'';f.tags.value=(t.tags||[]).join(', ');f.t.value=t.t;f.note.value=t.note||'';f.due.value=t.due||'';f.est.value=t.est;f.date.value=t.date||'';f.start.value=t.start!=null?hm(t.start):'';
   {const c=t.cap&&D.days.get(t.cap);const nt=tkNote(t);$('#tcap').hidden=!c?.cap&&!t.m&&!nt;$('#tcap').innerHTML=c?.cap?capPics(c.cap):t.m?`<a href="${esc(mailUrl(t.m.id))}" target="_blank" rel="noopener noreferrer">Mở thư trong Gmail</a>`:nt?`<button type="button" class="lk" data-nl>${tkLocked(nt)?'Mở ghi chú có khoá':'Mở ghi chú '+esc(cutName(plainName(nt),40))}</button>`:''}
-  planFields(t);wtForm(t);rpForm(t);$('#tdel').hidden=$('#tdelay').hidden=isNew;$('#timp').hidden=isNew;$('#tfocus').hidden=isNew||t.done||!!t.ev;$('#tmore').open=false;taskSum();apDlg(t,isNew);$('#tdlg').showModal();$('#tdlg').scrollTop=0;if(isNew)f.t.focus();
+  planFields(t);wtForm(t);rpForm(t);$('#tdel').hidden=$('#tdelay').hidden=isNew;$('#timp').hidden=isNew;$('#tfocus').hidden=isNew||t.done||!!t.ev;$('#tmore').open=false;taskSum();apDlg(t,isNew);fuForm();$('#tdlg').showModal();$('#tdlg').scrollTop=0;if(isNew)f.t.focus();
 }
 function kind(ev,isNew=!D.tasks.has(editing.id)){const f=$('#tform');f._ev=ev;f.classList.toggle('isev',ev);ev?$('#tmain').append($('#testl')):$('#tmoref').prepend($('#testl'));document.querySelectorAll('#tkind button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k==='1')===ev));$('#thead').textContent=ev?(isNew?'Sự kiện mới':'Sửa sự kiện'):isNew?'Việc mới':'Sửa việc'}
 /* Ô thêm việc: cùng một mẫu cho trang Hôm nay và Lịch. Có giờ thì việc vào lịch hôm nay; không có giờ thì theo ngày `date` của trang */
@@ -163,7 +164,7 @@ function quickAdd(f,date){
     const t=newTask({t:v,urgent:f.urgent.checked,due:f.due.value||null,est:s==null?est:Math.min(est,1440-s),date:s==null&&!rv?wa?null:date():T,start:s,...(wa?{wait:wtNew(wa)}:{})});f.wait.value='';
     if(rv){const r=rpSet(t,{f:rv==='k'?'w':rv,wd:rv==='k'?[1,2,3,4,5]:[day(T).getDay()],md:day(T).getDate()}),x=r.rp.from;f.t.value='';f.rp.value='';f.urgent.checked=false;f.due.value=f.start.value='';f.est.value='30';quickText(f);refresh();f.t.focus();return toast(`"${v}" sẽ lặp: ${rpText(r.rp)}, bắt đầu ${rel(x)}`,()=>rpUndoNew(r),['Sửa',()=>editTask(D.tasks.get(t.id))])}
     save('tasks',t);
-    f.t.value='';f.urgent.checked=false;f.due.value=f.start.value='';f.est.value='30';quickText(f);refresh();f.t.focus();if(s!=null)toast(`Đã xếp vào lịch hôm nay lúc ${hm(s)}.`);else if(wa)toast(`Đã thêm vào mục Đang chờ. Sau ${WTN} ngày chưa thấy gì, app nhắc bạn hỏi lại ${wa}.`)};
+    f.t.value='';f.urgent.checked=false;f.due.value=f.start.value='';f.est.value='30';quickText(f);refresh();f.t.focus();if(fuAsk([t],`Đã thêm "${v}"`,()=>{t.del=1;save('tasks',t);refresh()}))return;if(s!=null)toast(`Đã xếp vào lịch hôm nay lúc ${hm(s)}.`);else if(wa)toast(`Đã thêm vào mục Đang chờ. Sau ${WTN} ngày chưa thấy gì, app nhắc bạn hỏi lại ${wa}.`)};
 }
 function initCal(){
   quickAdd($('#add'),()=>null);

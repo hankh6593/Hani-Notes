@@ -9,7 +9,7 @@ const areaOf=t=>{if(t.area)return t.area;const s=foldS(t.t+' '+(t.tags||[]).join
 const enOf=t=>{if(t.en)return t.en;const s=foldS(t.t.toLowerCase().replaceAll('hộp',''));const m=[...RXE].reverse().find(([,r])=>r.test(s));return m?m[0]:t.est>=90?'h':t.est<=20?'l':'m'};
 const areaName=a=>AREAS.find(x=>x[0]===a)?.[1]||'Khác',enName=e=>ENS.find(x=>x[0]===e)?.[1];
 const rec=id=>{const r=D.days.get(id);return r&&!r.del?r:{id,foc:[],top:[]}};
-const cfgOf=()=>({ws:480,we:1320,lu:1,...rec('cfg').cfg});
+const cfgOf=()=>({ws:480,we:1320,lu:1,fu:1,mx:360,...rec('cfg').cfg});
 const nowMin=()=>{const d=new Date;return d.getHours()*60+d.getMinutes()},up15=m=>Math.ceil(m/15)*15;
 const openT=()=>live('tasks').filter(t=>!t.done&&!t.ev&&!wtOn(t)),timed=d=>live('tasks').filter(t=>t.date===d&&t.start!=null);
 const wasDelayed=t=>{t.delays=(t.delays||0)+1;t.dl=[...(t.dl||[]),today()].slice(-60)}; // để tổng kết tuần biết việc nào bị trì hoãn
@@ -52,7 +52,7 @@ function hit(r){ // giờ đang chọn trùng với việc nào
 }
 function drawPlan(){
   const P=PP,plan=P.mode==='plan',T=today(),n=P.rows.filter(r=>r.on).length;
-  $('#planh').textContent=plan?`Kế hoạch ${P.d===T?"hôm nay":"ngày mai"}`:P.mode==='late'?'Dời việc chưa xong':P.mode==='claude'?'Lịch Claude đề xuất':'Xếp lại việc bị ảnh hưởng';
+  $('#planh').textContent=plan?`Kế hoạch ${P.d===T?"hôm nay":"ngày mai"}`:P.mode==='late'?'Dời việc chưa xong':P.mode==='claude'?'Lịch Claude đề xuất':P.mode==='full'?'Dời bớt việc':'Xếp lại việc bị ảnh hưởng';
   $('#plantop').innerHTML=plan?`<div class="seg" id="pland">${[T,addD(T,1)].map(d=>`<button data-pd="${d}" aria-pressed="${P.d===d}">${d===T?'Hôm nay':'Ngày mai'}</button>`).join('')}</div>${enSeg(P.en)}`:`<p>${esc(P.msg)}</p>`;
   $('#planrows').innerHTML=P.rows.map((r,i)=>{const t=tk(r),h=r.on&&hit(r);return `<li class="${r.on?'':'off'}"><input type="checkbox" data-pi="${i}" ${r.on?'checked':''} aria-label="Xếp ${esc(t.t)}"><div><b>${esc(t.t)}</b><small>${r.nt?'Việc mới · ':''}${dur(estOf(r))}${r.why?` · ${esc(r.why)}`:''}</small>${h?`<small class="late">${esc(h)}</small>`:''}</div><div class="when">${plan?'':`<select data-pdate="${i}" aria-label="Ngày">${[...new Set([T,addD(T,1),r.d])].sort().map(d=>`<option value="${d}" ${d===r.d?'selected':''}>${d===T?'Hôm nay':d===addD(T,1)?'Mai':rel(d)}</option>`).join('')}</select>`}<input type="time" data-pt="${i}" value="${hm(r.s)}" aria-label="Giờ bắt đầu ${esc(t.t)}"></div></li>`}).join('')||`<li class="empty">${P.no.length?'Không còn khoảng trống nào đủ dài.':'Không có việc nào cần xếp.'}</li>`;
   $('#planno').innerHTML=P.no.length?`<details ${P.rows.length?'':'open'}><summary>Chưa xếp ${P.no.length} việc</summary><ul>${P.no.map(r=>`<li><b>${esc(tk(r).t)}</b> <small>${esc(r.why)}</small></li>`).join('')}</ul></details>`:'';
@@ -61,8 +61,8 @@ function drawPlan(){
 }
 const enSeg=en=>`<div class="ens" role="group" aria-label="Mức năng lượng">${ENS.map(([k,n],i)=>`<button type="button" data-en="${k}" aria-pressed="${k===en}"><i class="bat b${3-i}" aria-hidden="true"></i>${n}</button>`).join('')}</div>`;
 function applyPlan(){
-  const l=PP.rows.filter(r=>r.on),by=new Map(l.map(r=>[r.id,r])),ts=l.map(tk).filter(t=>t&&!t.done);for(const r of l)if(r.nt)r.nt.del=1; /* để Hoàn tác bỏ luôn việc mới */$('#plandlg').close();
-  change(ts,`Đã xếp ${ts.length} việc vào lịch`,t=>{const r=by.get(t.id);delete t.del;if(r.e)t.est=r.e;if(t.date&&r.d>t.date)wasDelayed(t);t.date=r.d;t.start=r.s;t.est=Math.min(t.est,1440-r.s)});
+  const full=PP.mode==='full',late=PP.mode==='late',l=PP.rows.filter(r=>r.on),by=new Map(l.map(r=>[r.id,r])),ts=l.map(tk).filter(t=>t&&!t.done);for(const r of l)if(r.nt)r.nt.del=1; /* để Hoàn tác bỏ luôn việc mới */$('#plandlg').close();
+  change(ts,`Đã xếp ${ts.length} việc vào lịch`,t=>{const r=by.get(t.id);delete t.del;if(r.e)t.est=r.e;if(t.date&&r.d>t.date&&!full)wasDelayed(t);t.date=r.d;t.start=r.s;t.est=Math.min(t.est,1440-r.s)},null,!late);
 }
 async function askPlan(){
   const P=PP;P.busy=true;P.tip='';drawPlan();const ids=[...P.rows,...P.no].map(r=>r.id).slice(0,30),L=ids.map(i=>D.tasks.get(i));
